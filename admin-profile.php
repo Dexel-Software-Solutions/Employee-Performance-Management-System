@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - System Administrator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="#" class="logo">
+                    <i class="fas fa-cogs me-2"></i>
+                    <span>Admin Panel</span>
+                </a>
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="admin-dashboard.php">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a></li>
+                <li><a href="admin-registration.php">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Registration</span>
+                    </a></li>
+                <li><a href="admin-reports.php">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a></li>
+                <li><a href="admin-settings.php">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navigation -->
+            <nav class="top-nav">
+
+                <div class="nav-left container-fluid" style=" display:flex; align-items: center;">
+
+                    <button class="btn btn-link d-md-none" id="mobileSidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a href="admin-dashboard.php" class="btn btn-link text-decoration-none">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+
+                <div class="nav-right">
+                    <!-- <span class="nav-time" id="currentTime"></span> -->
+                    <button class="nav-notification">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">5</span>
+                    </button>
+                    <div class="user-profile">
+                        <div class="user-info">
+                            <p class="user-name">John</p>
+                            <p class="user-role">System Administrator</p>
+                        </div>
+                        <img src="https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
+                            alt="Profile" class="profile-img" id="profileToggle">
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <a href="admin-profile.php">
+                                <i class="fas fa-user"></i> My Profile
+                            </a>
+                            <a href="index.php">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!--  -->
+            <!-- Date/Time -->
+            <div class="row mb-5 " style="border: none; box-shadow: none; background-color: rgba(0, 0, 0, 0); ">
+                
+
+                <div class="align-items-center justify-content-center d-flex mt-2" 
+                    style="width: 250px; box-shadow:  0 4px 6px -2px rgba(0, 0, 0, 0.3); background-color: rgb(255, 255, 255);
+                    border-bottom-left-radius: 10px; 
+                    top: 85px; right: 0; position: absolute;">
+
+                    <span class="nav-time" id="currentTime"></span>
+
+                </div> 
+            </div>
+            <!--  -->
+
+
+            <!-- Content -->
+            <div class="content">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="dashboard-card">
+                            <h3 class="mb-4 text-center">
+                                <i class="fas fa-user text-primary me-2"></i>
+                                My Profile
+                            </h3>
+
+                            <div class="text-center mb-4">
+                                <img src="https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&dpr=1"
+                                    alt="Profile" class="rounded-circle mb-3"
+                                    style="width: 120px; height: 120px; object-fit: cover;">
+                                <h5>John Admin</h5>
+                            </div>
+
+                            <form id="profileForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">First Name</label>
+                                        <input type="text" class="form-control" value="John" disabled>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Last Name</label>
+                                        <input type="text" class="form-control" value="Administrator" disabled>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">NIC</label>
+                                        <input type="text" class="form-control" value="198012345678" disabled>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" value="john.admin@company.com"
+                                            disabled>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Ministry</label>
+                                        <input type="text" class="form-control" value="Ministry of Technology" disabled>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Department</label>
+                                        <input type="text" class="form-control" value="System Administration" disabled>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">WhatsApp Number</label>
+                                        <input type="tel" class="form-control" value="+94771234567" disabled>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Other Number</label>
+                                        <input type="tel" class="form-control" value="+94112345678" disabled>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Role</label>
+                                        <input type="text" class="form-control" value="System Administrator" disabled>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Status</label>
+                                        <input type="text" class="form-control" value="Active" disabled>
+                                    </div>
+                                </div>
+
+                                <hr class="my-4">
+
+                                <h5 class="mb-3">
+                                    <i class="fas fa-key text-warning me-2"></i>
+                                    Change Password
+                                </h5>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Current Password</label>
+                                        <input type="password" class="form-control" id="currentPassword">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">New Password</label>
+                                        <input type="password" class="form-control" id="newPassword">
+                                    </div>
+                                </div>
+
+                                <div class="text-center mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg">
+                                        <i class="fas fa-save me-2"></i>Save Changes
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Button -->
+    <button class="support-btn" title="Contact Support">
+        <i class="fas fa-headset"></i>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
