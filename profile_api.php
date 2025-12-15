@@ -11,9 +11,8 @@ try {
     
     switch($action) {
         case 'get_profile':
-            $query = "SELECT id, first_name, last_name, email, phone, department, address, bio 
-                     FROM users WHERE id = ?";
-            $stmt = $mysqli->prepare($query);
+            $stmt = $mysqli->prepare("SELECT id, first_name, last_name, email, phone, department, address, bio 
+                     FROM users WHERE id = ?");
             $stmt->bind_param("i", $userId);
             $stmt->execute();
             $result = $stmt->get_result();
@@ -36,6 +35,7 @@ try {
                     ]
                 ]);
             }
+            $stmt->close();
             break;
             
         case 'update_profile':
@@ -47,11 +47,10 @@ try {
             $address = $_POST['address'] ?? '';
             $bio = $_POST['bio'] ?? '';
             
-            $query = "UPDATE users SET 
+            $stmt = $mysqli->prepare("UPDATE users SET 
                      first_name = ?, last_name = ?, email = ?, 
                      phone = ?, department = ?, address = ?, bio = ?
-                     WHERE id = ?";
-            $stmt = $mysqli->prepare($query);
+                     WHERE id = ?");
             $stmt->bind_param("sssssssi", $firstName, $lastName, $email, $phone, $department, $address, $bio, $userId);
             
             if ($stmt->execute()) {
@@ -59,6 +58,7 @@ try {
             } else {
                 echo json_encode(['success' => false, 'message' => 'Failed to update profile']);
             }
+            $stmt->close();
             break;
             
         case 'change_password':
@@ -66,28 +66,28 @@ try {
             $newPassword = $_POST['new_password'] ?? '';
             
             // Get current password
-            $query = "SELECT password FROM users WHERE id = ?";
-            $stmt = $mysqli->prepare($query);
+            $stmt = $mysqli->prepare("SELECT password_hash FROM users WHERE id = ?");
             $stmt->bind_param("i", $userId);
             $stmt->execute();
             $result = $stmt->get_result();
             
             if ($row = $result->fetch_assoc()) {
-                $storedPassword = $row['password'];
+                $storedPassword = $row['password_hash'];
                 
                 // Check current password (handle both plain and hashed)
                 $passwordValid = false;
                 if (strpos($storedPassword, 'PLAIN:') === 0) {
-                    $passwordValid = (substr($storedPassword, 6) === $currentPassword);
-                } else {
+                    $passwordValid = ($currentPassword === substr($storedPassword, 6));
+                } elseif (strpos($storedPassword, '$2y$') === 0) {
                     $passwordValid = password_verify($currentPassword, $storedPassword);
+                } else {
+                    $passwordValid = ($currentPassword === $storedPassword);
                 }
                 
                 if ($passwordValid) {
                     // Update with new password (hashed)
                     $hashedPassword = password_hash($newPassword, PASSWORD_DEFAULT);
-                    $updateQuery = "UPDATE users SET password = ? WHERE id = ?";
-                    $updateStmt = $mysqli->prepare($updateQuery);
+                    $updateStmt = $mysqli->prepare("UPDATE users SET password_hash = ? WHERE id = ?");
                     $updateStmt->bind_param("si", $hashedPassword, $userId);
                     
                     if ($updateStmt->execute()) {
@@ -95,12 +95,14 @@ try {
                     } else {
                         echo json_encode(['success' => false, 'message' => 'Failed to update password']);
                     }
+                    $updateStmt->close();
                 } else {
                     echo json_encode(['success' => false, 'message' => 'Current password is incorrect']);
                 }
             } else {
                 echo json_encode(['success' => false, 'message' => 'User not found']);
             }
+            $stmt->close();
             break;
             
         default:

@@ -1,27 +1,27 @@
 <?php
 require_once 'connection.php';
 
-session_start();
-
-// Check if user is authenticated as admin - support both session formats  
-$userId = $_SESSION['user_id'] ?? $_SESSION['u']['id'] ?? null;
-if (!$userId || ($_SESSION['role_id'] ?? $_SESSION['u']['role_id']) != 1) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-    exit;
-}
-
 header('Content-Type: application/json');
 
 try {
+    // Get user ID from session or parameter
+    $userId = $_GET['user_id'] ?? 0;
+    
+    if (!$userId) {
+        throw new Exception('User ID is required');
+    }
+    
     Database::setupConnection();
     $mysqli = Database::$connection;
     
     $notifications = [];
     
-    // Count pending user verifications
-    $stmt = $mysqli->query("SELECT COUNT(*) as count FROM users WHERE verified_at IS NULL");
-    $pendingVerifications = $stmt->fetch_assoc()['count'];
+    // Get pending user verifications
+    $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE verified_at IS NULL");
+    $stmt->execute();
+    $pendingVerifications = $stmt->get_result()->fetch_assoc()['count'];
+    $stmt->close();
+    
     if ($pendingVerifications > 0) {
         $notifications[] = [
             'type' => 'warning',
@@ -30,9 +30,12 @@ try {
         ];
     }
     
-    // Count inactive users
-    $stmt = $mysqli->query("SELECT COUNT(*) as count FROM users WHERE status_id = 2");
-    $inactiveUsers = $stmt->fetch_assoc()['count'];
+    // Get inactive users
+    $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE status_id = 2");
+    $stmt->execute();
+    $inactiveUsers = $stmt->get_result()->fetch_assoc()['count'];
+    $stmt->close();
+    
     if ($inactiveUsers > 0) {
         $notifications[] = [
             'type' => 'info',
@@ -41,9 +44,12 @@ try {
         ];
     }
     
-    // Count tasks pending review
-    $stmt = $mysqli->query("SELECT COUNT(*) as count FROM tasks WHERE status = 'submitted'");
-    $pendingTasks = $stmt->fetch_assoc()['count'];
+    // Get pending task reviews
+    $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks WHERE status = 'submitted'");
+    $stmt->execute();
+    $pendingTasks = $stmt->get_result()->fetch_assoc()['count'];
+    $stmt->close();
+    
     if ($pendingTasks > 0) {
         $notifications[] = [
             'type' => 'primary',
@@ -53,11 +59,12 @@ try {
     }
     
     // Get recent support messages
-    $stmt = $mysqli->query("
-        SELECT COUNT(*) as count FROM support_messages 
-        WHERE is_read = 0 AND to_user_id = " . (int)$userId
-    );
-    $unreadMessages = $stmt->fetch_assoc()['count'];
+    $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM support_messages WHERE is_read = 0 AND to_user_id = ?");
+    $stmt->bind_param("i", $userId);
+    $stmt->execute();
+    $unreadMessages = $stmt->get_result()->fetch_assoc()['count'];
+    $stmt->close();
+    
     if ($unreadMessages > 0) {
         $notifications[] = [
             'type' => 'success',
@@ -83,4 +90,3 @@ try {
     ]);
 }
 ?>
-

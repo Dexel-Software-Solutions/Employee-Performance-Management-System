@@ -36,10 +36,29 @@ switch($type) {
             Database::setupConnection();
             $mysqli = Database::$connection;
             
-            $adminCount = $mysqli->query("SELECT COUNT(*) as count FROM users WHERE role_id = 1")->fetch_assoc()['count'];
-            $supervisorCount = $mysqli->query("SELECT COUNT(*) as count FROM users WHERE role_id = 2")->fetch_assoc()['count'];
-            $employeeCount = $mysqli->query("SELECT COUNT(*) as count FROM users WHERE role_id = 3")->fetch_assoc()['count'];
-            $inactiveCount = $mysqli->query("SELECT COUNT(*) as count FROM users WHERE status_id != 1")->fetch_assoc()['count'];
+            // Get admin count
+            $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE role_id = 1");
+            $stmt->execute();
+            $adminCount = $stmt->get_result()->fetch_assoc()['count'];
+            $stmt->close();
+            
+            // Get supervisor count
+            $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE role_id = 2");
+            $stmt->execute();
+            $supervisorCount = $stmt->get_result()->fetch_assoc()['count'];
+            $stmt->close();
+            
+            // Get employee count
+            $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE role_id = 3");
+            $stmt->execute();
+            $employeeCount = $stmt->get_result()->fetch_assoc()['count'];
+            $stmt->close();
+            
+            // Get inactive count
+            $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE status_id != 1");
+            $stmt->execute();
+            $inactiveCount = $stmt->get_result()->fetch_assoc()['count'];
+            $stmt->close();
             
             $data = [
                 'admin_count' => (int)$adminCount,

@@ -35,18 +35,24 @@ if ($action === 'submit') {
     $stmt->close();
 
     // mark task reviewed
-    $mysqli->query("UPDATE tasks SET status='reviewed' WHERE id=" . $taskId);
+    $stmt = $mysqli->prepare("UPDATE tasks SET status='reviewed' WHERE id=?");
+    $stmt->bind_param('i', $taskId);
+    $stmt->execute();
+    $stmt->close();
     sendJsonResponse(['success'=>true]);
 }
 
 if ($action === 'list_for_task') {
     $taskId = (int)($_GET['task_id'] ?? 0);
     if ($taskId<=0) { sendJsonResponse(['success'=>false,'message'=>'task_id required'],400); }
-    $sql = "SELECT tr.id,tr.rating_out_of_10,tr.comments,tr.created_at,u.username AS supervisor
+    $stmt = $mysqli->prepare("SELECT tr.id,tr.rating_out_of_10,tr.comments,tr.created_at,u.username AS supervisor
             FROM task_reviews tr JOIN users u ON u.id=tr.reviewer_user_id
-            WHERE tr.task_id=" . $taskId . " ORDER BY tr.created_at DESC";
-    $rs = $mysqli->query($sql);
+            WHERE tr.task_id=? ORDER BY tr.created_at DESC");
+    $stmt->bind_param('i', $taskId);
+    $stmt->execute();
+    $rs = $stmt->get_result();
     $rows = $rs->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
     sendJsonResponse(['success'=>true,'reviews'=>$rows]);
 }
 

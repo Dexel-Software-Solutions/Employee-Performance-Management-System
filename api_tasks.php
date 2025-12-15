@@ -34,18 +34,21 @@ try {
         case 'employee_tasks':
             if ($user['role_id'] != 3) throw new Exception('Access denied');
             
-            $query = "SELECT t.id, t.title, t.description, t.status, t.created_at, t.evidence_file,
+            $stmt = Database::$connection->prepare("SELECT t.id, t.title, t.description, t.status, t.created_at, t.evidence_file,
                              k.category_name, t.rating
                       FROM tasks t
                       JOIN kpi_categories k ON t.kpi_category_id = k.id
-                      WHERE t.assigned_to_user_id = {$user['id']}
-                      ORDER BY t.created_at DESC";
+                      WHERE t.assigned_to_user_id = ?
+                      ORDER BY t.created_at DESC");
+            $stmt->bind_param('i', $user['id']);
+            $stmt->execute();
+            $result = $stmt->get_result();
             
-            $result = Database::search($query);
             $tasks = [];
             while ($row = $result->fetch_assoc()) {
                 $tasks[] = $row;
             }
+            $stmt->close();
             
             echo json_encode(['success' => true, 'data' => $tasks]);
             break;
@@ -56,8 +59,10 @@ try {
             $taskId = $_POST['task_id'] ?? 0;
             $rating = $_POST['rating'] ?? 0;
             
-            $query = "UPDATE tasks SET status = 'completed', rating = $rating, reviewed_at = NOW() WHERE id = $taskId";
-            Database::iud($query);
+            $stmt = Database::$connection->prepare("UPDATE tasks SET status = 'completed', rating = ?, reviewed_at = NOW() WHERE id = ?");
+            $stmt->bind_param('ii', $rating, $taskId);
+            $stmt->execute();
+            $stmt->close();
             
             echo json_encode(['success' => true, 'message' => 'Task approved successfully']);
             break;

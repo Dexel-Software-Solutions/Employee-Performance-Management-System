@@ -1,6 +1,6 @@
 <?php
-// require_once 'session_check.php';
-// $user = checkUserSession(1);
+require_once 'session_check.php';
+$user = checkUserSession(1);
 ?>
 
 <!DOCTYPE html>

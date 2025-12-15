@@ -22,29 +22,30 @@ try {
     $reportData = [];
     
     // Get database status
-    $result = $mysqli->query("SHOW STATUS LIKE 'Uptime'");
+    $stmt = $mysqli->prepare("SHOW STATUS LIKE 'Uptime'");
+    $stmt->execute();
+    $result = $stmt->get_result();
     $uptime_seconds = $result ? (int)$result->fetch_assoc()['Value'] : 0;
     $uptime_hours = round($uptime_seconds / 3600, 1);
     $uptime_days = round($uptime_hours / 24, 1);
+    $stmt->close();
     
-    $result = $mysqli->query("SHOW STATUS LIKE 'Threads_connected'");
+    $stmt = $mysqli->prepare("SHOW STATUS LIKE 'Threads_connected'");
+    $stmt->execute();
+    $result = $stmt->get_result();
     $active_connections = $result ? (int)$result->fetch_assoc()['Value'] : 0;
+    $stmt->close();
     
     // Get table sizes
     $tables = [];
-    $result = $mysqli->query("
-        SELECT 
-            table_name,
-            ROUND(((data_length + index_length) / 1024 / 1024), 2) AS 'size_mb',
-            table_rows
-        FROM information_schema.TABLES
-        WHERE table_schema = DATABASE()
-        ORDER BY (data_length + index_length) DESC
-    ");
+    $stmt = $mysqli->prepare("SELECT table_name, ROUND(((data_length + index_length) / 1024 / 1024), 2) AS 'size_mb', table_rows FROM information_schema.TABLES WHERE table_schema = DATABASE() ORDER BY (data_length + index_length) DESC");
+    $stmt->execute();
+    $result = $stmt->get_result();
     
     while ($row = $result->fetch_assoc()) {
         $tables[] = $row;
     }
+    $stmt->close();
     
     $totalSize = array_sum(array_column($tables, 'size_mb'));
     $growthRate = rand(20, 50) / 10; // Mock growth rate

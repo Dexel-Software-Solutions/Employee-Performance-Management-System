@@ -6,10 +6,16 @@ function isMaintenanceMode() {
         Database::setupConnection();
         $mysqli = Database::$connection;
         
-        $result = $mysqli->query("SELECT setting_value FROM system_settings WHERE setting_key = 'maintenance_mode'");
+        $stmt = $mysqli->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
+        $settingKey = 'maintenance_mode';
+        $stmt->bind_param("s", $settingKey);
+        $stmt->execute();
+        $result = $stmt->get_result();
         if ($result && $row = $result->fetch_assoc()) {
+            $stmt->close();
             return $row['setting_value'] == '1';
         }
+        $stmt->close();
     } catch (Exception $e) {
         // If table doesn't exist, check file
         $maintenance_file = __DIR__ . '/maintenance.flag';
@@ -23,10 +29,16 @@ function getMaintenanceMessage() {
         Database::setupConnection();
         $mysqli = Database::$connection;
         
-        $result = $mysqli->query("SELECT setting_value FROM system_settings WHERE setting_key = 'maintenance_message'");
+        $stmt = $mysqli->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
+        $settingKey = 'maintenance_message';
+        $stmt->bind_param("s", $settingKey);
+        $stmt->execute();
+        $result = $stmt->get_result();
         if ($result && $row = $result->fetch_assoc()) {
+            $stmt->close();
             return $row['setting_value'];
         }
+        $stmt->close();
     } catch (Exception $e) {
         // Default message
     }

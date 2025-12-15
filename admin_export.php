@@ -1,11 +1,16 @@
 <?php
-require_once __DIR__ . '/connection.php';
+require_once 'connection.php';
 
 session_start();
 
+// Check if user is authenticated as admin - support both session formats
 if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
-    http_response_code(401);
-    exit('Unauthorized');
+    // Fallback to old session format
+    if (!isset($_SESSION['u']) || $_SESSION['u']['role_id'] != 1) {
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+        exit;
+    }
 }
 
 $type = $_GET['type'] ?? 'users';
@@ -14,14 +19,9 @@ Database::setupConnection();
 $mysqli = Database::$connection;
 
 if ($type === 'users') {
-    $result = $mysqli->query("
-        SELECT u.username, u.first_name, u.last_name, u.email, u.nic, u.ministry, u.department, 
-               u.whatsapp_number, r.role_name, s.status_name, u.created_at
-        FROM users u
-        JOIN roles r ON u.role_id = r.id
-        JOIN user_statuses s ON u.status_id = s.id
-        ORDER BY u.created_at DESC
-    ");
+    $stmt = $mysqli->prepare("SELECT u.username, u.first_name, u.last_name, u.email, u.nic, u.ministry, u.department, u.whatsapp_number, r.role_name, s.status_name, u.created_at FROM users u JOIN roles r ON u.role_id = r.id JOIN user_statuses s ON u.status_id = s.id ORDER BY u.created_at DESC");
+    $stmt->execute();
+    $result = $stmt->get_result();
     
     $filename = 'user_activity_report_' . date('Y-m-d_H-i-s') . '.csv';
     
@@ -34,6 +34,7 @@ if ($type === 'users') {
     while ($row = $result->fetch_assoc()) {
         fputcsv($output, $row);
     }
+    $stmt->close();
     
     fclose($output);
     exit;
@@ -49,22 +50,30 @@ if ($type === 'backup') {
     $filepath = $backup_dir . '/' . $filename;
     
     // Get actual tables from database
-    $result = $mysqli->query("SHOW TABLES");
+    $stmt = $mysqli->prepare("SHOW TABLES");
+    $stmt->execute();
+    $result = $stmt->get_result();
     $tables = [];
     while ($row = $result->fetch_array()) {
         $tables[] = $row[0];
     }
+    $stmt->close();
     
     $sql_content = "-- Database Backup Created: " . date('Y-m-d H:i:s') . "\n\n";
     
     foreach ($tables as $table) {
-        $result = $mysqli->query("SHOW CREATE TABLE `$table`");
+        $stmt = $mysqli->prepare("SHOW CREATE TABLE `$table`");
+        $stmt->execute();
+        $result = $stmt->get_result();
         if ($result && $row = $result->fetch_array()) {
             $sql_content .= "DROP TABLE IF EXISTS `$table`;\n";
             $sql_content .= $row[1] . ";\n\n";
         }
+        $stmt->close();
         
-        $result = $mysqli->query("SELECT * FROM `$table`");
+        $stmt = $mysqli->prepare("SELECT * FROM `$table`");
+        $stmt->execute();
+        $result = $stmt->get_result();
         if ($result && $result->num_rows > 0) {
             $sql_content .= "INSERT INTO `$table` VALUES\n";
             $rows = [];
@@ -76,6 +85,7 @@ if ($type === 'backup') {
             }
             $sql_content .= implode(",\n", $rows) . ";\n\n";
         }
+        $stmt->close();
     }
     
     file_put_contents($filepath, $sql_content);

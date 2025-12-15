@@ -1,171 +1,176 @@
 <?php
+require_once 'session_check.php';
 require_once 'connection.php';
-
-session_start();
-
-// Check if user is authenticated as admin - support both session formats
-if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
-    // Fallback to old session format
-    if (!isset($_SESSION['u']) || $_SESSION['u']['role_id'] != 1) {
-        http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-        exit;
-    }
-}
 
 header('Content-Type: application/json');
 
 try {
+    $user = checkUserSession(1); // Admin only
+    
+    $action = $_POST['action'] ?? $_GET['action'] ?? '';
+    
     Database::setupConnection();
     $mysqli = Database::$connection;
     
-    $method = $_SERVER['REQUEST_METHOD'];
-    $action = $_GET['action'] ?? '';
-    
-    if ($method === 'GET' && $action === 'load') {
-        // Load settings
-        $settings = [
-            'site_config' => [
-                'site_name' => 'Employee Progress System',
-                'timezone' => 'UTC+05:30',
-                'admin_email' => 'admin@company.com',
-                'language' => 'en'
-            ],
-            'security' => [
-                'session_timeout' => 30,
-                'max_login_attempts' => 5,
-                'two_factor_auth' => true,
-                'password_min_length' => 8
-            ],
-            'backup' => [
-                'auto_backup' => 'daily',
-                'backup_time' => '03:00',
-                'retention_days' => 30,
-                'backup_location' => 'local'
-            ],
-            'notifications' => [
-                'email_notifications' => true,
-                'system_alerts' => true,
-                'security_alerts' => true
-            ]
-        ];
-        
-        echo json_encode([
-            'success' => true,
-            'data' => $settings
-        ]);
-        
-    } elseif ($method === 'POST' && $action === 'save') {
-        // Save settings
-        $data = json_decode(file_get_contents('php://input'), true);
-        
-        if (!$data) {
-            echo json_encode(['success' => false, 'message' => 'Invalid data']);
-            exit;
-        }
-        
-        // In a real application, you would save these settings to a database table
-        // For now, we'll just return success
-        
-        echo json_encode([
-            'success' => true,
-            'message' => 'Settings saved successfully'
-        ]);
-        
-    } elseif ($method === 'POST' && $action === 'backup') {
-        // Trigger manual backup
-        $backupResult = performBackup($mysqli);
-        
-        echo json_encode([
-            'success' => $backupResult['success'],
-            'message' => $backupResult['message'],
-            'data' => $backupResult['data'] ?? null
-        ]);
-        
-    } else {
-        http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Invalid action']);
+    switch($action) {
+        case 'get_tables':
+            $stmt = $mysqli->prepare("SHOW TABLES");
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $tables = [];
+            while ($row = $result->fetch_row()) {
+                $tables[] = $row[0];
+            }
+            $stmt->close();
+            
+            echo json_encode(['success' => true, 'tables' => $tables]);
+            break;
+            
+        case 'get_table_structure':
+            $table = $_POST['table'] ?? $_GET['table'] ?? '';
+            if (!$table) {
+                throw new Exception('Table name is required');
+            }
+            
+            // Validate table name to prevent SQL injection
+            $allowedTables = [];
+            $stmt = $mysqli->prepare("SHOW TABLES");
+            $stmt->execute();
+            $result = $stmt->get_result();
+            while ($row = $result->fetch_row()) {
+                $allowedTables[] = $row[0];
+            }
+            $stmt->close();
+            
+            if (!in_array($table, $allowedTables)) {
+                throw new Exception('Invalid table name');
+            }
+            
+            $stmt = $mysqli->prepare("SHOW CREATE TABLE `$table`");
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $row = $result->fetch_assoc();
+            $stmt->close();
+            
+            echo json_encode(['success' => true, 'structure' => $row['Create Table']]);
+            break;
+            
+        case 'get_table_data':
+            $table = $_POST['table'] ?? $_GET['table'] ?? '';
+            if (!$table) {
+                throw new Exception('Table name is required');
+            }
+            
+            // Validate table name to prevent SQL injection
+            $allowedTables = [];
+            $stmt = $mysqli->prepare("SHOW TABLES");
+            $stmt->execute();
+            $result = $stmt->get_result();
+            while ($row = $result->fetch_row()) {
+                $allowedTables[] = $row[0];
+            }
+            $stmt->close();
+            
+            if (!in_array($table, $allowedTables)) {
+                throw new Exception('Invalid table name');
+            }
+            
+            $stmt = $mysqli->prepare("SELECT * FROM `$table`");
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $rows = [];
+            while ($row = $result->fetch_assoc()) {
+                $rows[] = $row;
+            }
+            $stmt->close();
+            
+            echo json_encode(['success' => true, 'data' => $rows]);
+            break;
+            
+        case 'backup_database':
+            $backupDir = __DIR__ . '/backups';
+            if (!is_dir($backupDir)) {
+                mkdir($backupDir, 0755, true);
+            }
+            
+            $filename = 'backup_' . date('Y-m-d_H-i-s') . '.sql';
+            $filepath = $backupDir . '/' . $filename;
+            
+            // Get all tables
+            $tables = [];
+            $stmt = $mysqli->prepare("SHOW TABLES");
+            $stmt->execute();
+            $result = $stmt->get_result();
+            while ($row = $result->fetch_row()) {
+                $tables[] = $row[0];
+            }
+            $stmt->close();
+            
+            $stmt = $mysqli->prepare("SELECT DATABASE()");
+            $stmt->execute();
+            $dbName = $stmt->get_result()->fetch_row()[0];
+            $stmt->close();
+            
+            $sql = "-- Backup created on " . date('Y-m-d H:i:s') . "\n";
+            $sql .= "-- Database: " . $dbName . "\n\n";
+            
+            foreach ($tables as $table) {
+                $sql .= "-- Dumping data for table `$table`\n";
+                
+                // Get table structure
+                $stmt = $mysqli->prepare("SHOW CREATE TABLE `$table`");
+                $stmt->execute();
+                $result = $stmt->get_result();
+                if ($result) {
+                    $row = $result->fetch_assoc();
+                    $sql .= $row['Create Table'] . ";\n\n";
+                }
+                $stmt->close();
+                
+                // Get table data
+                $stmt = $mysqli->prepare("SELECT * FROM `$table`");
+                $stmt->execute();
+                $result = $stmt->get_result();
+                if ($result && $result->num_rows > 0) {
+                    $sql .= "INSERT INTO `$table` VALUES\n";
+                    $values = [];
+                    
+                    while ($row = $result->fetch_assoc()) {
+                        $rowValues = [];
+                        foreach ($row as $value) {
+                            if (is_null($value)) {
+                                $rowValues[] = 'NULL';
+                            } else {
+                                $rowValues[] = "'" . $mysqli->real_escape_string($value) . "'";
+                            }
+                        }
+                        $values[] = "(" . implode(", ", $rowValues) . ")";
+                    }
+                    
+                    $sql .= implode(",\n", $values) . ";\n\n";
+                }
+                $stmt->close();
+            }
+            
+            file_put_contents($filepath, $sql);
+            
+            echo json_encode([
+                'success' => true,
+                'message' => 'Backup created successfully',
+                'data' => [
+                    'filename' => $filename,
+                    'filepath' => $filepath,
+                    'size' => filesize($filepath),
+                    'created_at' => date('Y-m-d H:i:s')
+                ]
+            ]);
+            break;
+            
+        default:
+            throw new Exception('Invalid action');
     }
     
 } catch (Exception $e) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Database error: ' . $e->getMessage()
-    ]);
-}
-
-function performBackup($mysqli) {
-    try {
-        $backupDir = __DIR__ . '/backups';
-        
-        if (!file_exists($backupDir)) {
-            mkdir($backupDir, 0755, true);
-        }
-        
-        $filename = 'backup_' . date('Y-m-d_H-i-s') . '.sql';
-        $filepath = $backupDir . '/' . $filename;
-        
-        // Get all tables
-        $tables = [];
-        $result = $mysqli->query("SHOW TABLES");
-        while ($row = $result->fetch_row()) {
-            $tables[] = $row[0];
-        }
-        
-        $sql = "-- Backup created on " . date('Y-m-d H:i:s') . "\n";
-        $sql .= "-- Database: " . $mysqli->query("SELECT DATABASE()")->fetch_row()[0] . "\n\n";
-        
-        foreach ($tables as $table) {
-            $sql .= "-- Dumping data for table `$table`\n";
-            
-            // Get table structure
-            $result = $mysqli->query("SHOW CREATE TABLE `$table`");
-            if ($result) {
-                $row = $result->fetch_assoc();
-                $sql .= $row['Create Table'] . ";\n\n";
-            }
-            
-            // Get table data
-            $result = $mysqli->query("SELECT * FROM `$table`");
-            if ($result && $result->num_rows > 0) {
-                $sql .= "INSERT INTO `$table` VALUES\n";
-                $values = [];
-                
-                while ($row = $result->fetch_assoc()) {
-                    $rowValues = [];
-                    foreach ($row as $value) {
-                        if (is_null($value)) {
-                            $rowValues[] = 'NULL';
-                        } else {
-                            $rowValues[] = "'" . $mysqli->real_escape_string($value) . "'";
-                        }
-                    }
-                    $values[] = "(" . implode(", ", $rowValues) . ")";
-                }
-                
-                $sql .= implode(",\n", $values) . ";\n\n";
-            }
-        }
-        
-        file_put_contents($filepath, $sql);
-        
-        return [
-            'success' => true,
-            'message' => 'Backup created successfully',
-            'data' => [
-                'filename' => $filename,
-                'filepath' => $filepath,
-                'size' => filesize($filepath),
-                'created_at' => date('Y-m-d H:i:s')
-            ]
-        ];
-        
-    } catch (Exception $e) {
-        return [
-            'success' => false,
-            'message' => 'Backup failed: ' . $e->getMessage()
-        ];
-    }
+    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
 ?>
-

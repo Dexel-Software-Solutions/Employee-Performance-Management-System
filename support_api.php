@@ -1,41 +1,6 @@
 <?php
-// Robust API guard: consistent JSON, error handling, and CORS for safety
-ob_start();
-ini_set('display_errors', '0');
-error_reporting(E_ALL);
-
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(204);
-    exit;
-}
-
 require_once __DIR__ . '/connection.php';
 require_once __DIR__ . '/auth_utils.php';
-
-set_error_handler(function($severity, $message, $file, $line) {
-    $dir = __DIR__ . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'logs';
-    if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
-    @file_put_contents($dir . DIRECTORY_SEPARATOR . 'api_errors.log', date('Y-m-d H:i:s') . " | $message @ $file:$line\n", FILE_APPEND);
-    if (!(error_reporting() & $severity)) { return; }
-    if (!headers_sent()) {
-        http_response_code(500);
-        header('Content-Type: application/json');
-    }
-    $out = ['success'=>false,'message'=>'Server error'];
-    echo json_encode($out);
-    ob_end_clean();
-    exit;
-});
-
-// Support chat API
-// GET  action=list&username=...                   -> fetch thread (user <-> admin)
-// GET  action=admin_inbox                         -> latest messages grouped per user, unread counts
-// POST action=send  { from_username, message }    -> user -> admin
-// POST action=send_admin { to_username, message } -> admin -> user
-// POST action=mark_read { with_username }         -> mark admin's unread msgs from that user as read
 
 Database::setupConnection();
 $mysqli = Database::$connection;
@@ -59,7 +24,10 @@ $ensureSupportTable = function() use ($mysqli) {
 $ensureSupportTable();
 
 $ensureAdminUser = function() use ($mysqli) {
-    $admin = $mysqli->query("SELECT id,username FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1")->fetch_assoc();
+    $stmt = $mysqli->prepare("SELECT id,username FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1");
+    $stmt->execute();
+    $admin = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
     if ($admin) { return $admin; }
     // Auto-create a minimal admin if none exists
     $username = 'admin@autogen.local';
@@ -136,7 +104,10 @@ if ($method === 'GET') {
     $action = $_GET['action'] ?? 'list';
     if ($action === 'admin_inbox') {
         // find admin
-        $admin = $mysqli->query("SELECT id,username FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1")->fetch_assoc();
+        $stmt = $mysqli->prepare("SELECT id,username FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1");
+        $stmt->execute();
+        $admin = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
         if (!$admin) { $admin = $ensureAdminUser(); }
         if (!$admin) { sendJsonResponse(['success'=>true,'threads'=>[]]); }
 
@@ -173,7 +144,10 @@ if ($method === 'GET') {
     if ($username === '') { sendJsonResponse(['success'=>false,'message'=>'username required'],400); }
 
     // find admin user id (first active admin)
-    $admin = $mysqli->query("SELECT id,username FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1")->fetch_assoc();
+    $stmt = $mysqli->prepare("SELECT id,username FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1");
+    $stmt->execute();
+    $admin = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
     if (!$admin) {
         $admin = $ensureAdminUser();
         // Be tolerant: return empty list instead of error
@@ -218,7 +192,10 @@ if ($method === 'POST') {
         $fromId = $functionEnsureUser($fromUsername);
         if (!$fromId) { sendJsonResponse(['success'=>false,'message'=>'sender not found'],404); }
 
-        $admin = $mysqli->query("SELECT id FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1")->fetch_assoc();
+        $stmt = $mysqli->prepare("SELECT id FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1");
+        $stmt->execute();
+        $admin = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
         if (!$admin) { $admin = $ensureAdminUser(); }
         if (!$admin) { sendJsonResponse(['success'=>false,'message'=>'no admin found'],500); }
         $adminId = (int)$admin['id'];
@@ -235,7 +212,10 @@ if ($method === 'POST') {
         $message = trim((string)($payload['message'] ?? ''));
         if ($toUsername === '' || $message === '') { sendJsonResponse(['success'=>false,'message'=>'missing fields'],400); }
 
-        $admin = $mysqli->query("SELECT id FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1")->fetch_assoc();
+        $stmt = $mysqli->prepare("SELECT id FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1");
+        $stmt->execute();
+        $admin = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
         if (!$admin) { $admin = $ensureAdminUser(); }
         if (!$admin) { sendJsonResponse(['success'=>false,'message'=>'no admin found'],500); }
         $adminId = (int)$admin['id'];
@@ -252,23 +232,26 @@ if ($method === 'POST') {
 
     if ($action === 'mark_read') {
         $withUsername = trim((string)($payload['with_username'] ?? ''));
-        if ($withUsername === '') { sendJsonResponse(['success'=>false,'message'=>'with_username required'],400); }
-        $admin = $mysqli->query("SELECT id FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1")->fetch_assoc();
-        if (!$admin) { $admin = $ensureAdminUser(); }
-        if (!$admin) { sendJsonResponse(['success'=>true]); }
-        $adminId = (int)$admin['id'];
+        if ($withUsername === '') { sendJsonResponse(['success'=>false,'message'=>'missing with_username'],400); }
+
         $stmt = $mysqli->prepare("SELECT id FROM users WHERE username=? LIMIT 1");
         $stmt->bind_param('s', $withUsername);
         $stmt->execute();
-        $u = $stmt->get_result()->fetch_assoc();
+        $otherUser = $stmt->get_result()->fetch_assoc();
         $stmt->close();
-        if ($u) {
-            $userId = (int)$u['id'];
-            $stmt = $mysqli->prepare("UPDATE support_messages SET is_read=1 WHERE to_user_id=? AND from_user_id=? AND is_read=0");
-            $stmt->bind_param('ii', $adminId, $userId);
-            $stmt->execute();
-            $stmt->close();
-        }
+        if (!$otherUser) { sendJsonResponse(['success'=>false,'message'=>'user not found'],404); }
+
+        $stmt = $mysqli->prepare("SELECT id FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1");
+        $stmt->execute();
+        $admin = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$admin) { sendJsonResponse(['success'=>false,'message'=>'no admin found'],500); }
+
+        // Mark messages as read
+        $stmt = $mysqli->prepare("UPDATE support_messages SET is_read=1 WHERE ((from_user_id=? AND to_user_id=?) OR (from_user_id=? AND to_user_id=?)) AND is_read=0");
+        $stmt->bind_param('iiii', $otherUser['id'], $admin['id'], $admin['id'], $otherUser['id']);
+        $stmt->execute();
+        $stmt->close();
         sendJsonResponse(['success'=>true]);
     }
 
@@ -276,8 +259,4 @@ if ($method === 'POST') {
 }
 
 sendJsonResponse(['success'=>false,'message'=>'Method not allowed'],405);
-
 ?>
-
-
-

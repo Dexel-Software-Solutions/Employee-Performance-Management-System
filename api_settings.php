@@ -5,12 +5,17 @@ require_once 'connection.php';
 header('Content-Type: application/json');
 
 try {
-    $user = checkUserSession(1); // Admin only
+    $user = checkUserSession();
+    if ($user['role_id'] != 1) {
+        throw new Exception('Access denied. Admin rights required.');
+    }
+    
     $action = $_POST['action'] ?? $_GET['action'] ?? '';
     
     Database::setupConnection();
+    $mysqli = Database::$connection;
     
-    switch ($action) {
+    switch($action) {
         case 'get_settings':
             // Create settings table if not exists
             $createTable = "CREATE TABLE IF NOT EXISTS system_settings (
@@ -19,15 +24,17 @@ try {
                 setting_value TEXT,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
             )";
-            Database::iud($createTable);
+            $mysqli->query($createTable);
             
-            $query = "SELECT setting_key, setting_value FROM system_settings";
-            $result = Database::search($query);
+            $stmt = $mysqli->prepare("SELECT setting_key, setting_value FROM system_settings");
+            $stmt->execute();
+            $result = $stmt->get_result();
             
             $settings = [];
             while ($row = $result->fetch_assoc()) {
                 $settings[$row['setting_key']] = $row['setting_value'];
             }
+            $stmt->close();
             
             // Default settings if empty
             if (empty($settings)) {
@@ -40,7 +47,10 @@ try {
                 ];
                 
                 foreach ($defaults as $key => $value) {
-                    Database::iud("INSERT INTO system_settings (setting_key, setting_value) VALUES ('$key', '$value')");
+                    $insertStmt = $mysqli->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?)");
+                    $insertStmt->bind_param("ss", $key, $value);
+                    $insertStmt->execute();
+                    $insertStmt->close();
                 }
                 
                 $settings = $defaults;
@@ -53,13 +63,12 @@ try {
             $settings = $_POST['settings'];
             
             foreach ($settings as $key => $value) {
-                $key = Database::$connection->real_escape_string($key);
-                $value = Database::$connection->real_escape_string($value);
-                
-                $query = "INSERT INTO system_settings (setting_key, setting_value) 
-                          VALUES ('$key', '$value')
-                          ON DUPLICATE KEY UPDATE setting_value = '$value'";
-                Database::iud($query);
+                $stmt = $mysqli->prepare("INSERT INTO system_settings (setting_key, setting_value) 
+                          VALUES (?, ?)
+                          ON DUPLICATE KEY UPDATE setting_value = ?");
+                $stmt->bind_param("sss", $key, $value, $value);
+                $stmt->execute();
+                $stmt->close();
             }
             
             echo json_encode(['success' => true, 'message' => 'Settings updated successfully']);
@@ -69,9 +78,12 @@ try {
             // Simple backup trigger (in real implementation, use proper backup tools)
             $backupTime = date('Y-m-d H:i:s');
             
-            Database::iud("INSERT INTO system_settings (setting_key, setting_value) 
-                          VALUES ('last_backup', '$backupTime')
-                          ON DUPLICATE KEY UPDATE setting_value = '$backupTime'");
+            $stmt = $mysqli->prepare("INSERT INTO system_settings (setting_key, setting_value) 
+                          VALUES ('last_backup', ?)
+                          ON DUPLICATE KEY UPDATE setting_value = ?");
+            $stmt->bind_param("ss", $backupTime, $backupTime);
+            $stmt->execute();
+            $stmt->close();
             
             echo json_encode(['success' => true, 'message' => 'Database backup initiated']);
             break;

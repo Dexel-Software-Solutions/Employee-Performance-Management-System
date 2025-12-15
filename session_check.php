@@ -2,10 +2,21 @@
 function checkUserSession($requiredRole = null) {
     require_once 'session_init.php';
     
+    // Check if session exists
     if (!isset($_SESSION['user_id']) || !isset($_SESSION['role_id'])) {
         redirectToLogin();
     }
     
+    // Check session timeout (30 minutes default)
+    $timeout = 30 * 60; // 30 minutes in seconds
+    if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity'] > $timeout)) {
+        logout(); // This will redirect to login
+    }
+    
+    // Update last activity time
+    $_SESSION['last_activity'] = time();
+    
+    // Check role if required
     if ($requiredRole !== null && $_SESSION['role_id'] != $requiredRole) {
         redirectToLogin();
     }

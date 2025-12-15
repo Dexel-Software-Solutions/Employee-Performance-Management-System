@@ -35,7 +35,6 @@ try {
     
     $user = $result->fetch_assoc();
     
-
     // Check password using proper hashing
     $passwordValid = password_verify($password, $user['password_hash']);
     
@@ -50,6 +49,11 @@ try {
     $updateStmt = Database::$connection->prepare("UPDATE users SET verification_code = ?, verification_expires_at = ? WHERE id = ?");
     $updateStmt->bind_param("ssi", $verificationCode, $expiresAt, $user['id']);
     $updateStmt->execute();
+    
+    // Update last login time
+    $loginStmt = Database::$connection->prepare("UPDATE users SET last_login_time = NOW() WHERE id = ?");
+    $loginStmt->bind_param("i", $user['id']);
+    $loginStmt->execute();
     
 
     $emailSent = sendVerificationEmail($user['email'], $verificationCode, $user['first_name']);

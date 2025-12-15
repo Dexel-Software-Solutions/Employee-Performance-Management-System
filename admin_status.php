@@ -20,26 +20,44 @@ $mysqli = Database::$connection;
 $status = [];
 
 // Database status
-$result = $mysqli->query("SHOW STATUS LIKE 'Threads_connected'");
+$stmt = $mysqli->prepare("SHOW STATUS LIKE 'Threads_connected'");
+$stmt->execute();
+$result = $stmt->get_result();
 $status['database']['active_connections'] = $result ? (int)$result->fetch_assoc()['Value'] : 0;
+$stmt->close();
 
-$result = $mysqli->query("SHOW STATUS LIKE 'Uptime'");
+$stmt = $mysqli->prepare("SHOW STATUS LIKE 'Uptime'");
+$stmt->execute();
+$result = $stmt->get_result();
 $uptime_seconds = $result ? (int)$result->fetch_assoc()['Value'] : 0;
 $status['database']['uptime_hours'] = round($uptime_seconds / 3600, 1);
+$stmt->close();
 
 // User statistics
-$result = $mysqli->query("SELECT COUNT(*) as count FROM users WHERE status_id = 1");
+$stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE status_id = 1");
+$stmt->execute();
+$result = $stmt->get_result();
 $status['users']['active'] = (int)$result->fetch_assoc()['count'];
+$stmt->close();
 
-$result = $mysqli->query("SELECT COUNT(*) as count FROM users");
+$stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users");
+$stmt->execute();
+$result = $stmt->get_result();
 $status['users']['total'] = (int)$result->fetch_assoc()['count'];
+$stmt->close();
 
 // Task statistics
-$result = $mysqli->query("SELECT COUNT(*) as count FROM tasks");
+$stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks");
+$stmt->execute();
+$result = $stmt->get_result();
 $status['tasks']['total'] = (int)$result->fetch_assoc()['count'];
+$stmt->close();
 
-$result = $mysqli->query("SELECT COUNT(*) as count FROM tasks WHERE status = 'completed'");
+$stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks WHERE status = 'completed'");
+$stmt->execute();
+$result = $stmt->get_result();
 $status['tasks']['completed'] = (int)$result->fetch_assoc()['count'];
+$stmt->close();
 
 // System health (mock data for demonstration)
 $status['system'] = [
@@ -50,12 +68,9 @@ $status['system'] = [
 ];
 
 // Recent activity
-$result = $mysqli->query("
-    SELECT u.first_name, u.last_name, u.created_at, 'User Registration' as activity
-    FROM users u
-    ORDER BY u.created_at DESC
-    LIMIT 5
-");
+$stmt = $mysqli->prepare("SELECT u.first_name, u.last_name, u.created_at, 'User Registration' as activity FROM users u ORDER BY u.created_at DESC LIMIT 5");
+$stmt->execute();
+$result = $stmt->get_result();
 
 $status['recent_activity'] = [];
 while ($row = $result->fetch_assoc()) {
@@ -65,6 +80,7 @@ while ($row = $result->fetch_assoc()) {
         'timestamp' => $row['created_at']
     ];
 }
+$stmt->close();
 
 $status['timestamp'] = date('Y-m-d H:i:s');
 

@@ -9,17 +9,20 @@ try {
     $action = $_GET['action'] ?? $_POST['action'] ?? '';
     
     Database::setupConnection();
+    $mysqli = Database::$connection;
     
     switch ($action) {
         case 'get_evaluations':
             $userId = $user['role_id'] == 3 ? $user['id'] : ($_GET['user_id'] ?? 0);
             $month = $_GET['month'] ?? date('Y-m');
             
-            $query = "SELECT * FROM competency_evaluations 
-                      WHERE user_id = $userId AND evaluation_month = '$month'";
-            
-            $result = Database::search($query);
+            $stmt = $mysqli->prepare("SELECT * FROM competency_evaluations 
+                      WHERE user_id = ? AND evaluation_month = ?");
+            $stmt->bind_param("is", $userId, $month);
+            $stmt->execute();
+            $result = $stmt->get_result();
             $evaluation = $result->fetch_assoc();
+            $stmt->close();
             
             echo json_encode(['success' => true, 'data' => $evaluation]);
             break;
@@ -35,33 +38,41 @@ try {
             $responsibility = $_POST['responsibility'];
             $teamwork = $_POST['teamwork'];
             
-            $query = "INSERT INTO competency_evaluations 
+            $stmt = $mysqli->prepare("INSERT INTO competency_evaluations 
                       (user_id, evaluation_month, frugality, productivity, creativity, responsibility, teamwork, evaluated_by, created_at)
-                      VALUES ($userId, '$month', $frugality, $productivity, $creativity, $responsibility, $teamwork, {$user['id']}, NOW())
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
                       ON DUPLICATE KEY UPDATE
-                      frugality = $frugality, productivity = $productivity, creativity = $creativity,
-                      responsibility = $responsibility, teamwork = $teamwork, evaluated_by = {$user['id']}, updated_at = NOW()";
+                      frugality = ?, productivity = ?, creativity = ?,
+                      responsibility = ?, teamwork = ?, evaluated_by = ?, updated_at = NOW()");
+            $stmt->bind_param("issiiiiiiiiiiii", 
+                $userId, $month, $frugality, $productivity, $creativity, $responsibility, $teamwork, $user['id'],
+                $frugality, $productivity, $creativity, $responsibility, $teamwork, $user['id']);
             
-            Database::iud($query);
-            
-            echo json_encode(['success' => true, 'message' => 'Evaluation saved successfully']);
+            if ($stmt->execute()) {
+                echo json_encode(['success' => true, 'message' => 'Evaluation saved successfully']);
+            } else {
+                echo json_encode(['success' => false, 'message' => 'Failed to save evaluation']);
+            }
+            $stmt->close();
             break;
             
         case 'get_history':
             $userId = $user['role_id'] == 3 ? $user['id'] : ($_GET['user_id'] ?? 0);
             
-            $query = "SELECT evaluation_month, frugality, productivity, creativity, responsibility, teamwork,
+            $stmt = $mysqli->prepare("SELECT evaluation_month, frugality, productivity, creativity, responsibility, teamwork,
                              (frugality + productivity + creativity + responsibility + teamwork) / 5 as average_score
                       FROM competency_evaluations 
-                      WHERE user_id = $userId
+                      WHERE user_id = ?
                       ORDER BY evaluation_month DESC
-                      LIMIT 12";
-            
-            $result = Database::search($query);
+                      LIMIT 12");
+            $stmt->bind_param("i", $userId);
+            $stmt->execute();
+            $result = $stmt->get_result();
             $history = [];
             while ($row = $result->fetch_assoc()) {
                 $history[] = $row;
             }
+            $stmt->close();
             
             echo json_encode(['success' => true, 'data' => $history]);
             break;

@@ -10,30 +10,35 @@ try {
     $year = $_GET['year'] ?? date('Y');
     
     Database::setupConnection();
+    $mysqli = Database::$connection;
     
     // Get task deadlines and events for the calendar
-    $query = "SELECT DATE(deadline) as date, COUNT(*) as task_count, 'task' as type
+    $monthNumber = date('n', strtotime($month . '-01'));
+    
+    $stmt = $mysqli->prepare("SELECT DATE(deadline) as date, COUNT(*) as task_count, 'task' as type
               FROM tasks 
-              WHERE assigned_to_user_id = {$user['id']} 
-              AND YEAR(deadline) = $year AND MONTH(deadline) = " . date('n', strtotime($month . '-01')) . "
+              WHERE assigned_to_user_id = ? 
+              AND YEAR(deadline) = ? AND MONTH(deadline) = ?
               GROUP BY DATE(deadline)
               
               UNION ALL
               
               SELECT DATE(created_at) as date, COUNT(*) as event_count, 'created' as type
               FROM tasks 
-              WHERE assigned_to_user_id = {$user['id']} 
-              AND YEAR(created_at) = $year AND MONTH(created_at) = " . date('n', strtotime($month . '-01')) . "
-              GROUP BY DATE(created_at)";
-    
-    $result = Database::search($query);
+              WHERE assigned_to_user_id = ? 
+              AND YEAR(created_at) = ? AND MONTH(created_at) = ?
+              GROUP BY DATE(created_at)");
+    $stmt->bind_param("iiiiii", $user['id'], $year, $monthNumber, $user['id'], $year, $monthNumber);
+    $stmt->execute();
+    $result = $stmt->get_result();
     $events = [];
     while ($row = $result->fetch_assoc()) {
         $events[] = $row;
     }
+    $stmt->close();
     
     // Get calendar structure
-    $firstDay = date('w', strtotime($year . '-' . date('n', strtotime($month . '-01')) . '-01'));
+    $firstDay = date('w', strtotime($year . '-' . $monthNumber . '-01'));
     $daysInMonth = date('t', strtotime($month . '-01'));
     
     echo json_encode([

@@ -11,9 +11,25 @@ $action = $_GET['action'] ?? 'counts';
 
 if ($action === 'counts') {
     $counts = [];
-    $counts['admins'] = (int)$mysqli->query("SELECT COUNT(*) c FROM users WHERE role_id=1")->fetch_assoc()['c'];
-    $counts['supervisors'] = (int)$mysqli->query("SELECT COUNT(*) c FROM users WHERE role_id=2")->fetch_assoc()['c'];
-    $counts['employees'] = (int)$mysqli->query("SELECT COUNT(*) c FROM users WHERE role_id=3")->fetch_assoc()['c'];
+    
+    // Get admin count
+    $stmt = $mysqli->prepare("SELECT COUNT(*) c FROM users WHERE role_id=1");
+    $stmt->execute();
+    $counts['admins'] = (int)$stmt->get_result()->fetch_assoc()['c'];
+    $stmt->close();
+    
+    // Get supervisor count
+    $stmt = $mysqli->prepare("SELECT COUNT(*) c FROM users WHERE role_id=2");
+    $stmt->execute();
+    $counts['supervisors'] = (int)$stmt->get_result()->fetch_assoc()['c'];
+    $stmt->close();
+    
+    // Get employee count
+    $stmt = $mysqli->prepare("SELECT COUNT(*) c FROM users WHERE role_id=3");
+    $stmt->execute();
+    $counts['employees'] = (int)$stmt->get_result()->fetch_assoc()['c'];
+    $stmt->close();
+    
     sendJsonResponse(['success' => true, 'counts' => $counts]);
 }
 
@@ -54,5 +70,3 @@ if ($action === 'performance') {
 sendJsonResponse(['success' => false, 'message' => 'Unknown action'], 400);
 
 ?>
-
-

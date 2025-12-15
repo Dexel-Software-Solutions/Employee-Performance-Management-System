@@ -1,53 +1,71 @@
 <?php
 require_once __DIR__ . '/connection.php';
+require_once __DIR__ . '/session_check.php';
 
-session_start();
+// Only admins can control maintenance
+$user = checkUserSession(1); // Admin only
 
-if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
-    http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Admin access required']);
-    exit;
-}
-
-$action = $_GET['action'] ?? '';
+header('Content-Type: application/json');
 
 Database::setupConnection();
 $mysqli = Database::$connection;
 
 // Create settings table if not exists
 $mysqli->query("CREATE TABLE IF NOT EXISTS system_settings (
-    setting_key VARCHAR(100) PRIMARY KEY,
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    setting_key VARCHAR(100) UNIQUE,
     setting_value TEXT,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 )");
 
+$action = $_POST['action'] ?? $_GET['action'] ?? '';
+
 if ($action === 'enable') {
     $message = $_POST['message'] ?? 'System is under maintenance. Please try again later.';
     
-    $stmt = $mysqli->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('maintenance_mode', '1') ON DUPLICATE KEY UPDATE setting_value = '1'");
+    // Enable maintenance mode
+    $stmt = $mysqli->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+    $stmt->bind_param("sss", $modeKey, $modeValue, $modeValue);
+    $modeKey = 'maintenance_mode';
+    $modeValue = '1';
     $stmt->execute();
+    $stmt->close();
     
-    $stmt = $mysqli->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('maintenance_message', ?) ON DUPLICATE KEY UPDATE setting_value = ?");
-    $stmt->bind_param('ss', $message, $message);
+    // Set maintenance message
+    $stmt = $mysqli->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+    $stmt->bind_param("sss", $msgKey, $message, $message);
+    $msgKey = 'maintenance_message';
     $stmt->execute();
+    $stmt->close();
     
     echo json_encode(['success' => true, 'message' => 'Maintenance mode enabled']);
 }
 
 if ($action === 'disable') {
-    $stmt = $mysqli->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('maintenance_mode', '0') ON DUPLICATE KEY UPDATE setting_value = '0'");
+    // Disable maintenance mode
+    $stmt = $mysqli->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = ?");
+    $stmt->bind_param("sss", $modeKey, $modeValue, $modeValue);
+    $modeKey = 'maintenance_mode';
+    $modeValue = '0';
     $stmt->execute();
+    $stmt->close();
     
     echo json_encode(['success' => true, 'message' => 'Maintenance mode disabled']);
 }
 
 if ($action === 'status') {
-    $result = $mysqli->query("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('maintenance_mode', 'maintenance_message')");
+    $stmt = $mysqli->prepare("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN (?, ?)");
+    $stmt->bind_param("ss", $modeKey, $msgKey);
+    $modeKey = 'maintenance_mode';
+    $msgKey = 'maintenance_message';
+    $stmt->execute();
+    $result = $stmt->get_result();
     
     $settings = [];
     while ($row = $result->fetch_assoc()) {
         $settings[$row['setting_key']] = $row['setting_value'];
     }
+    $stmt->close();
     
     echo json_encode([
         'success' => true,

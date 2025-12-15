@@ -43,6 +43,7 @@ CREATE TABLE users (
   department            VARCHAR(150) NOT NULL,
   whatsapp_number       VARCHAR(30) NOT NULL,
   other_number          VARCHAR(30),
+  last_login_time       DATETIME NULL,
   created_at            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_users_role     FOREIGN KEY (role_id)   REFERENCES roles(id),

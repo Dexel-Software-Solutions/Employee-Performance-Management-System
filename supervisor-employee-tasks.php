@@ -147,13 +147,16 @@
                                             $pendingTasks = $employee['pending_tasks'];
                                             
                                             // Check if any tasks were updated (have a message from supervisor)
-                                            $updatedQuery = "SELECT COUNT(*) as updated_count FROM task_reviews tr 
+                                            $stmt = $conn->prepare("SELECT COUNT(*) as updated_count FROM task_reviews tr 
                                                              JOIN tasks t ON tr.task_id = t.id
-                                                             WHERE t.created_by_user_id = $employeeId 
+                                                             WHERE t.created_by_user_id = ? 
                                                              AND tr.comments IS NOT NULL 
-                                                             AND t.status = 'pending_approval'";
-                                            $updatedResult = $conn->query($updatedQuery);
+                                                             AND t.status = 'pending_approval'");
+                                            $stmt->bind_param('i', $employeeId);
+                                            $stmt->execute();
+                                            $updatedResult = $stmt->get_result();
                                             $updatedCount = $updatedResult->fetch_assoc()['updated_count'];
+                                            $stmt->close();
                                             $hasUpdates = $updatedCount > 0;
                                     ?>
                                     <div class="col-md-4 mb-3">

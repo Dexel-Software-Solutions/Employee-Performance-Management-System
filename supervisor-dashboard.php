@@ -1,10 +1,6 @@
 <?php
-// require_once __DIR__ . '/maintenance_block.php';
-// checkMaintenanceForUsers();
-
-// require_once 'session_check.php';
-// $user = checkUserSession(2); // Supervisor role only
-
+require_once 'session_check.php';
+$user = checkUserSession(2); // Supervisor role only
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -23,6 +23,7 @@ if ($_POST) {
             $stmt->execute();
             $result = $stmt->get_result();
             $user = $result->fetch_assoc();
+            $stmt->close();
             
             echo "<p>Current password hash: " . substr($user['password_hash'], 0, 20) . "...</p>";
             
@@ -43,7 +44,8 @@ if ($_POST) {
             if ($passwordValid) {
                 echo "<p style='color: green;'>✓ Current password correct</p>";
                 
-                $newPasswordHash = 'PLAIN:' . $newPassword;
+                // Always hash new passwords securely
+                $newPasswordHash = password_hash($newPassword, PASSWORD_DEFAULT);
                 $updateStmt = Database::$connection->prepare("UPDATE users SET password_hash = ? WHERE id = ?");
                 $updateStmt->bind_param("si", $newPasswordHash, $_SESSION['user_id']);
                 
@@ -52,6 +54,7 @@ if ($_POST) {
                 } else {
                     echo "<p style='color: red;'>✗ Failed to update password</p>";
                 }
+                $updateStmt->close();
             } else {
                 echo "<p style='color: red;'>✗ Current password incorrect</p>";
             }
@@ -62,7 +65,6 @@ if ($_POST) {
     }
 }
 ?>
-
 <form method="POST">
     <p>User ID: <?php echo $_SESSION['user_id']; ?></p>
     <p>Current Password: <input type="password" name="current" required></p>
