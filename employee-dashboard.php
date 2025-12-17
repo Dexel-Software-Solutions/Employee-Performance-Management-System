@@ -1,6 +1,6 @@
 <?php
-// require_once 'session_check.php';
-// $user = checkUserSession(3); // Employee role only
+require_once 'session_check.php';
+$user = checkUserSession(3); // Employee role only
 ?>
 
 <!DOCTYPE html>

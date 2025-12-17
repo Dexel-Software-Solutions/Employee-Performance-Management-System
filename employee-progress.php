@@ -1,8 +1,4 @@
 <?php
-// Sample progress calculation
-$avg_rating = 8.5;
-$progress_percent = 75;
-
 // Connect to database to get real data
 require "connection.php";
 require "session_check.php";
@@ -41,14 +37,24 @@ while ($kpi = $kpiResult->fetch_assoc()) {
     // Calculate percentage
     $percentage = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100) : 0;
     
+    // Get actual counts for display
     $kpiProgress[] = [
         'key' => $kpi['category_key'],
         'name' => $kpi['category_name'],
-        'percentage' => $percentage
+        'percentage' => $percentage,
+        'completed' => $completedTasks,
+        'total' => $totalTasks
     ];
 }
-?>
 
+// Calculate overall progress
+$totalCompleted = array_sum(array_column($kpiProgress, 'completed'));
+$totalTasks = array_sum(array_column($kpiProgress, 'total'));
+$overallProgress = $totalTasks > 0 ? round(($totalCompleted / $totalTasks) * 100) : 0;
+
+// Get current month for display
+$currentMonth = date('F Y');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -144,13 +150,13 @@ while ($kpi = $kpiResult->fetch_assoc()) {
                                 <i class="fas fa-chart-pie text-primary me-2"></i>
                                 Month End Overall Progress
                             </h5>
-                            <p class="mb-4"><strong>Month: <?php echo date('F'); ?></strong></p>
+                            <p class="mb-4"><strong>Month: <?php echo $currentMonth; ?></strong></p>
                             <div class="progress-circle-container mb-4">
                                 <div class="progress-circle">
                                     <div class="progress-circle-inner">
                                         <i class="fas fa-flag text-success fa-2x mb-2"></i>
                                         <div class="progress-percentage">
-                                            <?php echo $progress_percent; ?>%
+                                            <?php echo $overallProgress; ?>%
                                         </div>
                                     </div>
                                 </div>
@@ -159,8 +165,8 @@ while ($kpi = $kpiResult->fetch_assoc()) {
                                 <i class="fas fa-thumbs-up me-2"></i>
                                 <strong>
                                     <?php 
-                                        if ($progress_percent >= 80) echo "Excellent! Keep it up!";
-                                        elseif ($progress_percent >= 60) echo "Good Job!";
+                                        if ($overallProgress >= 80) echo "Excellent! Keep it up!";
+                                        elseif ($overallProgress >= 60) echo "Good Job!";
                                         else echo "Needs Improvement!";
                                     ?>
                                 </strong>
@@ -176,23 +182,61 @@ while ($kpi = $kpiResult->fetch_assoc()) {
                                 KPI Completion Progress
                             </h5>
                             
-                            <?php foreach ($kpiProgress as $kpi): ?>
-                            <div class="mb-4">
-                                <div class="d-flex justify-content-between mb-1">
-                                    <span><strong><?php echo $kpi['key']; ?>.</strong> <?php echo $kpi['name']; ?></span>
-                                    <span><?php echo $kpi['percentage']; ?>%</span>
-                                </div>
-                                <div class="progress">
-                                    <div class="progress-bar" 
-                                         role="progressbar" 
-                                         style="width: <?php echo $kpi['percentage']; ?>%" 
-                                         aria-valuenow="<?php echo $kpi['percentage']; ?>" 
-                                         aria-valuemin="0" 
-                                         aria-valuemax="100">
-                                    </div>
-                                </div>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>KPI</th>
+                                            <th>Progress</th>
+                                            <th>Percentage</th>
+                                            <th>Comment</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($kpiProgress as $kpi): ?>
+                                        <tr>
+                                            <td>
+                                                <strong><?php echo $kpi['key']; ?></strong><br>
+                                                <small><?php echo $kpi['name']; ?></small>
+                                            </td>
+                                            <td><?php echo $kpi['completed']; ?>/<?php echo $kpi['total']; ?></td>
+                                            <td>
+                                                <div class="progress" style="height: 20px;">
+                                                    <div class="progress-bar" 
+                                                         role="progressbar" 
+                                                         style="width: <?php echo $kpi['percentage']; ?>%" 
+                                                         aria-valuenow="<?php echo $kpi['percentage']; ?>" 
+                                                         aria-valuemin="0" 
+                                                         aria-valuemax="100">
+                                                        <?php echo $kpi['percentage']; ?>%
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <?php 
+                                                    if ($kpi['percentage'] >= 80) {
+                                                        echo '<span class="badge bg-success">Excellent</span>';
+                                                    } elseif ($kpi['percentage'] >= 60) {
+                                                        echo '<span class="badge bg-info">Good</span>';
+                                                    } elseif ($kpi['percentage'] >= 40) {
+                                                        echo '<span class="badge bg-warning">Fair</span>';
+                                                    } else {
+                                                        echo '<span class="badge bg-danger">Poor</span>';
+                                                    }
+                                                ?>
+                                            </td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
                             </div>
-                            <?php endforeach; ?>
+                            
+                            <!-- PDF Download Button -->
+                            <div class="text-center mt-4">
+                                <a href="preplan_completion_export.php?format=pdf" class="btn btn-danger" target="_blank">
+                                    <i class="fas fa-file-pdf me-2"></i>Download PDF of Pre Plan Completion Progress
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -290,3 +334,4 @@ while ($kpi = $kpiResult->fetch_assoc()) {
     </script>
 </body>
 </html>
+</code_edit>

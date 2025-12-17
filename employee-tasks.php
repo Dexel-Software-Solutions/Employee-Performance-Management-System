@@ -132,11 +132,11 @@
                             <?php
                             require "connection.php";
                             require "session_check.php";
-                            
+
                             // Check if user is logged in and get user data
-                            // $user = checkUserSession(3); // Employee role required
-                            // $user_id = $user['id'];
-                            
+                            $user = checkUserSession(3); // Employee role required
+                            $user_id = $user['id'];
+
                             Database::setupConnection();
                             $conn = Database::$connection;
                             
@@ -239,7 +239,6 @@
 
                                         <?php
                                         
-
                                         // Fetch only approved tasks for current user
                                         $stmt = $conn->prepare("SELECT t.id, t.title, (SELECT COUNT(*) FROM task_evidence te WHERE te.task_id = t.id) as evidence_count FROM tasks t WHERE t.status='approved' AND t.created_by_user_id = ? ORDER BY t.id ASC");
                                         $stmt->bind_param("i", $user_id);
@@ -284,6 +283,70 @@
                                         }
                                         ?>
                                         
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Reviewed Tasks Section -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="dashboard-card">
+                            <h5 class="mb-3">
+                                <i class="fas fa-star text-warning me-2"></i>
+                                Reviewed Tasks
+                            </h5>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Task Name</th>
+                                            <th>KPI Category</th>
+                                            <th>Rating</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php
+                                        // Fetch reviewed tasks for current user
+                                        $stmt = $conn->prepare("SELECT t.id, t.title, k.category_key, tr.rating_out_of_10 FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id LEFT JOIN task_reviews tr ON t.id = tr.task_id WHERE t.status='reviewed' AND t.created_by_user_id = ? ORDER BY t.id ASC");
+                                        $stmt->bind_param("i", $user_id);
+                                        $stmt->execute();
+                                        $result = $stmt->get_result();
+
+                                        if ($result && $result->num_rows > 0) {
+                                            while ($row = $result->fetch_assoc()) {
+                                                $taskId = $row['id'];
+                                                $taskTitle = htmlspecialchars($row['title']);
+                                                $taskKpi = $row['category_key'];
+                                                $rating = $row['rating_out_of_10'];
+                                        ?>
+                                                <tr>
+                                                    <td><?= $taskId ?></td>
+                                                    <td><?= $taskTitle ?></td>
+                                                    <td><?= $taskKpi ?></td>
+                                                    <td>
+                                                        <?php if ($rating): ?>
+                                                            <span class="badge bg-primary"><?= $rating ?>/10</span>
+                                                        <?php else: ?>
+                                                            <span class="badge bg-secondary">Not rated</span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                    <td><span class="badge bg-success">Reviewed</span></td>
+                                                </tr>
+                                            <?php
+                                            }
+                                        } else {
+                                            ?>
+                                            <tr>
+                                                <td colspan="5" class="text-center">No reviewed tasks found.</td>
+                                            </tr>
+                                        <?php
+                                        }
+                                        ?>
                                     </tbody>
                                 </table>
                             </div>
