@@ -12,7 +12,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 1) {
         exit;
     }
 }
-
+//example code chathumi
 Database::setupConnection();
 $mysqli = Database::$connection;
 
