@@ -56,10 +56,35 @@ try {
     $loginStmt->execute();
     
 
-    $emailSent = sendVerificationEmail($user['email'], $verificationCode, $user['first_name']);
-    
-    if (!$emailSent) {
-        throw new Exception('Failed to send verification email');
+    // In development environment, we can bypass email verification
+    if (defined('APP_ENV') && APP_ENV === 'development') {
+        // For development, we'll auto-verify the user
+        $clearStmt = Database::$connection->prepare("UPDATE users SET verification_code = NULL, verification_expires_at = NULL WHERE id = ?");
+        $clearStmt->bind_param("i", $user['id']);
+        $clearStmt->execute();
+        
+        // Set session data
+        $_SESSION['user_id'] = (int)$user['id'];
+        $_SESSION['username'] = $user['username'];
+        $_SESSION['role_id'] = (int)$user['role_id'];
+        $_SESSION['first_name'] = $user['first_name'];
+        $_SESSION['last_name'] = $user['last_name'];
+        $_SESSION['email'] = $user['email'];
+        
+        echo json_encode([
+            'success' => true,
+            'message' => 'Login successful',
+            'redirect' => getRedirectUrl($user['role_id']),
+            'skip_verification' => true
+        ]);
+        exit;
+    } else {
+        // Production environment - send verification email
+        $emailSent = sendVerificationEmail($user['email'], $verificationCode, $user['first_name']);
+        
+        if (!$emailSent) {
+            throw new Exception('Failed to send verification email');
+        }
     }
     
 

@@ -21,11 +21,21 @@ try {
     Database::setupConnection();
     
 
-    $stmt = Database::$connection->prepare("
-        SELECT * FROM users 
-        WHERE id = ? AND verification_code = ? AND verification_expires_at > NOW() AND status_id = 1
-    ");
-    $stmt->bind_param("is", $userId, $code);
+    // Check if we're in development mode and verification is skipped
+    if (defined('APP_ENV') && APP_ENV === 'development') {
+        $stmt = Database::$connection->prepare("
+            SELECT * FROM users 
+            WHERE id = ? AND status_id = 1
+        ");
+        $stmt->bind_param("i", $userId);
+    } else {
+        $stmt = Database::$connection->prepare("
+            SELECT * FROM users 
+            WHERE id = ? AND verification_code = ? AND verification_expires_at > NOW() AND status_id = 1
+        ");
+        $stmt->bind_param("is", $userId, $code);
+    }
+    
     $stmt->execute();
     $result = $stmt->get_result();
     
