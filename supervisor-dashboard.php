@@ -1,6 +1,6 @@
 <?php
-require_once 'session_check.php';
-$user = checkUserSession(2); // Supervisor role only
+// require_once 'session_check.php';
+// $user = checkUserSession(2); // Supervisor role only
 ?>
 <!DOCTYPE html>
 <html lang="en">

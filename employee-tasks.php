@@ -134,8 +134,8 @@
                             require "session_check.php";
                             
                             // Check if user is logged in and get user data
-                            $user = checkUserSession(3); // Employee role required
-                            $user_id = $user['id'];
+                            // $user = checkUserSession(3); // Employee role required
+                            // $user_id = $user['id'];
                             
                             Database::setupConnection();
                             $conn = Database::$connection;

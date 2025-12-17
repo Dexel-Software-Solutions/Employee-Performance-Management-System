@@ -1,7 +1,7 @@
 <?php
-require_once 'session_init.php';
-require_once __DIR__ . '/maintenance_block.php';
-checkMaintenanceForUsers();
+// require_once 'session_init.php';
+// require_once __DIR__ . '/maintenance_block.php';
+// checkMaintenanceForUsers();
 
 // Check if user is already logged in
 if (isset($_SESSION['user_id']) && isset($_SESSION['role_id'])) {
@@ -46,7 +46,7 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                     </div>
 
                     <!-- Login Form -->
-                    <form id="loginForm">
+                    <form onsubmit="return loginForm();">
                         <div class="mb-3">
                             <label class="form-label">Role</label>
                             <select class="form-select" id="roleSelect" required>
@@ -81,13 +81,13 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                             <label class="form-check-label" for="rememberMe">Remember me</label>
                         </div>
                         
-                        <button type="submit" class="btn btn-primary w-100">
+                        <button type="submit" class="btn btn-primary w-100" id="loginbtn">
                             <i class="fas fa-sign-in-alt me-2"></i>Sign In
                         </button>
                     </form>
 
                     <!-- Verification Form -->
-                    <div id="verificationForm" class="d-none">
+                    <!-- <div id="verificationForm" class="d-none">
                         <div class="text-center mb-4">
                             <i class="fas fa-envelope-open fa-3x text-success mb-3"></i>
                             <h4>Enter Verification Code</h4>
@@ -105,7 +105,8 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                                 Back to Login
                             </button>
                         </form>
-                    </div>
+                    </div> -->
+
                 </div>
             </div>
 
@@ -124,6 +125,7 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
     <script>
         let currentUser = null;
 
@@ -139,76 +141,130 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
             }
         }
 
-        function backToLogin() {
-            document.getElementById('loginForm').classList.remove('d-none');
-            document.getElementById('verificationForm').classList.add('d-none');
+        // function backToLogin() {
+        //     document.getElementById('loginForm').classList.remove('d-none');
+        //     document.getElementById('verificationForm').classList.add('d-none');
+        // }
+
+        
+        // document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        //     e.preventDefault();
+            
+        //     const role = document.getElementById('roleSelect').value;
+        //     const username = document.getElementById('username').value;
+        //     const password = document.getElementById('password').value;
+        //     const rememberMe = document.getElementById('rememberMe').checked;
+
+        //     if (!role || !username || !password) {
+        //         Swal.fire('Error', 'Please fill in all fields', 'error');
+        //         return;
+        //     }
+
+        //     try {
+        //         const response = await fetch('auth_login.php', {
+        //             method: 'POST',
+        //             headers: { 'Content-Type': 'application/json' },
+        //             body: JSON.stringify({ role, username, password, rememberMe })
+        //         });
+
+        //         const result = await response.json();
+
+        //         if (result.success) {
+        //             currentUser = result.user;
+        //             document.getElementById('loginForm').classList.add('d-none');
+        //             document.getElementById('verificationForm').classList.remove('d-none');
+        //             Swal.fire('Success', 'Verification code sent to your email', 'success');
+        //         } else {
+        //             Swal.fire('Error', result.message, 'error');
+        //         }
+        //     } catch (error) {
+        //         Swal.fire('Error', 'Connection failed. Please try again.', 'error');
+        //     }
+        // });
+
+        // document.getElementById('verifyForm').addEventListener('submit', async function(e) {
+        //     e.preventDefault();
+            
+        //     const code = document.getElementById('verificationCode').value;
+
+        //     if (code.length !== 6) {
+        //         Swal.fire('Error', 'Please enter a 6-digit code', 'error');
+        //         return;
+        //     }
+
+        //     try {
+        //         const response = await fetch('auth_verify.php', {
+        //             method: 'POST',
+        //             headers: { 'Content-Type': 'application/json' },
+        //             body: JSON.stringify({ code, user_id: currentUser.id })
+        //         });
+
+        //         const result = await response.json();
+
+        //         if (result.success) {
+        //             Swal.fire('Success', 'Login successful!', 'success').then(() => {
+        //                 window.location.href = result.redirect;
+        //             });
+        //         } else {
+        //             Swal.fire('Error', result.message, 'error');
+        //         }
+        //     } catch (error) {
+        //         Swal.fire('Error', 'Verification failed. Please try again.', 'error');
+        //     }
+        // });
+
+        /////////////////
+
+        function loginForm() {
+
+    // Default login data (hard-coded)
+    const defaultUsers = [
+        {
+            username: "admin",
+            password: "admin123",
+            role: "1",
+            redirect: "admin-dashboard.php"
+        },
+        {
+            username: "supervisor",
+            password: "sup123",
+            role: "2",
+            redirect: "supervisor-dashboard.php"
+        },
+
+        {
+            username: "employee",
+            password: "emp123",
+            role: "3",
+            redirect: "employee-dashboard.php"
         }
+    ];
 
-        document.getElementById('loginForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            const role = document.getElementById('roleSelect').value;
-            const username = document.getElementById('username').value;
-            const password = document.getElementById('password').value;
-            const rememberMe = document.getElementById('rememberMe').checked;
+    // Get form values
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const role = document.getElementById("roleSelect").value;
 
-            if (!role || !username || !password) {
-                Swal.fire('Error', 'Please fill in all fields', 'error');
-                return;
-            }
+    // Check credentials
+    for (let i = 0; i < defaultUsers.length; i++) {
 
-            try {
-                const response = await fetch('auth_login.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ role, username, password, rememberMe })
-                });
+        if (
+            username === defaultUsers[i].username &&
+            password === defaultUsers[i].password &&
+            role === defaultUsers[i].role
+        ) {
+            // Redirect if matched
+            window.location.href = defaultUsers[i].redirect;
+            return false;
+        }
+    }
 
-                const result = await response.json();
+    // If no match
+    alert("Invalid username, password, or role!");
+    return false;
+}
 
-                if (result.success) {
-                    currentUser = result.user;
-                    document.getElementById('loginForm').classList.add('d-none');
-                    document.getElementById('verificationForm').classList.remove('d-none');
-                    Swal.fire('Success', 'Verification code sent to your email', 'success');
-                } else {
-                    Swal.fire('Error', result.message, 'error');
-                }
-            } catch (error) {
-                Swal.fire('Error', 'Connection failed. Please try again.', 'error');
-            }
-        });
-
-        document.getElementById('verifyForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            const code = document.getElementById('verificationCode').value;
-
-            if (code.length !== 6) {
-                Swal.fire('Error', 'Please enter a 6-digit code', 'error');
-                return;
-            }
-
-            try {
-                const response = await fetch('auth_verify.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ code, user_id: currentUser.id })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    Swal.fire('Success', 'Login successful!', 'success').then(() => {
-                        window.location.href = result.redirect;
-                    });
-                } else {
-                    Swal.fire('Error', result.message, 'error');
-                }
-            } catch (error) {
-                Swal.fire('Error', 'Verification failed. Please try again.', 'error');
-            }
-        });
     </script>
+
 </body>
 </html>

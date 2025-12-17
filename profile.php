@@ -1,16 +1,16 @@
 <?php
 require_once 'session_check.php';
 
-if (isset($_GET['debug'])) {
-    echo "<pre>Session: ";
-    print_r($_SESSION);
-    echo "</pre>";
-}
+// if (isset($_GET['debug'])) {
+//     echo "<pre>Session: ";
+//     print_r($_SESSION);
+//     echo "</pre>";
+// }
 
-$user = checkUserSession();
+// $user = checkUserSession();
 
-$roleNames = [1 => 'System Administrator', 2 => 'Supervisor', 3 => 'Employee'];
-$roleName = $roleNames[$user['role_id']];
+// $roleNames = [1 => 'System Administrator', 2 => 'Supervisor', 3 => 'Employee'];
+// $roleName = $roleNames[$user['role_id']];
 ?>
 <!DOCTYPE html>
 <html lang="en">

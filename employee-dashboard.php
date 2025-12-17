@@ -1,6 +1,6 @@
 <?php
-require_once 'session_check.php';
-$user = checkUserSession(3); // Employee role only
+// require_once 'session_check.php';
+// $user = checkUserSession(3); // Employee role only
 ?>
 
 <!DOCTYPE html>
@@ -62,6 +62,7 @@ $user = checkUserSession(3); // Employee role only
                         <i class="fas fa-bell"></i>
                         <span class="notification-badge">3</span>
                     </button>
+
                     <div class="user-profile">
                         <div class="user-info">
                             <p class="user-name"><?php echo htmlspecialchars($user['first_name']); ?></p>
@@ -69,8 +70,9 @@ $user = checkUserSession(3); // Employee role only
                         </div>
                         <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
                             alt="Profile" class="profile-img" id="profileToggle">
+
                         <div class="profile-dropdown" id="profileDropdown">
-                            <a href="profile.php">
+                            <a href="employee-profile.php">
                                 <i class="fas fa-user"></i> My Profile
                             </a>
                             <a href="logout.php">

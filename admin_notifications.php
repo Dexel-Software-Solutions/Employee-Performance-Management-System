@@ -82,7 +82,7 @@ try {
             'total_count' => $totalCount
         ]
     ]);
-    
+
 } catch (Exception $e) {
     echo json_encode([
         'success' => false,
