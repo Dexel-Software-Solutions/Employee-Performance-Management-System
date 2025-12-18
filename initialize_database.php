@@ -119,9 +119,9 @@ if ($mysqli->query($sql)) {
 
 // Create support_messages table
 $sql = "CREATE TABLE IF NOT EXISTS support_messages (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    from_user_id BIGINT UNSIGNED NOT NULL,
-    to_user_id BIGINT UNSIGNED NOT NULL,
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    from_user_id INT NOT NULL,
+    to_user_id INT NOT NULL,
     message TEXT NOT NULL,
     is_read TINYINT(1) NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

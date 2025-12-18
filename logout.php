@@ -1,4 +1,13 @@
 <?php
-require_once 'session_check.php';
-logout();
+session_start();
+$_SESSION = array();
+
+if (isset($_COOKIE[session_name()])) {
+    setcookie(session_name(), '', time()-3600, '/');
+}
+
+session_destroy();
+
+header("Location: direct_login_test.php");
+exit;
 ?>

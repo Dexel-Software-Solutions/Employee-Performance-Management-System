@@ -31,7 +31,6 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
         body{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh}
         .login-card{max-width:400px;background:white;border-radius:15px;box-shadow:0 15px 35px rgba(0,0,0,0.1)}
         .login-bg{background:url('https://images.unsplash.com/photo-1542744173-05336fcc7ad4?w=1400') center/cover}
-        .verification-input{letter-spacing:0.5rem;text-align:center;font-size:1.5rem}
     </style>
 </head>
 <body>
@@ -46,7 +45,7 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                     </div>
 
                     <!-- Login Form -->
-                    <form onsubmit="return loginForm();">
+                    <form id="loginForm">
                         <div class="mb-3">
                             <label class="form-label">Role</label>
                             <select class="form-select" id="roleSelect" required>
@@ -86,27 +85,6 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                         </button>
                     </form>
 
-                    <!-- Verification Form -->
-                    <div id="verificationForm" class="d-none">
-                        <div class="text-center mb-4">
-                            <i class="fas fa-envelope-open fa-3x text-success mb-3"></i>
-                            <h4>Enter Verification Code</h4>
-                            <p class="text-muted">We've sent a 6-digit code to your email</p>
-                        </div>
-                        <form id="verifyForm">
-                            <div class="mb-3">
-                                <input type="text" class="form-control verification-input" id="verificationCode" 
-                                       placeholder="000000" maxlength="6" required>
-                            </div>
-                            <button type="submit" class="btn btn-success w-100 mb-2">
-                                <i class="fas fa-check me-2"></i>Verify & Continue
-                            </button>
-                            <button type="button" class="btn btn-link w-100" onclick="backToLogin()">
-                                Back to Login
-                            </button>
-                        </form>
-                    </div>
-
                 </div>
             </div>
 
@@ -127,8 +105,6 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
     <script>
-        let currentUser = null;
-
         function togglePassword() {
             const password = document.getElementById('password');
             const icon = document.getElementById('toggleIcon');
@@ -141,12 +117,6 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
             }
         }
 
-        function backToLogin() {
-            document.getElementById('loginForm').classList.remove('d-none');
-            document.getElementById('verificationForm').classList.add('d-none');
-        }
-
-        
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
@@ -170,10 +140,8 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                 const result = await response.json();
 
                 if (result.success) {
-                    currentUser = result.user;
-                    document.getElementById('loginForm').classList.add('d-none');
-                    document.getElementById('verificationForm').classList.remove('d-none');
-                    Swal.fire('Success', 'Verification code sent to your email', 'success');
+                    // Redirect directly to dashboard - no verification needed
+                    window.location.href = result.redirect || 'index.php';
                 } else {
                     Swal.fire('Error', result.message, 'error');
                 }
@@ -181,46 +149,6 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                 Swal.fire('Error', 'Connection failed. Please try again.', 'error');
             }
         });
-
-        document.getElementById('verifyForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            const code = document.getElementById('verificationCode').value;
-
-            if (code.length !== 6) {
-                Swal.fire('Error', 'Please enter a 6-digit code', 'error');
-                return;
-            }
-
-            try {
-                const response = await fetch('auth_verify.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ code, user_id: currentUser.id })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    Swal.fire('Success', 'Login successful!', 'success').then(() => {
-                        window.location.href = result.redirect;
-                    });
-                } else {
-                    Swal.fire('Error', result.message, 'error');
-                }
-            } catch (error) {
-                Swal.fire('Error', 'Verification failed. Please try again.', 'error');
-            }
-        });
-
-        // Default login function (fallback)
-        function loginForm() {
-            // This function is kept for backward compatibility but shouldn't be called
-            alert('Using fallback login method');
-            return false;
-        }
-
     </script>
-
 </body>
 </html>

@@ -5,7 +5,7 @@
 // Database configuration
 define('DB_HOST', getenv('DB_HOST') ?: 'localhost');
 define('DB_USERNAME', getenv('DB_USERNAME') ?: 'root');
-define('DB_PASSWORD', getenv('DB_PASSWORD') ?: '');
+define('DB_PASSWORD', getenv('DB_PASSWORD') ?: 'dexel');
 define('DB_NAME', getenv('DB_NAME') ?: 'employee_progress_system');
 define('DB_PORT', getenv('DB_PORT') ?: '3306');
 
