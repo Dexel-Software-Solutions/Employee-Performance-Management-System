@@ -46,7 +46,7 @@ try {
     $conn = Database::$connection;
     
     // Check if task belongs to the user using prepared statement
-    $stmt = $conn->prepare("SELECT id FROM tasks WHERE id = ? AND created_by_user_id = ?");
+    $stmt = $conn->prepare("SELECT id FROM tasks WHERE id = ? AND assigned_by_user_id = ?");
     $stmt->bind_param("ii", $task_id, $user_id);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -60,7 +60,7 @@ try {
     $fullDescription = "Location: {$location}\nVenue: {$venue}\n\n{$description}";
     
     // Update task using prepared statement
-    $stmt = $conn->prepare("UPDATE tasks SET title = ?, description = ?, kpi_category_id = ?, due_date = ?, start_date = ?, end_date = ?, updated_at = NOW() WHERE id = ? AND created_by_user_id = ?");
+    $stmt = $conn->prepare("UPDATE tasks SET title = ?, description = ?, kpi_category_id = ?, due_date = ?, start_date = ?, end_date = ?, updated_at = NOW() WHERE id = ? AND assigned_by_user_id = ?");
     $stmt->bind_param("ssisssii", $title, $fullDescription, $kpi_category_id, $task_date, $start_datetime, $end_datetime, $task_id, $user_id);
     
     if ($stmt->execute()) {

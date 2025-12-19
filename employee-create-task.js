@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
             taskName: document.getElementById("taskName").value.trim(),
             kpiCategory: document.getElementById("kpiCategory").value,
             taskDescription: document.getElementById("taskDescription").value.trim(),
-            created_by_user_id: 22, // TODO: replace with session user id ****************************
+            assigned_by_user_id: 22, // TODO: replace with session user id ****************************
             priority: "Medium",
             status: 1
 

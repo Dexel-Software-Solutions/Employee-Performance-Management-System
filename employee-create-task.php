@@ -398,7 +398,7 @@
                 // Prepare data for submission
                 const formData = {
                     tasks: tasks,
-                    created_by_user_id: 22, // TODO: replace with session user id
+                    assigned_by_user_id: 22, // TODO: replace with session user id
                     status: 'pending_approval'
                 };
                 

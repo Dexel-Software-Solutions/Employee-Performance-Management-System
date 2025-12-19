@@ -81,7 +81,7 @@ try {
             
         case 'complete':
             // Only employees can complete their own tasks
-            if ($user['role_id'] != 3 || $task['created_by_user_id'] != $user['id']) {
+            if ($user['role_id'] != 3 || $task['assigned_by_user_id'] != $user['id']) {
                 throw new Exception('Insufficient permissions');
             }
             
@@ -94,7 +94,7 @@ try {
             
         case 'cancel':
             // Only the task creator or admins can cancel
-            if ($user['role_id'] != 1 && $task['created_by_user_id'] != $user['id']) {
+            if ($user['role_id'] != 1 && $task['assigned_by_user_id'] != $user['id']) {
                 throw new Exception('Insufficient permissions');
             }
             

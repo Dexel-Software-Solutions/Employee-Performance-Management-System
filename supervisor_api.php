@@ -350,7 +350,7 @@ function assignTask($mysqli, $user) {
         $stmt->close();
         
         // Insert task
-        $stmt = $mysqli->prepare("INSERT INTO tasks (title, description, kpi_category_id, created_by_user_id, assigned_to_user_id, priority, due_date, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'assigned', NOW(), NOW())");
+        $stmt = $mysqli->prepare("INSERT INTO tasks (title, description, kpi_category_id, assigned_by_user_id, assigned_to_user_id, priority, due_date, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'assigned', NOW(), NOW())");
         $stmt->bind_param("ssiiiss", $title, $description, $categoryId, $user['id'], $employeeId, $priority, $dueDate);
         
         if ($stmt->execute()) {

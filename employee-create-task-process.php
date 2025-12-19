@@ -13,7 +13,7 @@ try {
     // Extract and sanitize inputs
     $title = trim($data["taskName"] ?? "");
     $description = trim($data["taskDescription"] ?? "");
-    $created_by_user_id = intval($data["created_by_user_id"] ?? 0);
+    $assigned_by_user_id = intval($data["assigned_by_user_id"] ?? 0);
     $priority = trim($data["priority"] ?? "Medium");
     $due_date = $data["due_date"] ?? null;
     $kpiCategory = $data["kpiCategory"] ?? "";
@@ -29,7 +29,7 @@ try {
     $kpi_category_id = $kpiMap[$kpiCategory] ?? null;
 
     // Validate required fields
-    if (empty($title) || empty($description) || !$kpi_category_id || $created_by_user_id <= 0) {
+    if (empty($title) || empty($description) || !$kpi_category_id || $assigned_by_user_id <= 0) {
         echo json_encode(["success" => false, "message" => "Please fill all required fields."]);
         exit;
     }
@@ -54,7 +54,7 @@ try {
         INSERT INTO tasks 
         (title, description, kpi_category_id, assigned_by_user_id, assigned_to_user_id, priority, deadline, status, created_at, updated_at)
         VALUES 
-        ('$titleEsc', '$descEsc', '$kpi_category_id', '$created_by_user_id', '$assigned_to_user_id', '$priorityEsc', $dueDateEsc, '$status', NOW(), NOW())
+        ('$titleEsc', '$descEsc', '$kpi_category_id', '$assigned_by_user_id', '$assigned_to_user_id', '$priorityEsc', $dueDateEsc, '$status', NOW(), NOW())
     ";
 
     if (Database::iud($query)) {

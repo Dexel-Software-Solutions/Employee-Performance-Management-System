@@ -18,7 +18,7 @@ Database::setupConnection();
 $conn = Database::$connection;
 
 // Fetch task details using prepared statement
-$stmt = $conn->prepare("SELECT * FROM tasks WHERE id = ? AND created_by_user_id = ?");
+$stmt = $conn->prepare("SELECT * FROM tasks WHERE id = ? AND assigned_by_user_id = ?");
 $stmt->bind_param("ii", $task_id, $user_id);
 $stmt->execute();
 $result = $stmt->get_result();

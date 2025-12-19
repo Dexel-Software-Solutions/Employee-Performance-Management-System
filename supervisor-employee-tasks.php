@@ -130,9 +130,9 @@
 
                                     // Get employees who have created tasks
                                     $employeeQuery = "SELECT DISTINCT u.id, u.username, u.first_name, u.last_name,
-                                                      (SELECT COUNT(*) FROM tasks t WHERE t.created_by_user_id = u.id AND t.status = 'pending_approval') as pending_tasks
+                                                      (SELECT COUNT(*) FROM tasks t WHERE t.assigned_by_user_id = u.id AND t.status = 'pending_approval') as pending_tasks
                                                       FROM users u
-                                                      JOIN tasks t ON u.id = t.created_by_user_id
+                                                      JOIN tasks t ON u.id = t.assigned_by_user_id
                                                       WHERE u.role_id = 3  -- Employee role
                                                       GROUP BY u.id, u.username, u.first_name, u.last_name
                                                       HAVING pending_tasks > 0
@@ -149,7 +149,7 @@
                                             // Check if any tasks were updated (have a message from supervisor)
                                             $stmt = $conn->prepare("SELECT COUNT(*) as updated_count FROM task_reviews tr 
                                                              JOIN tasks t ON tr.task_id = t.id
-                                                             WHERE t.created_by_user_id = ? 
+                                                             WHERE t.assigned_by_user_id = ?
                                                              AND tr.comments IS NOT NULL 
                                                              AND t.status = 'pending_approval'");
                                             $stmt->bind_param('i', $employeeId);
@@ -246,9 +246,9 @@
                                     <?php
                                     // Get employees who have approved tasks
                                     $approvedEmployeeQuery = "SELECT DISTINCT u.id, u.username, u.first_name, u.last_name,
-                                                              (SELECT COUNT(*) FROM tasks t WHERE t.created_by_user_id = u.id AND t.status = 'approved') as approved_tasks
+                                                              (SELECT COUNT(*) FROM tasks t WHERE t.assigned_by_user_id = u.id AND t.status = 'approved') as approved_tasks
                                                               FROM users u
-                                                              JOIN tasks t ON u.id = t.created_by_user_id
+                                                              JOIN tasks t ON u.id = t.assigned_by_user_id
                                                               WHERE u.role_id = 3  -- Employee role
                                                               GROUP BY u.id, u.username, u.first_name, u.last_name
                                                               HAVING approved_tasks > 0

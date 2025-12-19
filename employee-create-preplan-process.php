@@ -11,7 +11,7 @@ require "input_validation.php";
 try {
     // Check if user is logged in
     $user = checkUserSession(3); // Employee role required
-    $created_by_user_id = $user['id'];
+    $assigned_by_user_id = $user['id'];
     
     // Get JSON input
     $data = json_decode(file_get_contents("php://input"), true);
@@ -21,7 +21,7 @@ try {
     $status = $data["status"] ?? "pending_approval";
     
     // Validate required fields
-    if (empty($tasks) || $created_by_user_id <= 0) {
+    if (empty($tasks) || $assigned_by_user_id <= 0) {
         echo json_encode(["success" => false, "message" => "No tasks provided or invalid user."]);
         exit;
     }
@@ -76,8 +76,8 @@ try {
             $assigned_to_user_id = 1; // Admin user
             
             // Insert query using prepared statement
-            $stmt = $conn->prepare("INSERT INTO tasks (title, description, kpi_category_id, created_by_user_id, assigned_to_user_id, priority, due_date, status, start_date, end_date, completed_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'Medium', ?, ?, ?, ?, NULL, NOW(), NOW())");
-            $stmt->bind_param("ssiiisssss", $titleEsc, $fullDescription, $kpi_category_id, $created_by_user_id, $assigned_to_user_id, $taskDateEsc, $statusEsc, $start_datetime, $end_datetime);
+            $stmt = $conn->prepare("INSERT INTO tasks (title, description, kpi_category_id, assigned_by_user_id, assigned_to_user_id, priority, due_date, status, start_date, end_date, completed_date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'Medium', ?, ?, ?, ?, NULL, NOW(), NOW())");
+            $stmt->bind_param("ssiiisssss", $titleEsc, $fullDescription, $kpi_category_id, $assigned_by_user_id, $assigned_to_user_id, $taskDateEsc, $statusEsc, $start_datetime, $end_datetime);
             
             if (!$stmt->execute()) {
                 throw new Exception("Failed to insert task: " . $conn->error);

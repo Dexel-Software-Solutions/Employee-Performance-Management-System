@@ -23,14 +23,14 @@ while ($kpi = $kpiResult->fetch_assoc()) {
     $kpiId = $kpi['id'];
     
     // Count total approved tasks for this KPI
-    $stmt = $conn->prepare("SELECT COUNT(*) as total FROM tasks WHERE created_by_user_id = ? AND kpi_category_id = ? AND status = 'approved'");
+    $stmt = $conn->prepare("SELECT COUNT(*) as total FROM tasks WHERE assigned_by_user_id = ? AND kpi_category_id = ? AND status = 'approved'");
     $stmt->bind_param("ii", $user_id, $kpiId);
     $stmt->execute();
     $totalResult = $stmt->get_result();
     $totalTasks = $totalResult->fetch_assoc()['total'];
     
     // Count tasks with evidence submitted
-    $stmt = $conn->prepare("SELECT COUNT(*) as completed FROM tasks t LEFT JOIN task_evidence te ON t.id = te.task_id WHERE t.created_by_user_id = ? AND t.kpi_category_id = ? AND t.status = 'approved' AND te.id IS NOT NULL");
+    $stmt = $conn->prepare("SELECT COUNT(*) as completed FROM tasks t LEFT JOIN task_evidence te ON t.id = te.task_id WHERE t.assigned_by_user_id = ? AND t.kpi_category_id = ? AND t.status = 'approved' AND te.id IS NOT NULL");
     $stmt->bind_param("ii", $user_id, $kpiId);
     $stmt->execute();
     $completedResult = $stmt->get_result();
