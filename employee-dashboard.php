@@ -1,5 +1,6 @@
 <?php
 require_once 'session_check.php';
+require_once 'calendar_helper.php';
 $user = checkUserSession(3); // Employee role only
 ?>
 <!DOCTYPE html>
@@ -134,15 +135,7 @@ $user = checkUserSession(3); // Employee role only
                                 Calendar
                             </h5>
                             <div class="calendar-container">
-                                <div class="calendar-header">
-                                    <button class="btn btn-sm btn-outline-primary">
-                                        <i class="fas fa-chevron-left"></i>
-                                    </button>
-                                    <h6 class="mb-0">January 2025</h6>
-                                    <button class="btn btn-sm btn-outline-primary">
-                                        <i class="fas fa-chevron-right"></i>
-                                    </button>
-                                </div>
+                                <?php echo generateCalendarHeader(); ?>
                                 <div class="calendar-grid">
                                     <div class="calendar-day">Su</div>
                                     <div class="calendar-day">Mo</div>
@@ -151,40 +144,7 @@ $user = checkUserSession(3); // Employee role only
                                     <div class="calendar-day">Th</div>
                                     <div class="calendar-day">Fr</div>
                                     <div class="calendar-day">Sa</div>
-                                    <div class="calendar-day other-month">29</div>
-                                    <div class="calendar-day other-month">30</div>
-                                    <div class="calendar-day other-month">31</div>
-                                    <div class="calendar-day">1</div>
-                                    <div class="calendar-day">2</div>
-                                    <div class="calendar-day">3</div>
-                                    <div class="calendar-day">4</div>
-                                    <div class="calendar-day">5</div>
-                                    <div class="calendar-day">6</div>
-                                    <div class="calendar-day">7</div>
-                                    <div class="calendar-day">8</div>
-                                    <div class="calendar-day">9</div>
-                                    <div class="calendar-day">10</div>
-                                    <div class="calendar-day">11</div>
-                                    <div class="calendar-day">12</div>
-                                    <div class="calendar-day today">13</div>
-                                    <div class="calendar-day">14</div>
-                                    <div class="calendar-day">15</div>
-                                    <div class="calendar-day">16</div>
-                                    <div class="calendar-day">17</div>
-                                    <div class="calendar-day">18</div>
-                                    <div class="calendar-day">19</div>
-                                    <div class="calendar-day">20</div>
-                                    <div class="calendar-day">21</div>
-                                    <div class="calendar-day">22</div>
-                                    <div class="calendar-day">23</div>
-                                    <div class="calendar-day">24</div>
-                                    <div class="calendar-day">25</div>
-                                    <div class="calendar-day">26</div>
-                                    <div class="calendar-day">27</div>
-                                    <div class="calendar-day">28</div>
-                                    <div class="calendar-day">29</div>
-                                    <div class="calendar-day">30</div>
-                                    <div class="calendar-day">31</div>
+                                    <?php echo generateCalendarGrid(); ?>
                                 </div>
                             </div>
                         </div>
@@ -298,5 +258,14 @@ $user = checkUserSession(3); // Employee role only
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
+    
+    <script>
+        // Function to change calendar month
+        function changeCalendarMonth(month, year) {
+            // In a full implementation, this would make an AJAX call to update the calendar
+            // For now, we'll just show an alert
+            alert('Calendar would update to ' + month + '/' + year + ' in a full implementation');
+        }
+    </script>
 </body>
 </html>
