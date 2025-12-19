@@ -96,7 +96,7 @@ $user = checkUserSession(3); // Employee role only
 
                 </div> 
             </div>
-            <!--  -->
+            <!-- new -->
 
             <!-- Content -->
             <div class="content">
