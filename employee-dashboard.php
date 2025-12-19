@@ -2,7 +2,6 @@
 require_once 'session_check.php';
 $user = checkUserSession(3); // Employee role only
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -86,7 +85,6 @@ $user = checkUserSession(3); // Employee role only
              <!--  -->
             <!-- Date/Time -->
             <div class="row mb-5" style="border: none; box-shadow: none; background-color: rgba(0, 0, 0, 0); ">
-                
 
                 <div class="align-items-center justify-content-center d-flex" 
                     style="width: 250px; box-shadow:  0 4px 6px -2px rgba(0, 0, 0, 0.3); background-color: rgb(255, 255, 255);
@@ -298,97 +296,7 @@ $user = checkUserSession(3); // Employee role only
         </div>
     </div>
 
-    <!-- Support Button -->
-    <button class="support-btn" title="Contact Support">
-        <i class="fas fa-headset"></i>
-    </button>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
-    <script>
-        // // Real-time data updates for employee dashboard
-        // function updateEmployeeStats() {
-        //     // Update task statistics with random variations
-        //     const completed = Math.floor(Math.random() * 5) + 28;
-        //     const incomplete = Math.floor(Math.random() * 3) + 8;
-        //     const total = completed + incomplete;
-            
-        //     document.querySelector('.stat-number.text-success').textContent = completed;
-        //     document.querySelector('.stat-number.text-warning').textContent = incomplete;
-        //     document.querySelector('.stat-number.text-primary').textContent = total;
-            
-        //     // Update progress bar
-        //     const progress = Math.round((completed / total) * 100);
-        //     const progressBar = document.querySelector('.progress-bar.bg-success');
-        //     if (progressBar) {
-        //         progressBar.style.width = progress + '%';
-        //         progressBar.textContent = progress + '% Complete';
-        //     }
-        // }
-        
-        // // Update notification badge
-        // function updateNotifications() {
-        //     const count = Math.floor(Math.random() * 3) + 2;
-        //     document.querySelector('.notification-badge').textContent = count;
-        // }
-        
-        // // Initial update and set intervals
-        // updateEmployeeStats();
-        // updateNotifications();
-        
-        // setInterval(updateEmployeeStats, 4000); // Update every 4 seconds
-        // setInterval(updateNotifications, 8000); // Update every 8 seconds
-        
-        // // Enhanced real-time updates with API
-        // async function updateAllEmployeeStats() {
-        //     try {
-        //         const response = await fetch('realtime_data.php?type=employee');
-        //         const result = await response.json();
-                
-        //         if (result.success) {
-        //             const data = result.data;
-        //             document.querySelector('.stat-number.text-success').textContent = data.completed_tasks;
-        //             document.querySelector('.stat-number.text-warning').textContent = data.incomplete_tasks;
-        //             document.querySelector('.stat-number.text-primary').textContent = data.total_tasks;
-        //             document.querySelector('.notification-badge').textContent = data.notifications;
-                    
-        //             // Update progress bar
-        //             const progressBar = document.querySelector('.progress-bar.bg-success');
-        //             if (progressBar) {
-        //                 progressBar.style.width = data.progress_percent + '%';
-        //                 progressBar.textContent = data.progress_percent + '% Complete';
-        //             }
-        //         }
-        //     } catch (error) {
-        //         console.error('Failed to update employee stats:', error);
-        //     }
-        // }
-        
-        async function updateEmployeeStats() {
-            try {
-                const response = await fetch('api_dashboard_data.php');
-                const result = await response.json();
-                
-                if (result.success) {
-                    document.querySelector('.stat-number.text-success').textContent = result.data.completed_tasks;
-                    document.querySelector('.stat-number.text-warning').textContent = result.data.incomplete_tasks;
-                    document.querySelector('.stat-number.text-primary').textContent = result.data.total_tasks;
-                    document.querySelector('.notification-badge').textContent = result.data.notifications;
-                    
-                    const progressBar = document.querySelector('.progress-bar.bg-success');
-                    if (progressBar) {
-                        progressBar.style.width = result.data.progress_percent + '%';
-                        progressBar.textContent = result.data.progress_percent + '% Complete';
-                    }
-                }
-            } catch (error) {
-                console.error('Failed to update employee stats:', error);
-            }
-        }
-        
-        updateEmployeeStats();
-        setInterval(updateEmployeeStats, 3000);
-    </script>
 </body>
-
 </html>
