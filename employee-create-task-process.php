@@ -44,16 +44,17 @@ try {
     $priorityEsc = $conn->real_escape_string($priority);
     $dueDateEsc = $due_date ? "'" . $conn->real_escape_string($due_date) . "'" : "NULL";
 
-    // Default assigned user & status
-    $assigned_to_user_id = 1;
+    // Assign task to the employee's supervisor & set status to pending approval
+    // For now, we'll use a default supervisor ID, but in a real app this should be fetched from a supervisor-employee relationship table
+    $assigned_to_user_id = 2; // Default supervisor ID
     $status = 'pending_approval';
 
     // Insert query
     $query = "
         INSERT INTO tasks 
-        (title, description, kpi_category_id, created_by_user_id, assigned_to_user_id, priority, due_date, status, start_date, completed_date, created_at, updated_at)
+        (title, description, kpi_category_id, assigned_by_user_id, assigned_to_user_id, priority, deadline, status, created_at, updated_at)
         VALUES 
-        ('$titleEsc', '$descEsc', '$kpi_category_id', '$created_by_user_id', '$assigned_to_user_id', '$priorityEsc', $dueDateEsc, '$status', NULL, NULL, NOW(), NOW())
+        ('$titleEsc', '$descEsc', '$kpi_category_id', '$created_by_user_id', '$assigned_to_user_id', '$priorityEsc', $dueDateEsc, '$status', NOW(), NOW())
     ";
 
     if (Database::iud($query)) {

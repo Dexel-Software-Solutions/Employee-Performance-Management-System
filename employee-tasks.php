@@ -155,7 +155,7 @@ $conn = Database::$connection;
                                     <tbody>
                                         <?php
                                         // Fetch only pending approval tasks for current user
-                                        $pendingStmt = $conn->prepare("SELECT t.id, t.title, k.category_key FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.status='pending_approval' AND t.assigned_to_user_id = ? ORDER BY t.id ASC");
+                                        $pendingStmt = $conn->prepare("SELECT t.id, t.title, k.category_key FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.status='pending_approval' AND t.assigned_by_user_id = ? ORDER BY t.id ASC");
                                         $pendingStmt->bind_param("i", $user_id);
                                         $pendingStmt->execute();
                                         $pendingResult = $pendingStmt->get_result();
@@ -214,7 +214,7 @@ $conn = Database::$connection;
                                     <tbody>
                                         <?php
                                         // Fetch only approved tasks for current user
-                                        $approvedStmt = $conn->prepare("SELECT t.id, t.title, t.status FROM tasks t WHERE t.status='approved' AND t.assigned_to_user_id = ? ORDER BY t.id ASC");
+                                        $approvedStmt = $conn->prepare("SELECT t.id, t.title, t.status FROM tasks t WHERE t.status='approved' AND t.assigned_by_user_id = ? ORDER BY t.id ASC");
                                         $approvedStmt->bind_param("i", $user_id);
                                         $approvedStmt->execute();
                                         $approvedResult = $approvedStmt->get_result();
@@ -272,7 +272,7 @@ $conn = Database::$connection;
                                     <tbody>
                                         <?php
                                         // Fetch all tasks for current user
-                                        $allStmt = $conn->prepare("SELECT t.id, t.title, k.category_key, t.status, t.priority FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.assigned_to_user_id = ? ORDER BY t.id ASC");
+                                        $allStmt = $conn->prepare("SELECT t.id, t.title, k.category_key, t.status, t.priority FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.assigned_by_user_id = ? ORDER BY t.id ASC");
                                         $allStmt->bind_param("i", $user_id);
                                         $allStmt->execute();
                                         $allResult = $allStmt->get_result();
