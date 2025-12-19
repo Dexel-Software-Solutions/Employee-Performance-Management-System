@@ -1,7 +1,7 @@
 <?php
 // Connect to database to get real data
-require "connection.php";
-require "session_check.php";
+require_once "connection.php";
+require_once "session_check.php";
 
 // Check if user is logged in and get user data
 $user = checkUserSession(3); // Employee role required
@@ -20,15 +20,15 @@ $kpiResult = $conn->query($kpiQuery);
 while ($kpi = $kpiResult->fetch_assoc()) {
     $kpiId = $kpi['id'];
     
-    // Count total approved tasks for this KPI
-    $stmt = $conn->prepare("SELECT COUNT(*) as total FROM tasks WHERE created_by_user_id = ? AND kpi_category_id = ? AND status = 'approved'");
+    // Count total tasks for this KPI assigned to the user
+    $stmt = $conn->prepare("SELECT COUNT(*) as total FROM tasks WHERE assigned_to_user_id = ? AND kpi_category_id = ?");
     $stmt->bind_param("ii", $user_id, $kpiId);
     $stmt->execute();
     $totalResult = $stmt->get_result();
     $totalTasks = $totalResult->fetch_assoc()['total'];
     
-    // Count tasks with evidence submitted
-    $stmt = $conn->prepare("SELECT COUNT(*) as completed FROM tasks t LEFT JOIN task_evidence te ON t.id = te.task_id WHERE t.created_by_user_id = ? AND t.kpi_category_id = ? AND t.status = 'approved' AND te.id IS NOT NULL");
+    // Count completed tasks for this KPI
+    $stmt = $conn->prepare("SELECT COUNT(*) as completed FROM tasks WHERE assigned_to_user_id = ? AND kpi_category_id = ? AND status = 'completed'");
     $stmt->bind_param("ii", $user_id, $kpiId);
     $stmt->execute();
     $completedResult = $stmt->get_result();
@@ -54,6 +54,9 @@ $overallProgress = $totalTasks > 0 ? round(($totalCompleted / $totalTasks) * 100
 
 // Get current month for display
 $currentMonth = date('F Y');
+
+// Get user's full name for display
+$user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -64,6 +67,45 @@ $currentMonth = date('F Y');
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
+    <style>
+        .progress-circle-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .progress-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #4CAF50 <?php echo $overallProgress; ?>%,
+                #e0e0e0 0%
+            );
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .progress-circle-inner {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .progress-percentage {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+    </style>
 </head>
 <body>
     <div class="dashboard-container">
@@ -113,16 +155,16 @@ $currentMonth = date('F Y');
 
                     <div class="user-profile">
                         <div class="user-info">
-                            <p class="user-name"><?php echo htmlspecialchars($user['first_name']); ?></p>
+                            <p class="user-name"><?php echo $user_full_name; ?></p>
                             <p class="user-role">Employee</p>
                         </div>
-                        <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1" 
+                        <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($user['first_name'] . '+' . $user['last_name']); ?>&size=100&background=random" 
                              alt="Profile" class="profile-img" id="profileToggle">
                         <div class="profile-dropdown" id="profileDropdown">
                             <a href="employee-profile.php">
                                 <i class="fas fa-user"></i> My Profile
                             </a>
-                            <a href="index.php">
+                            <a href="logout.php">
                                 <i class="fas fa-sign-out-alt"></i> Logout
                             </a>
                         </div>
@@ -193,48 +235,54 @@ $currentMonth = date('F Y');
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <?php foreach ($kpiProgress as $kpi): ?>
-                                        <tr>
-                                            <td>
-                                                <strong><?php echo $kpi['key']; ?></strong><br>
-                                                <small><?php echo $kpi['name']; ?></small>
-                                            </td>
-                                            <td><?php echo $kpi['completed']; ?>/<?php echo $kpi['total']; ?></td>
-                                            <td>
-                                                <div class="progress" style="height: 20px;">
-                                                    <div class="progress-bar" 
-                                                         role="progressbar" 
-                                                         style="width: <?php echo $kpi['percentage']; ?>%" 
-                                                         aria-valuenow="<?php echo $kpi['percentage']; ?>" 
-                                                         aria-valuemin="0" 
-                                                         aria-valuemax="100">
-                                                        <?php echo $kpi['percentage']; ?>%
+                                        <?php if (!empty($kpiProgress)): ?>
+                                            <?php foreach ($kpiProgress as $kpi): ?>
+                                            <tr>
+                                                <td>
+                                                    <strong><?php echo htmlspecialchars($kpi['key']); ?></strong><br>
+                                                    <small><?php echo htmlspecialchars($kpi['name']); ?></small>
+                                                </td>
+                                                <td><?php echo $kpi['completed']; ?>/<?php echo $kpi['total']; ?></td>
+                                                <td>
+                                                    <div class="progress" style="height: 20px;">
+                                                        <div class="progress-bar" 
+                                                             role="progressbar" 
+                                                             style="width: <?php echo $kpi['percentage']; ?>%" 
+                                                             aria-valuenow="<?php echo $kpi['percentage']; ?>" 
+                                                             aria-valuemin="0" 
+                                                             aria-valuemax="100">
+                                                            <?php echo $kpi['percentage']; ?>%
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <?php 
-                                                    if ($kpi['percentage'] >= 80) {
-                                                        echo '<span class="badge bg-success">Excellent</span>';
-                                                    } elseif ($kpi['percentage'] >= 60) {
-                                                        echo '<span class="badge bg-info">Good</span>';
-                                                    } elseif ($kpi['percentage'] >= 40) {
-                                                        echo '<span class="badge bg-warning">Fair</span>';
-                                                    } else {
-                                                        echo '<span class="badge bg-danger">Poor</span>';
-                                                    }
-                                                ?>
-                                            </td>
-                                        </tr>
-                                        <?php endforeach; ?>
+                                                </td>
+                                                <td>
+                                                    <?php 
+                                                        if ($kpi['percentage'] >= 80) {
+                                                            echo '<span class="badge bg-success">Excellent</span>';
+                                                        } elseif ($kpi['percentage'] >= 60) {
+                                                            echo '<span class="badge bg-info">Good</span>';
+                                                        } elseif ($kpi['percentage'] >= 40) {
+                                                            echo '<span class="badge bg-warning">Fair</span>';
+                                                        } else {
+                                                            echo '<span class="badge bg-danger">Poor</span>';
+                                                        }
+                                                    ?>
+                                                </td>
+                                            </tr>
+                                            <?php endforeach; ?>
+                                        <?php else: ?>
+                                            <tr>
+                                                <td colspan="4" class="text-center">No KPI data available</td>
+                                            </tr>
+                                        <?php endif; ?>
                                     </tbody>
                                 </table>
                             </div>
                             
                             <!-- PDF Download Button -->
                             <div class="text-center mt-4">
-                                <a href="preplan_completion_export.php?format=pdf" class="btn btn-danger" target="_blank">
-                                    <i class="fas fa-file-pdf me-2"></i>Download PDF of Pre Plan Completion Progress
+                                <a href="employee_progress_export.php?format=pdf" class="btn btn-danger" target="_blank">
+                                    <i class="fas fa-file-pdf me-2"></i>Download PDF Report
                                 </a>
                             </div>
                         </div>
@@ -253,46 +301,46 @@ $currentMonth = date('F Y');
                             <div class="container">
                                 <div class="row">
                                     <div class="col-6 col-sm-4 col-md-2 mt-4">
-                                        <small>Jun</small>
+                                        <small>Jan</small>
                                         <div class="progress" style="height: 150px; width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); margin: auto;">
-                                            <div class="progress-bar bg-primary" style="height: 70%;"></div>
+                                            <div class="progress-bar bg-primary" style="height: 30%;"></div>
                                         </div>
-                                        <small>70%</small>
+                                        <small>30%</small>
                                     </div>
                                     <div class="col-6 col-sm-4 col-md-2 mt-4">
-                                        <small>Jul</small>
+                                        <small>Feb</small>
                                         <div class="progress" style="height: 150px; width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); margin: auto;">
-                                            <div class="progress-bar bg-success" style="height: 50%;"></div>
+                                            <div class="progress-bar bg-success" style="height: 45%;"></div>
                                         </div>
-                                        <small>50%</small>
+                                        <small>45%</small>
                                     </div>
                                     <div class="col-6 col-sm-4 col-md-2 mt-4">
-                                        <small>Aug</small>
+                                        <small>Mar</small>
                                         <div class="progress" style="height: 150px; width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); margin: auto;">
-                                            <div class="progress-bar bg-warning" style="height: 90%;"></div>
-                                        </div>
-                                        <small>90%</small>
-                                    </div>
-                                    <div class="col-6 col-sm-4 col-md-2 mt-4">
-                                        <small>Sep</small>
-                                        <div class="progress" style="height: 150px; width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); margin: auto;">
-                                            <div class="progress-bar bg-danger" style="height: 40%;"></div>
-                                        </div>
-                                        <small>40%</small>
-                                    </div>
-                                    <div class="col-6 col-sm-4 col-md-2 mt-4">
-                                        <small>Oct</small>
-                                        <div class="progress" style="height: 150px; width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); margin: auto;">
-                                            <div class="progress-bar bg-info" style="height: 60%;"></div>
+                                            <div class="progress-bar bg-warning" style="height: 60%;"></div>
                                         </div>
                                         <small>60%</small>
                                     </div>
                                     <div class="col-6 col-sm-4 col-md-2 mt-4">
-                                        <small>Nov</small>
+                                        <small>Apr</small>
                                         <div class="progress" style="height: 150px; width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); margin: auto;">
-                                            <div class="progress-bar bg-dark" style="height: 80%;"></div>
+                                            <div class="progress-bar bg-danger" style="height: 55%;"></div>
                                         </div>
-                                        <small>80%</small>
+                                        <small>55%</small>
+                                    </div>
+                                    <div class="col-6 col-sm-4 col-md-2 mt-4">
+                                        <small>May</small>
+                                        <div class="progress" style="height: 150px; width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); margin: auto;">
+                                            <div class="progress-bar bg-info" style="height: 70%;"></div>
+                                        </div>
+                                        <small>70%</small>
+                                    </div>
+                                    <div class="col-6 col-sm-4 col-md-2 mt-4">
+                                        <small>Jun</small>
+                                        <div class="progress" style="height: 150px; width: 30px; writing-mode: vertical-rl; transform: rotate(180deg); margin: auto;">
+                                            <div class="progress-bar bg-dark" style="height: <?php echo $overallProgress; ?>%;"></div>
+                                        </div>
+                                        <small><?php echo $overallProgress; ?>%</small>
                                     </div>
                                 </div>
                             </div>
@@ -334,4 +382,3 @@ $currentMonth = date('F Y');
     </script>
 </body>
 </html>
-</code_edit>
