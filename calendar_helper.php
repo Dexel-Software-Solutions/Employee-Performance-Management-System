@@ -1,7 +1,7 @@
 <?php
 /**
  * Calendar Helper Functions
- * Generates dynamic calendar based on server date
+ * Generates dynamic calendar based on server date . 
  */
 
 /**
