@@ -29,15 +29,20 @@ try {
         echo "No tasks found\n";
     }
     
-    // Check task evidence
+    // Check task evidence (if table exists)
     echo "\n=== TASK EVIDENCE ===\n";
-    $result = $conn->query("SELECT id, task_id, file_name FROM task_evidence ORDER BY id");
+    $result = $conn->query("SHOW TABLES LIKE 'task_evidence'");
     if ($result && $result->num_rows > 0) {
-        while ($row = $result->fetch_assoc()) {
-            echo "ID: " . $row['id'] . ", Task ID: " . $row['task_id'] . ", File: " . $row['file_name'] . "\n";
+        $result = $conn->query("SELECT id, task_id, file_name FROM task_evidence ORDER BY id");
+        if ($result && $result->num_rows > 0) {
+            while ($row = $result->fetch_assoc()) {
+                echo "ID: " . $row['id'] . ", Task ID: " . $row['task_id'] . ", File: " . $row['file_name'] . "\n";
+            }
+        } else {
+            echo "No task evidence found\n";
         }
     } else {
-        echo "No task evidence found\n";
+        echo "task_evidence table does not exist\n";
     }
     
     // Check competency evaluations
