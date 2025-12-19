@@ -1,3 +1,14 @@
+Hardcoded Database Credentials: Database credentials are hardcoded in config.php with default values ('root', 'dexel'), posing a significant security risk.
+SMTP Password Exposure: SMTP password is stored in plain text in the database dump (dump.sql), allowing unauthorized access to email services.
+Insecure File Upload Implementation: The employee-submit-evidence-process.php file has direct file upload without proper validation, stores files in web-accessible directories, and lacks file type/size validation.
+SQL Injection Vulnerabilities: Using real_escape_string() instead of prepared statements in employee-submit-evidence-process.php creates potential for SQL injection attacks.
+Weak Session Configuration: SESSION_SECURE is set to false by default in config.php, disabling secure cookies and risking session hijacking.
+Debug Mode Enabled: APP_DEBUG is set to true by default, exposing debugging information to users.
+Verbose Error Messages: Detailed error messages in storage/logs/api_errors.log expose system information to potential attackers.
+
+
+
+
 # Security Audit Report - Employee Progress System
 
 This document outlines the security flaws, vulnerabilities, bugs, and deficiencies identified in the Employee Progress System web application.
