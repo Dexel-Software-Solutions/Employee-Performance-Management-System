@@ -108,7 +108,7 @@ CREATE TABLE IF NOT EXISTS `system_settings` (
   UNIQUE KEY `setting_key` (`setting_key`)
 ) ENGINE=InnoDB AUTO_INCREMENT=18 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table employee_progress_system.system_settings: ~12 rows (approximately)
+-- Dumping data for table employee_progress_system.system_settings: ~5 rows (approximately)
 INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `updated_at`) VALUES
 	(1, 'site_name', 'Employee Progress System', '2025-12-18 07:38:21'),
 	(2, 'maintenance_mode', '0', '2025-12-18 07:38:21'),
@@ -143,7 +143,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
   CONSTRAINT `fk_tasks_kpi_category` FOREIGN KEY (`kpi_category_id`) REFERENCES `kpi_categories` (`id`),
   CONSTRAINT `tasks_ibfk_1` FOREIGN KEY (`assigned_to_user_id`) REFERENCES `users` (`id`),
   CONSTRAINT `tasks_ibfk_2` FOREIGN KEY (`assigned_by_user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Dumping data for table employee_progress_system.tasks: ~0 rows (approximately)
 
@@ -175,16 +175,12 @@ CREATE TABLE IF NOT EXISTS `users` (
   KEY `status_id` (`status_id`),
   CONSTRAINT `users_ibfk_1` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`),
   CONSTRAINT `users_ibfk_2` FOREIGN KEY (`status_id`) REFERENCES `user_statuses` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Dumping data for table employee_progress_system.users: ~6 rows (approximately)
+-- Dumping data for table employee_progress_system.users: ~5 rows (approximately)
 INSERT INTO `users` (`id`, `role_id`, `status_id`, `username`, `email`, `password_hash`, `first_name`, `last_name`, `nic`, `ministry`, `department`, `whatsapp_number`, `other_number`, `profile_picture`, `last_login_time`, `verification_code`, `verification_expires_at`, `created_at`, `updated_at`) VALUES
-	(1, 1, 1, 'admin', 'admin@example.com', '$2y$10$rE0x8wVJdS9Q6QbPzXv5.eZDfD6R7.8Q9W0X1Y2Z3a4b5c6d7e8f9g0h', 'System', 'Administrator', 'ADMIN001', 'Administration', 'IT Department', NULL, NULL, NULL, NULL, NULL, NULL, '2025-12-18 07:38:21', '2025-12-18 07:38:21'),
-	(2, 2, 1, 'supervisor', 'supervisor@example.com', '$2y$10$BfjB5n8Q9W0X1Y2Z3a4b5eNfD6R7.8Q9W0X1Y2Z3a4b5c6d7e8f9g0h', 'John', 'Supervisor', 'SUP001', 'Operations', 'Management', NULL, NULL, NULL, NULL, NULL, NULL, '2025-12-18 07:38:21', '2025-12-18 07:38:21'),
-	(3, 3, 1, 'employee', 'employee@example.com', '$2y$10$CfjC5n8Q9W0X1Y2Z3a4b5eNfD6R7.8Q9W0X1Y2Z3a4b5c6d7e8f9g0h', 'Jane', 'Employee', 'EMP001', 'Operations', 'Sales', NULL, NULL, NULL, NULL, NULL, NULL, '2025-12-18 07:38:21', '2025-12-18 07:38:21'),
-	(7, 2, 1, 'dem1@gmail.com', 'demiyandissanayake@gmail.com', '$2y$10$yCKQ3MgJsmGm0i9/8EJ/Kegq3g4ClgWe6zjD9DjMZ1V.kwsdp5iyy', 'Dem', 'User', 'DEM001', 'Operations', 'Management', NULL, NULL, NULL, '2025-12-18 10:21:46', NULL, NULL, '2025-12-18 07:45:45', '2025-12-18 10:21:46'),
-	(8, 3, 1, 'san@gmail.com', 'san@gmail.com', '$2y$10$DMxIzDLc7Uhoc4lwuwLXWekDmz1Tsj/B2DFq8MvMY/SegphBtXV4q', 'San', 'User', 'SAN001', 'Operations', 'Sales', NULL, NULL, NULL, NULL, NULL, NULL, '2025-12-18 07:45:45', '2025-12-18 07:54:37'),
-	(12, 3, 1, 'sani', 'sanija2023@gmail.com', '$2y$10$sSgCQsuvL527Sw6PGZeP.eNtyZK1QpK8nKCUFzi/JSJmtk7GP44Ja', 'Sanija', 'Perera', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2025-12-18 11:45:14', '2025-12-18 11:45:14');
+	(15, 2, 1, 'dem', 'dem@gmail.com', '$2y$10$llHhWzCBorWOPLicYUGD4e9unVlF1hi.z82HtX6XJk/nboroD8QDW', 'Demiyan', 'Dissanayake', NULL, NULL, NULL, NULL, NULL, NULL, '2025-12-19 05:30:34', NULL, NULL, '2025-12-19 05:08:54', '2025-12-19 05:30:34'),
+	(16, 3, 1, 'sani', 'san@gmail.com', '$2y$10$w9avpEIruEQeifhW6ZRVpuvA7zmsFbDzRcp3bIUTmIGX7NWU12tPC', 'Sanija', 'Perera', NULL, NULL, NULL, NULL, NULL, NULL, '2025-12-19 05:32:22', NULL, NULL, '2025-12-19 05:08:54', '2025-12-19 05:32:22');
 
 -- Dumping structure for table employee_progress_system.user_statuses
 CREATE TABLE IF NOT EXISTS `user_statuses` (

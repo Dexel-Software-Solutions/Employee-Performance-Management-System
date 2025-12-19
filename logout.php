@@ -8,6 +8,6 @@ if (isset($_COOKIE[session_name()])) {
 
 session_destroy();
 
-header("Location: direct_login_test.php");
+header("Location: login.php");
 exit;
 ?>

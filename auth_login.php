@@ -29,6 +29,8 @@ try {
     $result = $stmt->get_result();
     
     if ($result->num_rows === 0) {
+        // Let's debug what we're actually querying
+        error_log("Login attempt - Username: $username, Role ID: $role_id");
         throw new Exception('Invalid username, password, or role');
     }
     
@@ -38,6 +40,7 @@ try {
     $passwordValid = password_verify($password, $user['password_hash']);
     
     if (!$passwordValid) {
+        error_log("Password invalid for user: $username");
         throw new Exception('Invalid username, password, or role');
     }
     
@@ -72,6 +75,7 @@ try {
     ]);
     
 } catch (Exception $e) {
+    error_log("Login error: " . $e->getMessage());
     echo json_encode([
         'success' => false,
         'message' => $e->getMessage()

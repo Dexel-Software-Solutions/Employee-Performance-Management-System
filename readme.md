@@ -1,3 +1,3 @@
 Login Credentials:
-Supervisor: Username dem, Password Dem123
+Supervisor: Username dem, Password DemiyanDissanayake123
 Employee: Username sani, Password sani123
