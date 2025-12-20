@@ -328,7 +328,7 @@ require_once 'connection.php';
 
                             <div class="row mb-4">
                                 <div class="col-md-3">
-                                    <div class="card text-center">
+                                    <div class="card text-center" for="cpu-usage">
                                         <div class="card-body">
                                             <h6>CPU Usage</h6>
                                             <div class="progress mb-2">
@@ -339,7 +339,7 @@ require_once 'connection.php';
                                     </div>
                                 </div>
                                 <div class="col-md-3">
-                                    <div class="card text-center">
+                                    <div class="card text-center" for="memory-usage">
                                         <div class="card-body">
                                             <h6>Memory Usage</h6>
                                             <div class="progress mb-2">
@@ -350,7 +350,7 @@ require_once 'connection.php';
                                     </div>
                                 </div>
                                 <div class="col-md-3">
-                                    <div class="card text-center">
+                                    <div class="card text-center" for="disk-usage">
                                         <div class="card-body">
                                             <h6>Disk Usage</h6>
                                             <div class="progress mb-2">
@@ -361,7 +361,7 @@ require_once 'connection.php';
                                     </div>
                                 </div>
                                 <div class="col-md-3">
-                                    <div class="card text-center">
+                                    <div class="card text-center" for="network-load">
                                         <div class="card-body">
                                             <h6>Network Load</h6>
                                             <div class="progress mb-2">
@@ -535,6 +535,9 @@ require_once 'connection.php';
                     const tbody = document.getElementById('performanceReportTable');
                     tbody.innerHTML = '';
                     
+                    // Also load system usage data when performance report is loaded
+                    loadSystemUsageData();
+                    
                     (Array.isArray(data) ? data : data.users || []).forEach(user => {
                         const statusClass = user.status === 'Active' ? 'success' : 'secondary';
                         tbody.innerHTML += `
@@ -551,6 +554,36 @@ require_once 'connection.php';
                 }
             } catch (error) {
                 console.error('Failed to load performance report:', error);
+            }
+        }
+        
+        // Load System Usage Data
+        async function loadSystemUsageData() {
+            try {
+                const response = await fetch('admin_system_usage.php');
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    const data = result.data;
+                    
+                    // Update CPU Usage
+                    document.querySelector('[for="cpu-usage"] .progress-bar').style.width = data.cpu_usage + '%';
+                    document.querySelector('[for="cpu-usage"] small').textContent = data.cpu_usage + '%';
+                    
+                    // Update Memory Usage
+                    document.querySelector('[for="memory-usage"] .progress-bar').style.width = data.memory_usage + '%';
+                    document.querySelector('[for="memory-usage"] small').textContent = data.memory_usage + '%';
+                    
+                    // Update Disk Usage
+                    document.querySelector('[for="disk-usage"] .progress-bar').style.width = data.disk_usage + '%';
+                    document.querySelector('[for="disk-usage"] small').textContent = data.disk_usage + '%';
+                    
+                    // Update Network Load
+                    document.querySelector('[for="network-load"] .progress-bar').style.width = data.network_load + '%';
+                    document.querySelector('[for="network-load"] small').textContent = data.network_load + '%';
+                }
+            } catch (error) {
+                console.error('Failed to load system usage data:', error);
             }
         }
         
