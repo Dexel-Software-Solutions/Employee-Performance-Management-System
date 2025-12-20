@@ -449,15 +449,15 @@ require_once 'connection.php';
                     const tbody = document.getElementById('securityReportTable');
                     tbody.innerHTML = '';
                     
-                    result.data.users.forEach(user => {
+                    result.data.forEach(user => {
                         tbody.innerHTML += `
                             <tr>
                                 <td>${user.username}</td>
-                                <td>${user.ip_address || 'N/A'}</td>
-                                <td>${user.last_login || 'N/A'}</td>
-                                <td><span class="badge bg-${user.failed_attempts > 0 ? 'danger' : 'success'}">${user.failed_attempts}</span></td>
-                                <td>${user.working_hours}</td>
-                                <td><span class="badge bg-${user.suspicious_activity === 'None' ? 'success' : 'warning'}">${user.suspicious_activity}</span></td>
+                                <td>${user.first_name} ${user.last_name}</td>
+                                <td>${user.email}</td>
+                                <td><span class="badge bg-${user.role_name === 'System Administrator' ? 'primary' : user.role_name === 'Supervisor' ? 'success' : 'info'}">${user.role_name}</span></td>
+                                <td><span class="badge bg-${user.status_name === 'Active' ? 'success' : 'secondary'}">${user.status_name}</span></td>
+                                <td>${new Date(user.created_at).toLocaleDateString()}</td>
                             </tr>
                         `;
                     });
@@ -531,7 +531,7 @@ require_once 'connection.php';
                     const tbody = document.getElementById('performanceReportTable');
                     tbody.innerHTML = '';
                     
-                    data.users.forEach(user => {
+                    (Array.isArray(data) ? data : data.users || []).forEach(user => {
                         const statusClass = user.status === 'Active' ? 'success' : 'secondary';
                         tbody.innerHTML += `
                             <tr>
@@ -561,17 +561,17 @@ require_once 'connection.php';
                     tbody.innerHTML = '';
                     
                     result.data.forEach(user => {
-                        const statusClass = user.status === 'Active' ? 'bg-success' : user.status === 'Inactive' ? 'bg-danger' : 'bg-warning';
-                        const roleClass = user.role === 'System Administrator' ? 'bg-primary' : user.role === 'Supervisor' ? 'bg-success' : 'bg-info';
+                        const statusClass = user.status_name === 'Active' ? 'bg-success' : user.status_name === 'Inactive' ? 'bg-danger' : 'bg-warning';
+                        const roleClass = user.role_name === 'System Administrator' ? 'bg-primary' : user.role_name === 'Supervisor' ? 'bg-success' : 'bg-info';
                         
                         tbody.innerHTML += `
                             <tr>
                                 <td>${user.username}</td>
-                                <td>${user.name}</td>
+                                <td>${user.first_name} ${user.last_name}</td>
                                 <td>${user.email}</td>
-                                <td><span class="badge ${roleClass}">${user.role}</span></td>
-                                <td><span class="badge ${statusClass}">${user.status}</span></td>
-                                <td>${user.created}</td>
+                                <td><span class="badge ${roleClass}">${user.role_name}</span></td>
+                                <td><span class="badge ${statusClass}">${user.status_name}</span></td>
+                                <td>${new Date(user.created_at).toLocaleDateString()}</td>
                             </tr>
                         `;
                     });
