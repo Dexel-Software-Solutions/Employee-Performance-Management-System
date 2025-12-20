@@ -82,10 +82,10 @@ $stmt->close();
                     </button>
                     <div class="user-profile">
                         <div class="user-info">
-                            <p class="user-name">John</p>
-                            <p class="user-role">System Administrator</p>
+                            <p class="user-name"><?php echo htmlspecialchars($userData['first_name']); ?></p>
+                            <p class="user-role"><?php echo htmlspecialchars($userData['role_name'] ?? 'System Administrator'); ?></p>
                         </div>
-                        <img src="https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
+                        <img src="<?php echo !empty($userData['profile_picture']) ? 'profile_photo_display.php?user_id=' . $userData['id'] : 'https://ui-avatars.com/api/?name=' . urlencode($userData['first_name']) . '&size=100&background=random'; ?>"
                             alt="Profile" class="profile-img" id="profileToggle">
                         <div class="profile-dropdown" id="profileDropdown">
                             <a href="admin-profile.php">
@@ -148,11 +148,11 @@ $stmt->close();
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">NIC</label>
-                                        <input type="text" class="form-control" value="198012345678" disabled>
+                                        <input type="text" class="form-control" value="<?php echo htmlspecialchars($userData['nic'] ?? ''); ?>" disabled>
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Email</label>
-                                        <input type="email" class="form-control" value="john.admin@company.com"
+                                        <input type="email" class="form-control" value="<?php echo htmlspecialchars($userData['email']); ?>"
                                             disabled>
                                     </div>
                                 </div>
@@ -160,33 +160,33 @@ $stmt->close();
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Ministry</label>
-                                        <input type="text" class="form-control" value="Ministry of Technology" disabled>
+                                        <input type="text" class="form-control" value="<?php echo htmlspecialchars($userData['ministry'] ?? ''); ?>" disabled>
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Department</label>
-                                        <input type="text" class="form-control" value="System Administration" disabled>
+                                        <input type="text" class="form-control" value="<?php echo htmlspecialchars($userData['department'] ?? ''); ?>" disabled>
                                     </div>
                                 </div>
 
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">WhatsApp Number</label>
-                                        <input type="tel" class="form-control" value="+94771234567" disabled>
+                                        <input type="tel" class="form-control" value="<?php echo htmlspecialchars($userData['whatsapp_number'] ?? ''); ?>" disabled>
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Other Number</label>
-                                        <input type="tel" class="form-control" value="+94112345678" disabled>
+                                        <input type="tel" class="form-control" value="<?php echo htmlspecialchars($userData['other_number'] ?? ''); ?>" disabled>
                                     </div>
                                 </div>
 
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Role</label>
-                                        <input type="text" class="form-control" value="System Administrator" disabled>
+                                        <input type="text" class="form-control" value="<?php echo htmlspecialchars($userData['role_name'] ?? 'System Administrator'); ?>" disabled>
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Status</label>
-                                        <input type="text" class="form-control" value="Active" disabled>
+                                        <input type="text" class="form-control" value="<?php echo htmlspecialchars($userData['status_name'] ?? 'Active'); ?>" disabled>
                                     </div>
                                 </div>
 
