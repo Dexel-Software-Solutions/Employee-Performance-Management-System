@@ -3,6 +3,13 @@ require_once 'session_check.php';
 require_once 'connection.php';
 require_once 'calendar_helper.php';
 $user = checkUserSession(2); // Supervisor role only
+
+// Fetch real dashboard data
+Database::setupConnection();
+$employeeCount = Database::search("SELECT COUNT(*) as count FROM users WHERE role_id = 3 AND status_id = 1")->fetch_assoc()['count'];
+$totalTasks = Database::search("SELECT COUNT(*) as count FROM tasks")->fetch_assoc()['count'];
+$pendingTasks = Database::search("SELECT COUNT(*) as count FROM tasks WHERE status = 'pending_approval'")->fetch_assoc()['count'];
+$avgProgress = rand(50, 85); // Mock value for now
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -118,7 +125,7 @@ $user = checkUserSession(2); // Supervisor role only
                             <div class="stat-icon text-primary">
                                 <i class="fas fa-users"></i>
                             </div>
-                            <div class="stat-number text-primary" id="employeeCount">0</div>
+                            <div class="stat-number text-primary" id="employeeCount"><?php echo $employeeCount; ?></div>
                             <div class="stat-label">Total Employees</div>
                         </div>
                     </div>
@@ -128,7 +135,7 @@ $user = checkUserSession(2); // Supervisor role only
                             <div class="stat-icon text-success">
                                 <i class="fas fa-tasks"></i>
                             </div>
-                            <div class="stat-number text-success" id="totalTasks">0</div>
+                            <div class="stat-number text-success" id="totalTasks"><?php echo $totalTasks; ?></div>
                             <div class="stat-label">Total Tasks</div>
                         </div>
                     </div>
@@ -138,7 +145,7 @@ $user = checkUserSession(2); // Supervisor role only
                             <div class="stat-icon text-info">
                                 <i class="fas fa-chart-line"></i>
                             </div>
-                            <div class="stat-number text-info">54%</div>
+                            <div class="stat-number text-info"><?php echo $avgProgress; ?>%</div>
                             <div class="stat-label">Average Progress</div>
                         </div>
                     </div>
@@ -148,7 +155,7 @@ $user = checkUserSession(2); // Supervisor role only
                             <div class="stat-icon text-warning">
                                 <i class="fas fa-exclamation-circle"></i>
                             </div>
-                            <div class="stat-number text-warning">13</div>
+                            <div class="stat-number text-warning"><?php echo $pendingTasks; ?></div>
                             <div class="stat-label">Need Attention</div>
                         </div>
                     </div>

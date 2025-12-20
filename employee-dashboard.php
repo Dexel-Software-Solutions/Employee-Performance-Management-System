@@ -1,7 +1,15 @@
 <?php
 require_once 'session_check.php';
+require_once 'connection.php';
 require_once 'calendar_helper.php';
 $user = checkUserSession(3); // Employee role only
+
+// Fetch real dashboard data
+Database::setupConnection();
+$completedTasks = Database::search("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = " . $user['id'] . " AND status = 'completed'")->fetch_assoc()['count'];
+$incompleteTasks = Database::search("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = " . $user['id'] . " AND status != 'completed'")->fetch_assoc()['count'];
+$totalTasks = $completedTasks + $incompleteTasks;
+$progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100) : 0;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -120,7 +128,7 @@ $user = checkUserSession(3); // Employee role only
                                     <h5 class="text-muted">Monthly Progress Chart</h5>
                                     <p class="text-muted">Visual representation of your work completion</p>
                                     <div class="progress mt-3" style="height: 20px;">
-                                        <div class="progress-bar bg-success" style="width: 75%">75% Complete</div>
+                                        <div class="progress-bar bg-success" style="width: <?php echo $progressPercent; ?>%"><?php echo $progressPercent; ?>% Complete</div>
                                     </div>          
                                 </div>
                             </div>
@@ -158,7 +166,7 @@ $user = checkUserSession(3); // Employee role only
                             <div class="stat-icon text-success">
                                 <i class="fas fa-check-circle"></i>
                             </div>
-                            <div class="stat-number text-success">30</div>
+                            <div class="stat-number text-success"><?php echo $completedTasks; ?></div>
                             <div class="stat-label">Completed Tasks</div>
                         </div>
                     </div>
@@ -168,7 +176,7 @@ $user = checkUserSession(3); // Employee role only
                             <div class="stat-icon text-warning">
                                 <i class="fas fa-clock"></i>
                             </div>
-                            <div class="stat-number text-warning">10</div>
+                            <div class="stat-number text-warning"><?php echo $incompleteTasks; ?></div>
                             <div class="stat-label">Incomplete Tasks</div>
                         </div>
                     </div>
@@ -178,7 +186,7 @@ $user = checkUserSession(3); // Employee role only
                             <div class="stat-icon text-primary">
                                 <i class="fas fa-list-ul"></i>
                             </div>
-                            <div class="stat-number text-primary">40</div>
+                            <div class="stat-number text-primary"><?php echo $totalTasks; ?></div>
                             <div class="stat-label">Total Tasks</div>
                         </div>
                     </div>

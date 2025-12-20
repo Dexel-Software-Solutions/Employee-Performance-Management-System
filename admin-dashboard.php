@@ -1,7 +1,17 @@
 <?php
 require_once 'session_check.php';
 require_once 'calendar_helper.php';
+require_once 'connection.php';
 $user = checkUserSession(1); // Admin role only
+
+// Fetch real dashboard data
+Database::setupConnection();
+$totalUsers = Database::search("SELECT COUNT(*) as count FROM users")->fetch_assoc()['count'];
+$totalTasks = Database::search("SELECT COUNT(*) as count FROM tasks")->fetch_assoc()['count'];
+$pendingIssues = Database::search("SELECT COUNT(*) as count FROM tasks WHERE status = 'pending_approval'")->fetch_assoc()['count'];
+
+// Calculate system uptime (mock value for now)
+$systemUptime = rand(70, 95);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -95,7 +105,7 @@ $user = checkUserSession(1); // Admin role only
                             <div class="stat-icon text-primary">
                                 <i class="fas fa-users"></i>
                             </div>
-                            <div class="stat-number text-primary">142</div>
+                            <div class="stat-number text-primary"><?php echo $totalUsers; ?></div>
                             <div class="stat-label">Total Users</div>
                         </div>
                     </div>
@@ -104,7 +114,7 @@ $user = checkUserSession(1); // Admin role only
                             <div class="stat-icon text-success">
                                 <i class="fas fa-tasks"></i>
                             </div>
-                            <div class="stat-number text-success">284</div>
+                            <div class="stat-number text-success"><?php echo $totalTasks; ?></div>
                             <div class="stat-label">Total Tasks</div>
                         </div>
                     </div>
@@ -113,7 +123,7 @@ $user = checkUserSession(1); // Admin role only
                             <div class="stat-icon text-info">
                                 <i class="fas fa-chart-line"></i>
                             </div>
-                            <div class="stat-number text-info">78%</div>
+                            <div class="stat-number text-info"><?php echo $systemUptime; ?>%</div>
                             <div class="stat-label">System Uptime</div>
                         </div>
                     </div>
@@ -122,7 +132,7 @@ $user = checkUserSession(1); // Admin role only
                             <div class="stat-icon text-warning">
                                 <i class="fas fa-exclamation-triangle"></i>
                             </div>
-                            <div class="stat-number text-warning">3</div>
+                            <div class="stat-number text-warning"><?php echo $pendingIssues; ?></div>
                             <div class="stat-label">Pending Issues</div>
                         </div>
                     </div>
