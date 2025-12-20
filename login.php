@@ -128,7 +128,7 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
             const role = document.getElementById('roleSelect').value;
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
-            const rememberMe = document.getElementById('rememberMe').checked;
+            const rememberMe = document.getElementById('rememberMe').checked ? 1 : 0;
 
             if (!role || !username || !password) {
                 Swal.fire('Error', 'Please fill in all fields', 'error');

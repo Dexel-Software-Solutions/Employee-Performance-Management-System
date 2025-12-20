@@ -75,6 +75,10 @@ $avgProgress = rand(50, 85); // Mock value for now
                         <i class="fas fa-bell"></i>
                         <span class="notification-badge">7</span>
                     </button>
+                    <button class="support-btn btn btn-outline-primary ms-2">
+                        <i class="fas fa-headset"></i>
+                        <span class="d-none d-md-inline ms-1">Support</span>
+                    </button>
                     <div class="user-profile">
                         <div class="user-info">
                             <p class="user-name"><?php echo htmlspecialchars($user['first_name']); ?></p>

@@ -1,6 +1,7 @@
 <?php
 require_once 'session_init.php';
 require_once 'connection.php';
+require_once 'input_validation.php';
 
 header('Content-Type: application/json');
 
@@ -34,7 +35,6 @@ try {
     $rememberMe = $data['rememberMe'] ?? false;
 
     // Role validation is already handled by the integer validation with min/max
-    }
 
     Database::setupConnection();
     

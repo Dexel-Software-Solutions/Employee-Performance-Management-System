@@ -84,6 +84,10 @@ $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100
                         <i class="fas fa-bell"></i>
                         <span class="notification-badge">3</span>
                     </button>
+                    <button class="support-btn btn btn-outline-primary ms-2">
+                        <i class="fas fa-headset"></i>
+                        <span class="d-none d-md-inline ms-1">Support</span>
+                    </button>
 
                     <div class="user-profile">
                         <div class="user-info">

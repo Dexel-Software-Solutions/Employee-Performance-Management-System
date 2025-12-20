@@ -714,46 +714,45 @@ function initializeSupportChat() {
     const supportBtn = document.querySelector('.support-btn');
     if (!supportBtn) return;
 
-    // Build modal once
-    if (!document.getElementById('supportChatModal')) {
-        const modal = document.createElement('div');
-        modal.id = 'supportChatModal';
-        modal.className = 'modal fade';
-        modal.tabIndex = -1;
-        modal.innerHTML = `
-        <div class="modal-dialog modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-headset me-2"></i>Support Chat</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div id="supportChatWith" class="small text-muted mb-2 d-none"></div>
-                    <div id="supportChatMessages" class="chat-messages p-2 border rounded" style="min-height:240px; max-height:360px; overflow:auto;"></div>
-                    <div class="mt-3">
-                        <textarea id="supportChatInput" class="form-control" rows="3" placeholder="Type your message..."></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="button" id="supportChatSend" class="btn btn-primary"><i class="fas fa-paper-plane me-2"></i>Send</button>
+    // Build side chat panel once
+    if (!document.getElementById('supportChatPanel')) {
+        const panel = document.createElement('div');
+        panel.id = 'supportChatPanel';
+        panel.className = 'support-chat-panel';
+        panel.innerHTML = `
+        <div class="support-chat-container">
+            <div class="support-chat-header">
+                <h5><i class="fas fa-headset me-2"></i>Chat with System Administrator</h5>
+                <button type="button" class="btn-close" id="closeSupportChat"></button>
+            </div>
+            <div class="support-chat-body">
+                <div id="supportChatWith" class="small text-muted mb-2 d-none"></div>
+                <div id="supportChatMessages" class="chat-messages p-2 border rounded"></div>
+                <div class="mt-3">
+                    <textarea id="supportChatInput" class="form-control" rows="3" placeholder="Type your message to the System Administrator..."></textarea>
                 </div>
             </div>
+            <div class="support-chat-footer">
+                <button type="button" id="supportChatSend" class="btn btn-primary w-100"><i class="fas fa-paper-plane me-2"></i>Send Message</button>
+            </div>
         </div>`;
-        document.body.appendChild(modal);
+        document.body.appendChild(panel);
+        
+        // Add close button event
+        document.getElementById('closeSupportChat').addEventListener('click', closeChat);
     }
 
-    const modalEl = document.getElementById('supportChatModal');
-    let bsModal = null;
+    const panelEl = document.getElementById('supportChatPanel');
 
     function openChat() {
         const sessionUser = getFromLocalStorage('sessionUser');
-        // For admin, require a selected user (from notification list)
-        if (!bsModal) {
-            bsModal = new bootstrap.Modal(modalEl);
-        }
+        // Show the side panel
+        panelEl.style.display = 'block';
         loadSupportMessages();
-        bsModal.show();
+    }
+    
+    function closeChat() {
+        panelEl.style.display = 'none';
     }
 
     // Open chat specifying a target user (admin context)
@@ -763,10 +762,9 @@ function initializeSupportChat() {
         const withEl = document.getElementById('supportChatWith');
         withEl.classList.remove('d-none');
         withEl.textContent = `Chat with: ${username}`;
-        modalEl.dataset.chatWith = username;
-        if (!bsModal) { bsModal = new bootstrap.Modal(modalEl); }
+        panelEl.dataset.chatWith = username;
+        panelEl.style.display = 'block';
         loadSupportMessages();
-        bsModal.show();
     }
 
     function getCurrentIdentity() {
@@ -799,7 +797,7 @@ function initializeSupportChat() {
         try {
             let listUrl = '';
             if (sessionUser.role === 'admin') {
-                const withUser = modalEl.dataset.chatWith;
+                const withUser = panelEl.dataset.chatWith;
                 if (!withUser) {
                     box.innerHTML = '<div class="text-muted">Select a user from notifications to open chat.</div>';
                     return;
@@ -813,9 +811,9 @@ function initializeSupportChat() {
             if (!data.success) throw new Error(data.message || 'Failed to load');
             renderSupportMessages(box, data.messages || [], sessionUser.username);
             // Mark as read if admin viewing this thread
-            if (sessionUser.role === 'admin' && modalEl.dataset.chatWith) {
+            if (sessionUser.role === 'admin' && panelEl.dataset.chatWith) {
                 try {
-                    await fetch('support_api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'mark_read', with_username: modalEl.dataset.chatWith }) });
+                    await fetch('support_api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'mark_read', with_username: panelEl.dataset.chatWith }) });
                 } catch (e) {}
             }
         } catch (e) {
@@ -826,7 +824,7 @@ function initializeSupportChat() {
     function renderSupportMessages(container, messages, currentUser) {
         container.innerHTML = '';
         if (!messages.length) {
-            container.innerHTML = '<div class="text-muted">No messages yet. Start the conversation with the system administrator.</div>';
+            container.innerHTML = '<div class="text-muted">No messages yet. Start the conversation with the System Administrator.</div>';
             return;
         }
         messages.forEach(m => {
@@ -854,7 +852,7 @@ function initializeSupportChat() {
         try {
             let payload = null;
             if (sessionUser.role === 'admin') {
-                const toUser = modalEl.dataset.chatWith;
+                const toUser = panelEl.dataset.chatWith;
                 if (!toUser) { showNotification('Select a user from notifications first.', 'info'); return; }
                 payload = { action: 'send_admin', to_username: toUser, message };
             } else {
@@ -877,7 +875,6 @@ function initializeSupportChat() {
 
     // Attach events
     supportBtn.addEventListener('click', openChat);
-    modalEl.addEventListener('shown.bs.modal', loadSupportMessages);
     document.getElementById('supportChatSend').addEventListener('click', sendSupportMessage);
 }
 

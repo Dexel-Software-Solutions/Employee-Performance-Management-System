@@ -56,6 +56,11 @@ class InputValidator {
      * @return int|null
      */
     public static function sanitizeInteger($input, $min = null, $max = null) {
+        // Handle boolean values
+        if (is_bool($input)) {
+            $input = $input ? 1 : 0;
+        }
+        
         if (!is_numeric($input)) {
             return null;
         }
