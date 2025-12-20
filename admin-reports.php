@@ -292,6 +292,10 @@ require_once 'connection.php';
                                 <i class="fas fa-exclamation-triangle me-2"></i>
                                 <strong>Maintenance Alert:</strong> Scheduled maintenance on 2025-01-15 at 02:00 AM
                             </div>
+                            <div class="alert alert-info">
+                                <i class="fas fa-database me-2"></i>
+                                <strong>Database Alert:</strong> Monthly database dump scheduled for 2025-12-31 at 01:00 AM
+                            </div>
 
                             <div class="table-responsive">
                                 <table class="table table-striped">
@@ -445,7 +449,7 @@ require_once 'connection.php';
                 const response = await fetch('admin_security_report.php');
                 const result = await response.json();
                 
-                if (result.success && result.data.users) {
+                if (result.success && result.data) {
                     const tbody = document.getElementById('securityReportTable');
                     tbody.innerHTML = '';
                     
@@ -453,11 +457,11 @@ require_once 'connection.php';
                         tbody.innerHTML += `
                             <tr>
                                 <td>${user.username}</td>
-                                <td>${user.first_name} ${user.last_name}</td>
-                                <td>${user.email}</td>
-                                <td><span class="badge bg-${user.role_name === 'System Administrator' ? 'primary' : user.role_name === 'Supervisor' ? 'success' : 'info'}">${user.role_name}</span></td>
-                                <td><span class="badge bg-${user.status_name === 'Active' ? 'success' : 'secondary'}">${user.status_name}</span></td>
-                                <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                                <td>${user.ip_address || 'N/A'}</td>
+                                <td>${user.last_login || 'N/A'}</td>
+                                <td><span class="badge bg-${user.failed_attempts > 0 ? 'danger' : 'success'}">${user.failed_attempts}</span></td>
+                                <td>${user.working_hours}</td>
+                                <td><span class="badge bg-${user.suspicious_activity === 'None' ? 'success' : 'warning'}">${user.suspicious_activity}</span></td>
                             </tr>
                         `;
                     });
