@@ -1,3 +1,19 @@
+<?php
+require_once 'session_check.php';
+require_once 'connection.php';
+
+// Check user session and get user data (Admin role only)
+$user = checkUserSession(1);
+
+// Fetch full user data from database
+Database::setupConnection();
+$stmt = Database::$connection->prepare("SELECT u.*, r.role_name, s.status_name FROM users u JOIN roles r ON u.role_id = r.id JOIN user_statuses s ON u.status_id = s.id WHERE u.id = ?");
+$stmt->bind_param("i", $user['id']);
+$stmt->execute();
+$result = $stmt->get_result();
+$userData = $result->fetch_assoc();
+$stmt->close();
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -111,21 +127,21 @@
                             </h3>
 
                             <div class="text-center mb-4">
-                                <img src="https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&dpr=1"
+                                <img src="<?php echo !empty($userData['profile_picture']) ? 'profile_photo_display.php?user_id=' . $userData['id'] : 'https://ui-avatars.com/api/?name=' . urlencode($userData['first_name'] . '+' . $userData['last_name']) . '&size=120&background=random'; ?>"
                                     alt="Profile" class="rounded-circle mb-3"
                                     style="width: 120px; height: 120px; object-fit: cover;">
-                                <h5>John Admin</h5>
+                                <h5><?php echo htmlspecialchars($userData['first_name'] . ' ' . $userData['last_name']); ?></h5>
                             </div>
 
                             <form id="profileForm">
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">First Name</label>
-                                        <input type="text" class="form-control" value="John" disabled>
+                                        <input type="text" class="form-control" value="<?php echo htmlspecialchars($userData['first_name']); ?>" disabled>
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">Last Name</label>
-                                        <input type="text" class="form-control" value="Administrator" disabled>
+                                        <input type="text" class="form-control" value="<?php echo htmlspecialchars($userData['last_name']); ?>" disabled>
                                     </div>
                                 </div>
 

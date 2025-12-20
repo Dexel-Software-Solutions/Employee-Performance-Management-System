@@ -87,8 +87,14 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
                 <div class="profile-header">
                     <div class="row align-items-center">
                         <div class="col-md-2 text-center">
-                            <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($user['first_name'] . '+' . $user['last_name']); ?>&size=120&background=random" 
-                                 alt="Profile" class="profile-image">
+                            <img src="profile_photo_display.php?user_id=<?php echo $user['id']; ?>" 
+                                 alt="Profile" class="profile-image" id="profileImage" onerror="this.src='https://ui-avatars.com/api/?name=<?php echo urlencode($user['first_name'] . '+' . $user['last_name']); ?>&size=120&background=random';">
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-light" id="changePhotoBtn">
+                                    <i class="fas fa-camera"></i> Change Photo
+                                </button>
+                                <input type="file" id="profilePhotoInput" accept="image/*" class="d-none">
+                            </div>
                         </div>
                         <div class="col-md-10">
                             <h2><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></h2>
@@ -306,6 +312,75 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
         function isValidEmail(email) {
             const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             return re.test(email);
+        }
+        
+        // Set up profile photo upload handlers
+        document.getElementById('changePhotoBtn').addEventListener('click', function() {
+            document.getElementById('profilePhotoInput').click();
+        });
+        
+        document.getElementById('profilePhotoInput').addEventListener('change', function(event) {
+            if (event.target.files && event.target.files[0]) {
+                uploadProfilePhoto(event.target.files[0]);
+            }
+        });
+        
+        // Profile photo upload handler
+        function uploadProfilePhoto(file) {
+            if (!file) return;
+            
+            // Validate file type
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(file.type)) {
+                Swal.fire('Error', 'Only JPG, PNG, and GIF files are allowed.', 'error');
+                return;
+            }
+            
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                Swal.fire('Error', 'File size exceeds 5MB limit.', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('profile_photo', file);
+            
+            // Debug: Log upload attempt
+            console.log('Attempting to upload profile photo');
+            fetch('profile_photo_upload.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                console.log('Upload response received:', response);
+                return response.json();
+            })
+            .then(result => {
+                console.log('Upload result:', result);
+                if (result.success) {
+                    Swal.fire('Success', result.message, 'success');
+                    // Update the profile image
+                    // Force refresh the profile image with cache busting
+                    var imgElement = document.getElementById('profileImage');
+                    var newSrc = 'profile_photo_display.php?user_id=<?php echo $user['id']; ?>&t=' + new Date().getTime();
+                    imgElement.src = '';
+                    setTimeout(function() {
+                        imgElement.src = newSrc;
+                    }, 100);
+                    
+                    // Fallback to ensure image updates
+                    setTimeout(function() {
+                        if (imgElement.src !== newSrc) {
+                            imgElement.src = newSrc;
+                        }
+                    }, 500);
+                } else {
+                    Swal.fire('Error', result.message, 'error');
+                }
+            })
+            .catch(error => {
+                Swal.fire('Error', 'Failed to upload profile photo: ' + error.message, 'error');
+            });
         }
     </script>
 </body>

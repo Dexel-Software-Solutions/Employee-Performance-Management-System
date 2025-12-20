@@ -4,7 +4,7 @@ require_once __DIR__ . '/auth_utils.php';
 
 // Admin registration endpoint: expects JSON payload with user fields
 
-$data = requirePostJson();
+$data = readJsonInput();
 
 $required = ['first_name','last_name','nic','email','ministry','department','whatsapp_number','other_number','role_id','status_id','username','password'];
 foreach ($required as $key) {
@@ -36,14 +36,20 @@ $stmt->bind_param(
 );
 
 try {
-    $stmt->execute();
+    if ($stmt->execute()) {
+        $stmt->close();
+        sendJsonResponse(['success' => true, 'message' => 'User registered successfully']);
+    } else {
+        $error = $stmt->error;
+        $stmt->close();
+        sendJsonResponse(['success' => false, 'message' => 'Registration failed', 'error' => $error], 500);
+    }
 } catch (Throwable $e) {
+    if (isset($stmt)) {
+        $stmt->close();
+    }
     sendJsonResponse(['success' => false, 'message' => 'Registration failed', 'error' => $e->getMessage()], 500);
 }
-
-$stmt->close();
-
-sendJsonResponse(['success' => true, 'message' => 'User registered']);
 
 ?>
 
