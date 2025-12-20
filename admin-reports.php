@@ -654,6 +654,8 @@ require_once 'connection.php';
             }
         }, 5000);
     </script>
+    
+    <?php include 'footer.php'; ?>
 </body>
 
 </html>

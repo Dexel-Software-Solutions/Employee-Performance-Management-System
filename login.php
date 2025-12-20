@@ -150,5 +150,7 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
             }
         });
     </script>
+    
+    <?php include 'footer.php'; ?>
 </body>
 </html>

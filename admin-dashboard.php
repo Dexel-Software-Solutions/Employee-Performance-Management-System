@@ -276,5 +276,7 @@ $systemUptime = rand(70, 95);
             alert('Calendar would update to ' + month + '/' + year + ' in a full implementation');
         }
     </script>
+    
+    <?php include 'footer.php'; ?>
 </body>
 </html>

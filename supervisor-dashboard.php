@@ -325,5 +325,7 @@ $avgProgress = rand(50, 85); // Mock value for now
             alert('Calendar would update to ' + month + '/' + year + ' in a full implementation');
         }
     </script>
+    
+    <?php include 'footer.php'; ?>
 </body>
 </html>

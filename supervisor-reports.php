@@ -506,5 +506,7 @@
         // Load initial data
         updateReportPreview();
     </script>
+    
+    <?php include 'footer.php'; ?>
 </body>
 </html>

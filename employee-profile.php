@@ -382,5 +382,7 @@ $stmt->close();
             return re.test(email);
         }
     </script>
+    
+    <?php include 'footer.php'; ?>
 </body>
 </html>

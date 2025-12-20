@@ -297,5 +297,7 @@ $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100
             alert('Calendar would update to ' + month + '/' + year + ' in a full implementation');
         }
     </script>
+    
+    <?php include 'footer.php'; ?>
 </body>
 </html>

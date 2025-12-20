@@ -77,7 +77,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </h3>
 
             <div class="text-center mb-4">
-                <img src="<?= htmlspecialchars($user['profile_image'] ?: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'); ?>" 
+                <?php $profileImage = !empty($user['profile_image']) ? $user['profile_image'] : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'; ?>
+                <img src="<?= htmlspecialchars($profileImage); ?>" 
                      alt="Profile" class="rounded-circle mb-3" 
                      style="width: 120px; height: 120px; object-fit: cover;">
                 <h5><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></h5>
@@ -164,5 +165,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<?php include 'footer.php'; ?>
 </body>
 </html>
