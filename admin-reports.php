@@ -193,10 +193,10 @@ require_once 'connection.php';
                             </div>
 
                             <div class="mb-3">
-                                <a href="admin_export_fixed.php?type=users" class="btn btn-success">
+                                <a href="admin_export.php?type=users" class="btn btn-success">
                                     <i class="fas fa-download me-2"></i>Download Excel Report
                                 </a>
-                                <a href="admin_export_fixed.php?type=backup" class="btn btn-primary ms-2">
+                                <a href="admin_export.php?type=backup" class="btn btn-primary ms-2">
                                     <i class="fas fa-database me-2"></i>Backup Database
                                 </a>
                             </div>
