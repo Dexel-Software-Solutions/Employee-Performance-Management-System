@@ -4,19 +4,43 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 header("Content-Type: application/json");
-require "connection.php"; // Your Database class
+require "connection.php";
+require_once "input_validation.php"; // Your Database class
 
 try {
     // Get JSON input
     $data = json_decode(file_get_contents("php://input"), true);
 
-    // Extract and sanitize inputs
-    $title = trim($data["taskName"] ?? "");
-    $description = trim($data["taskDescription"] ?? "");
-    $assigned_by_user_id = intval($data["assigned_by_user_id"] ?? 0);
-    $priority = trim($data["priority"] ?? "Medium");
-    $due_date = $data["due_date"] ?? null;
-    $kpiCategory = $data["kpiCategory"] ?? "";
+    // Validate input data
+    if (!$data) {
+        throw new Exception("Invalid JSON data");
+    }
+    
+    // Define validation rules
+    $validationRules = [
+        'taskName' => ['type' => 'string', 'required' => true, 'max_length' => 255, 'label' => 'Task name'],
+        'taskDescription' => ['type' => 'text', 'required' => true, 'max_length' => 5000, 'label' => 'Task description'],
+        'assigned_by_user_id' => ['type' => 'integer', 'required' => true, 'min' => 1, 'label' => 'Assigned by user'],
+        'priority' => ['type' => 'string', 'required' => true, 'max_length' => 20, 'label' => 'Priority'],
+        'due_date' => ['type' => 'date', 'required' => true, 'format' => 'Y-m-d', 'label' => 'Due date'],
+        'kpiCategory' => ['type' => 'string', 'required' => true, 'max_length' => 1, 'label' => 'KPI category']
+    ];
+    
+    // Validate form data
+    $validationResult = validateFormData($data, $validationRules);
+    
+    if (!$validationResult['valid']) {
+        throw new Exception(implode(', ', $validationResult['errors']));
+    }
+    
+    // Extract sanitized data
+    $validatedData = $validationResult['data'];
+    $title = $validatedData["taskName"];
+    $description = $validatedData["taskDescription"];
+    $assigned_by_user_id = $validatedData["assigned_by_user_id"];
+    $priority = $validatedData["priority"];
+    $due_date = $validatedData["due_date"];
+    $kpiCategory = $validatedData["kpiCategory"];
 
     // Map KPI letters to numeric IDs
     $kpiMap = [

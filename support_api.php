@@ -103,13 +103,26 @@ function readPayload() {
 if ($method === 'GET') {
     $action = $_GET['action'] ?? 'list';
     if ($action === 'admin_inbox') {
-        // find admin
-        $stmt = $mysqli->prepare("SELECT id,username FROM users WHERE role_id=1 AND status_id IN (1,3) ORDER BY id ASC LIMIT 1");
+        // Get user_id from GET parameter
+        $userId = intval($_GET['user_id'] ?? 0);
+        
+        // Validate user_id
+        if ($userId <= 0) {
+            sendJsonResponse(['success'=>false,'message'=>'Invalid user ID'],400);
+            return;
+        }
+        
+        // Verify user exists and is admin
+        $stmt = $mysqli->prepare("SELECT id,username FROM users WHERE id = ? AND role_id = 1 AND status_id IN (1,3)");
+        $stmt->bind_param('i', $userId);
         $stmt->execute();
         $admin = $stmt->get_result()->fetch_assoc();
         $stmt->close();
-        if (!$admin) { $admin = $ensureAdminUser(); }
-        if (!$admin) { sendJsonResponse(['success'=>true,'threads'=>[]]); }
+        
+        if (!$admin) { 
+            sendJsonResponse(['success'=>false,'message'=>'Unauthorized access'],403);
+            return;
+        }
 
         // For each user who sent at least one msg to admin, get last msg and unread count
         $sql = "SELECT fu.username AS username,
@@ -118,12 +131,11 @@ if ($method === 'GET') {
                        SUBSTRING_INDEX(MAX(CONCAT(sm.created_at,'\t',sm.message)), '\t', -1) AS last_message
                 FROM support_messages sm
                 JOIN users fu ON fu.id = sm.from_user_id
-                WHERE sm.from_user_id <> ? AND (sm.from_user_id = fu.id OR sm.to_user_id = fu.id) AND (sm.from_user_id = fu.id)
-                  AND (sm.from_user_id <> sm.to_user_id) 
+                WHERE sm.to_user_id = ? 
                 GROUP BY fu.username
                 ORDER BY last_time DESC";
         $stmt = $mysqli->prepare($sql);
-        $stmt->bind_param('ii', $admin['id'], $admin['id']);
+        $stmt->bind_param('i', $admin['id']);
         $stmt->execute();
         $rs = $stmt->get_result();
         $threads = [];

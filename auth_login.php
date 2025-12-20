@@ -7,17 +7,33 @@ header('Content-Type: application/json');
 try {
     $input = json_decode(file_get_contents('php://input'), true);
     
-    if (!$input || !isset($input['role'], $input['username'], $input['password'])) {
-        throw new Exception('Missing required fields');
+    if (!$input) {
+        throw new Exception('Invalid JSON data');
     }
+    
+    // Define validation rules
+    $validationRules = [
+        'role' => ['type' => 'integer', 'required' => true, 'min' => 1, 'max' => 3, 'label' => 'Role'],
+        'username' => ['type' => 'username', 'required' => true, 'max_length' => 50, 'label' => 'Username'],
+        'password' => ['type' => 'string', 'required' => true, 'max_length' => 255, 'label' => 'Password'],
+        'rememberMe' => ['type' => 'integer', 'required' => false, 'min' => 0, 'max' => 1, 'label' => 'Remember me']
+    ];
+    
+    // Validate form data
+    $validationResult = validateFormData($input, $validationRules);
+    
+    if (!$validationResult['valid']) {
+        throw new Exception(implode(', ', $validationResult['errors']));
+    }
+    
+    // Extract sanitized data
+    $data = $validationResult['data'];
+    $role_id = $data['role'];
+    $username = $data['username'];
+    $password = $data['password'];
+    $rememberMe = $data['rememberMe'] ?? false;
 
-    $role_id = (int)$input['role'];
-    $username = trim($input['username']);
-    $password = $input['password'];
-    $rememberMe = $input['rememberMe'] ?? false;
-
-    if (!in_array($role_id, [1, 2, 3])) {
-        throw new Exception('Invalid role selected');
+    // Role validation is already handled by the integer validation with min/max
     }
 
     Database::setupConnection();

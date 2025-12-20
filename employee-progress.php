@@ -281,7 +281,7 @@ $user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name'
                             
                             <!-- PDF Download Button -->
                             <div class="text-center mt-4">
-                                <a href="employee_progress_export.php?format=pdf" class="btn btn-danger" target="_blank">
+                                <a href="employee_progress_export.php?format=print" class="btn btn-danger" target="_blank">
                                     <i class="fas fa-file-pdf me-2"></i>Download PDF Report
                                 </a>
                             </div>

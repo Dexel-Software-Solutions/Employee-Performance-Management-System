@@ -33,7 +33,7 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
         .login-bg{background:url('https://images.unsplash.com/photo-1542744173-05336fcc7ad4?w=1400') center/cover}
     </style>
 </head>
-<body>
+<body class="login-page">
     <div class="container-fluid vh-100">
         <div class="row h-100">
             <div class="col-lg-6 d-flex align-items-center justify-content-center">
@@ -84,10 +84,10 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                             <i class="fas fa-sign-in-alt me-2"></i>Sign In
                         </button>
                     </form>
-
+    
                 </div>
             </div>
-
+    
             <div class="col-lg-6 login-bg d-none d-lg-flex align-items-center justify-content-center">
                 <div class="text-center text-white">
                     <h1 class="display-4 fw-bold mb-4">Welcome Back!</h1>
@@ -100,6 +100,11 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                 </div>
             </div>
         </div>
+    </div>
+    
+    <div class="container mt-4">
+        <hr class="my-4">
+        <?php include 'footer.php'; ?>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -150,7 +155,5 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
             }
         });
     </script>
-    
-    <?php include 'footer.php'; ?>
 </body>
 </html>

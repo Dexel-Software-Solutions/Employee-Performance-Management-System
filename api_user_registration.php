@@ -1,6 +1,7 @@
 <?php
 require_once 'session_check.php';
 require_once 'connection.php';
+require_once 'input_validation.php';
 
 header('Content-Type: application/json');
 
@@ -13,12 +14,31 @@ try {
     
     switch ($action) {
         case 'create_user':
-            $firstName = $_POST['first_name'];
-            $lastName = $_POST['last_name'];
-            $email = $_POST['email'];
-            $username = $_POST['username'];
-            $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
-            $roleId = $_POST['role_id'];
+            // Define validation rules
+            $validationRules = [
+                'first_name' => ['type' => 'string', 'required' => true, 'max_length' => 50, 'label' => 'First name'],
+                'last_name' => ['type' => 'string', 'required' => true, 'max_length' => 50, 'label' => 'Last name'],
+                'email' => ['type' => 'email', 'required' => true, 'max_length' => 100, 'label' => 'Email'],
+                'username' => ['type' => 'username', 'required' => true, 'max_length' => 50, 'label' => 'Username'],
+                'password' => ['type' => 'string', 'required' => true, 'max_length' => 255, 'label' => 'Password'],
+                'role_id' => ['type' => 'integer', 'required' => true, 'min' => 1, 'max' => 3, 'label' => 'Role']
+            ];
+            
+            // Validate form data
+            $validationResult = validateFormData($_POST, $validationRules);
+            
+            if (!$validationResult['valid']) {
+                throw new Exception(implode(', ', $validationResult['errors']));
+            }
+            
+            // Extract sanitized data
+            $data = $validationResult['data'];
+            $firstName = $data['first_name'];
+            $lastName = $data['last_name'];
+            $email = $data['email'];
+            $username = $data['username'];
+            $password = password_hash($data['password'], PASSWORD_DEFAULT);
+            $roleId = $data['role_id'];
             
             // Check if username or email exists using prepared statement
             $stmt = $conn->prepare("SELECT id FROM users WHERE username = ? OR email = ?");

@@ -170,8 +170,8 @@ function initializeLogin() {
                 body: JSON.stringify({ username, password, remember_me: rememberMe })
             }).then(r => r.json()).then(data => {
                 if (data && data.success) {
-                    // Store pending login info
-                    const pending = { username, role, createdAt: Date.now() };
+                    // Store pending login info with user ID if available
+                    const pending = { username, role, user_id: data.user_id, createdAt: Date.now() };
                     saveToLocalStorage('pendingLogin', pending);
                     loginForm.style.display = 'none';
                     verificationForm?.classList.remove('d-none');
@@ -215,7 +215,7 @@ function initializeLogin() {
                 body: JSON.stringify({ username: pending.username, code: inputCode })
             }).then(r => r.json()).then(data => {
                 if (data && data.success) {
-                    const sessionUser = { username: pending.username, role: pending.role, loginAt: Date.now() };
+                    const sessionUser = { username: pending.username, role: pending.role, user_id: pending.user_id, loginAt: Date.now() };
                     saveToLocalStorage('sessionUser', sessionUser);
                     localStorage.removeItem('pendingLogin');
                     const redirect = data.redirect || (pending.role === 'admin' ? 'admin-dashboard.php' : pending.role === 'supervisor' ? 'supervisor-dashboard.php' : 'employee-dashboard.php');
@@ -225,7 +225,7 @@ function initializeLogin() {
                 }
                 // Fallback to frontend-only check
                 if (pending.generatedCode && pending.generatedCode === inputCode) {
-                    const sessionUser = { username: pending.username, role: pending.role, loginAt: Date.now() };
+                    const sessionUser = { username: pending.username, role: pending.role, user_id: pending.user_id, loginAt: Date.now() };
                     saveToLocalStorage('sessionUser', sessionUser);
                     localStorage.removeItem('pendingLogin');
                     let redirect = 'employee-dashboard.php';
@@ -313,7 +313,10 @@ function initializeAdminNotifications() {
     let lastUnread = null;
     async function refreshInbox() {
         try {
-            const res = await fetch('support_api.php?action=admin_inbox');
+            const sessionUser = getFromLocalStorage('sessionUser');
+            if (!sessionUser || !sessionUser.user_id) return;
+            
+            const res = await fetch(`support_api.php?action=admin_inbox&user_id=${sessionUser.user_id}`);
             const data = await res.json();
             if (!data.success) return;
             const threads = Array.isArray(data.threads) ? data.threads : [];

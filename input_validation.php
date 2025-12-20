@@ -1,7 +1,10 @@
 <?php
 /**
  * Input validation and sanitization utilities
+ * Uses the InputValidator class for comprehensive protection
  */
+
+require_once 'InputValidator.php';
 
 /**
  * Sanitize user input to prevent XSS
@@ -9,7 +12,7 @@
  * @return string
  */
 function sanitizeInput($input) {
-    return htmlspecialchars(trim($input), ENT_QUOTES, 'UTF-8');
+    return InputValidator::sanitizeString($input);
 }
 
 /**
@@ -18,8 +21,8 @@ function sanitizeInput($input) {
  * @return string|false
  */
 function validateEmail($email) {
-    $email = filter_var(trim($email), FILTER_SANITIZE_EMAIL);
-    return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : false;
+    $result = InputValidator::sanitizeEmail($email);
+    return $result ? $result : false;
 }
 
 /**
@@ -28,7 +31,8 @@ function validateEmail($email) {
  * @return int|false
  */
 function validateInteger($input) {
-    return filter_var($input, FILTER_VALIDATE_INT);
+    $result = InputValidator::sanitizeInteger($input);
+    return $result !== null ? $result : false;
 }
 
 /**
@@ -39,14 +43,13 @@ function validateInteger($input) {
  * @return string|false
  */
 function validateString($input, $minLength = 1, $maxLength = 255) {
-    $input = trim($input);
-    $length = strlen($input);
+    $result = InputValidator::sanitizeString($input, $maxLength);
+    if ($result === null) return false;
     
-    if ($length < $minLength || $length > $maxLength) {
-        return false;
-    }
+    $length = strlen($result);
+    if ($length < $minLength) return false;
     
-    return htmlspecialchars($input, ENT_QUOTES, 'UTF-8');
+    return $result;
 }
 
 /**
@@ -56,8 +59,8 @@ function validateString($input, $minLength = 1, $maxLength = 255) {
  * @return string|false
  */
 function validateDate($date, $format = 'Y-m-d') {
-    $d = DateTime::createFromFormat($format, $date);
-    return $d && $d->format($format) === $date ? $date : false;
+    $result = InputValidator::sanitizeDate($date, $format);
+    return $result ? $result : false;
 }
 
 /**
@@ -67,7 +70,18 @@ function validateDate($date, $format = 'Y-m-d') {
  * @return string|false
  */
 function validateTime($time, $format = 'H:i') {
-    $d = DateTime::createFromFormat($format, $time);
-    return $d && $d->format($format) === $time ? $time : false;
+    // Using date validation for time as well
+    $result = InputValidator::sanitizeDate($time, $format);
+    return $result ? $result : false;
+}
+
+/**
+ * Validate form data using comprehensive rules
+ * @param array $data
+ * @param array $rules
+ * @return array
+ */
+function validateFormData($data, $rules) {
+    return InputValidator::validateForm($data, $rules);
 }
 ?>

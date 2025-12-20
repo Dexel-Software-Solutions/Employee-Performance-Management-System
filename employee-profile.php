@@ -129,11 +129,18 @@ $stmt->close();
                                 </div>
                                 <div class="col-md-10">
                                     <h2><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></h2>
+                                    <p><strong>Username:</strong> <?php echo htmlspecialchars($user['username']); ?></p>
+                                    <p><strong>Role:</strong> Employee</p>
+                                    <p><strong>User ID:</strong> <?php echo htmlspecialchars($user['id']); ?></p>
                                     <p><i class="fas fa-envelope me-2"></i> <?php echo htmlspecialchars($user['email']); ?></p>
-                                    <p><i class="fas fa-user-tag me-2"></i> Employee</p>
-                                    <p><i class="fas fa-id-badge me-2"></i> User ID: #<?php echo $user['id']; ?></p>
                                 </div>
                             </div>
+                        </div>
+
+                        <div class="text-end mb-3">
+                            <a href="employee-dashboard.php" class="btn btn-outline-primary profile-back-button">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                            </a>
                         </div>
 
                         <div class="row">

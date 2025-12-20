@@ -72,9 +72,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <?= $message; ?>
 
         <div class="dashboard-card">
-            <h3 class="mb-4 text-center">
-                <i class="fas fa-user text-primary me-2"></i>My Profile
-            </h3>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="mb-0">
+                    <i class="fas fa-user text-primary me-2"></i>My Profile
+                </h3>
+                <a href="supervisor-dashboard.php" class="btn btn-outline-primary profile-back-button">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
 
             <div class="text-center mb-4">
                 <?php $profileImage = !empty($user['profile_image']) ? $user['profile_image'] : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'; ?>
@@ -82,6 +87,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                      alt="Profile" class="rounded-circle mb-3" 
                      style="width: 120px; height: 120px; object-fit: cover;">
                 <h5><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></h5>
+                <div class="user-details">
+                    <p><strong>Username:</strong> <?= htmlspecialchars($user['username']); ?></p>
+                    <p><strong>Role:</strong> Supervisor</p>
+                    <p><strong>User ID:</strong> <?= htmlspecialchars($user['id']); ?></p>
+                </div>
             </div>
 
             <form method="POST">

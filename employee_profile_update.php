@@ -1,6 +1,7 @@
 <?php
 require_once 'session_init.php';
 require_once 'connection.php';
+require_once 'input_validation.php';
 
 header('Content-Type: application/json');
 
@@ -12,27 +13,40 @@ if (!isset($_SESSION['user_id']) || !isset($_SESSION['role_id']) || $_SESSION['r
 try {
     $input = json_decode(file_get_contents('php://input'), true);
     
-    if (!$input || !isset($input['firstName'], $input['lastName'], $input['email'])) {
-        throw new Exception('Missing required fields');
+    if (!$input) {
+        throw new Exception('Invalid JSON data');
     }
 
-    $firstName = trim($input['firstName']);
-    $lastName = trim($input['lastName']);
-    $email = trim($input['email']);
-    $nic = trim($input['nic'] ?? '');
-    $ministry = trim($input['ministry'] ?? '');
-    $department = trim($input['department'] ?? '');
-    $whatsappNumber = trim($input['whatsappNumber'] ?? '');
-    $otherNumber = trim($input['otherNumber'] ?? '');
+    // Define validation rules
+    $validationRules = [
+        'firstName' => ['type' => 'string', 'required' => true, 'max_length' => 50, 'label' => 'First name'],
+        'lastName' => ['type' => 'string', 'required' => true, 'max_length' => 50, 'label' => 'Last name'],
+        'email' => ['type' => 'email', 'required' => true, 'max_length' => 100, 'label' => 'Email'],
+        'nic' => ['type' => 'string', 'required' => false, 'max_length' => 20, 'label' => 'NIC'],
+        'ministry' => ['type' => 'string', 'required' => false, 'max_length' => 100, 'label' => 'Ministry'],
+        'department' => ['type' => 'string', 'required' => false, 'max_length' => 100, 'label' => 'Department'],
+        'whatsappNumber' => ['type' => 'string', 'required' => false, 'max_length' => 20, 'label' => 'WhatsApp number'],
+        'otherNumber' => ['type' => 'string', 'required' => false, 'max_length' => 20, 'label' => 'Other number']
+    ];
+
+    // Validate form data
+    $validationResult = validateFormData($input, $validationRules);
+    
+    if (!$validationResult['valid']) {
+        throw new Exception(implode(', ', $validationResult['errors']));
+    }
+
+    // Extract sanitized data
+    $data = $validationResult['data'];
+    $firstName = $data['firstName'];
+    $lastName = $data['lastName'];
+    $email = $data['email'];
+    $nic = $data['nic'] ?? '';
+    $ministry = $data['ministry'] ?? '';
+    $department = $data['department'] ?? '';
+    $whatsappNumber = $data['whatsappNumber'] ?? '';
+    $otherNumber = $data['otherNumber'] ?? '';
     $userId = $_SESSION['user_id'];
-
-    if (empty($firstName) || empty($lastName) || empty($email)) {
-        throw new Exception('First name, last name, and email are required');
-    }
-
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        throw new Exception('Invalid email format');
-    }
 
     Database::setupConnection();
     

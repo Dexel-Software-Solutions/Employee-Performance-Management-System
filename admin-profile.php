@@ -121,16 +121,26 @@ $stmt->close();
                 <div class="row justify-content-center">
                     <div class="col-lg-8">
                         <div class="dashboard-card">
-                            <h3 class="mb-4 text-center">
-                                <i class="fas fa-user text-primary me-2"></i>
-                                My Profile
-                            </h3>
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h3 class="mb-0">
+                                    <i class="fas fa-user text-primary me-2"></i>
+                                    My Profile
+                                </h3>
+                                <a href="admin-dashboard.php" class="btn btn-outline-primary profile-back-button">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                                </a>
+                            </div>
 
                             <div class="text-center mb-4">
                                 <img src="<?php echo !empty($userData['profile_picture']) ? 'profile_photo_display.php?user_id=' . $userData['id'] : 'https://ui-avatars.com/api/?name=' . urlencode($userData['first_name'] . '+' . $userData['last_name']) . '&size=120&background=random'; ?>"
                                     alt="Profile" class="rounded-circle mb-3"
                                     style="width: 120px; height: 120px; object-fit: cover;">
                                 <h5><?php echo htmlspecialchars($userData['first_name'] . ' ' . $userData['last_name']); ?></h5>
+                                <div class="user-details">
+                                    <p><strong>Username:</strong> <?php echo htmlspecialchars($userData['username']); ?></p>
+                                    <p><strong>Role:</strong> System Administrator</p>
+                                    <p><strong>User ID:</strong> <?php echo htmlspecialchars($userData['id']); ?></p>
+                                </div>
                             </div>
 
                             <form id="profileForm">
