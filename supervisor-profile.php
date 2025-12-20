@@ -35,7 +35,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (!empty($currentPassword) && !empty($newPassword)) {
 
         // Verify old password
-        if (password_verify($currentPassword, $users["password_hash"])) {
+        if (password_verify($currentPassword, $user["password_hash"])) {
 
             $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
 
@@ -77,65 +77,65 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </h3>
 
             <div class="text-center mb-4">
-                <img src="<?= htmlspecialchars($users['profile_image'] ?: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'); ?>" 
+                <img src="<?= htmlspecialchars($user['profile_image'] ?: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'); ?>" 
                      alt="Profile" class="rounded-circle mb-3" 
                      style="width: 120px; height: 120px; object-fit: cover;">
-                <h5><?= htmlspecialchars($users['first_name'] . ' ' . $users['last_name']); ?></h5>
+                <h5><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></h5>
             </div>
 
             <form method="POST">
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">First Name</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($users['first_name']); ?>" disabled>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['first_name']); ?>" disabled>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Last Name</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($users['last_name']); ?>" disabled>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['last_name']); ?>" disabled>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">NIC</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($users['nic']); ?>" disabled>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['nic']); ?>" disabled>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Email</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($users['email']); ?>" disabled>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['email']); ?>" disabled>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Ministry</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($users['ministry']); ?>" disabled>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['ministry']); ?>" disabled>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Department</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($users['department']); ?>" disabled>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['department']); ?>" disabled>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">WhatsApp Number</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($users['whatsapp_number']); ?>" disabled>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['whatsapp_number']); ?>" disabled>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Other Number</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($users['other_number']); ?>" disabled>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['other_number']); ?>" disabled>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Role</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($users['role_name']); ?>" disabled>
+                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['role_name']); ?>" disabled>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Status</label>
-                        <input type="text" class="form-control" value="<?= $users['status_id'] == 1 ? 'Active' : 'Inactive'; ?>" disabled>
+                        <input type="text" class="form-control" value="<?= $user['status_id'] == 1 ? 'Active' : 'Inactive'; ?>" disabled>
                     </div>
                 </div>
 

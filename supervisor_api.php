@@ -91,21 +91,21 @@ function getDashboardStats($mysqli, $user) {
         $stmt->close();
         
         // Total tasks assigned
-        $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks t JOIN task_assignments ta ON t.id = ta.task_id WHERE ta.user_id = ? AND ta.role_at_assignment = 'supervisor'");
+        $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks t WHERE t.assigned_by_user_id = ?");
         $stmt->bind_param("i", $user['id']);
         $stmt->execute();
         $totalTasks = $stmt->get_result()->fetch_assoc()['count'];
         $stmt->close();
         
         // Pending reviews
-        $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks t JOIN task_assignments ta ON t.id = ta.task_id WHERE ta.user_id = ? AND ta.role_at_assignment = 'supervisor' AND t.status = 'completed'");
+        $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks t WHERE t.assigned_by_user_id = ? AND t.status = 'completed'");
         $stmt->bind_param("i", $user['id']);
         $stmt->execute();
         $pendingReviews = $stmt->get_result()->fetch_assoc()['count'];
         $stmt->close();
         
         // Completed tasks this month
-        $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks t JOIN task_assignments ta ON t.id = ta.task_id WHERE ta.user_id = ? AND ta.role_at_assignment = 'supervisor' AND t.status = 'reviewed' AND MONTH(t.updated_at) = MONTH(NOW()) AND YEAR(t.updated_at) = YEAR(NOW())");
+        $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks t WHERE t.assigned_by_user_id = ? AND t.status = 'completed' AND MONTH(t.updated_at) = MONTH(NOW()) AND YEAR(t.updated_at) = YEAR(NOW())");
         $stmt->bind_param("i", $user['id']);
         $stmt->execute();
         $completedThisMonth = $stmt->get_result()->fetch_assoc()['count'];
@@ -358,10 +358,7 @@ function assignTask($mysqli, $user) {
             $stmt->close();
             
             // Create task assignments
-            $stmt = $mysqli->prepare("INSERT INTO task_assignments (task_id, user_id, role_at_assignment) VALUES (?, ?, 'supervisor'), (?, ?, 'employee')");
-            $stmt->bind_param("iiii", $taskId, $user['id'], $taskId, $employeeId);
-            $stmt->execute();
-            $stmt->close();
+            // Task assignments are handled through the tasks table fields assigned_to_user_id and assigned_by_user_id
             
             sendJsonResponse([
                 'success' => true,
@@ -392,7 +389,7 @@ function reviewTask($mysqli, $user) {
         }
         
         // Verify task exists and is assigned to this supervisor
-        $stmt = $mysqli->prepare("SELECT t.id FROM tasks t JOIN task_assignments ta ON t.id = ta.task_id WHERE t.id = ? AND ta.user_id = ? AND ta.role_at_assignment = 'supervisor' AND t.status = 'completed'");
+        $stmt = $mysqli->prepare("SELECT t.id FROM tasks t WHERE t.id = ? AND t.assigned_by_user_id = ? AND t.status = 'completed'");
         $stmt->bind_param("ii", $taskId, $user['id']);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -405,7 +402,7 @@ function reviewTask($mysqli, $user) {
         $stmt->close();
         
         // Insert review
-        $stmt = $mysqli->prepare("INSERT INTO task_reviews (task_id, reviewer_user_id, rating_out_of_10, comments, created_at) VALUES (?, ?, ?, ?, NOW())");
+        $stmt = $mysqli->prepare("INSERT INTO task_reviews (task_id, reviewer_user_id, rating, comments, created_at) VALUES (?, ?, ?, ?, NOW())");
         $stmt->bind_param("iiis", $taskId, $user['id'], $rating, $comments);
         
         if ($stmt->execute()) {

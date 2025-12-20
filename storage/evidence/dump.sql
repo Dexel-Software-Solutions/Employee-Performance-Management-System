@@ -202,6 +202,7 @@ CREATE TABLE IF NOT EXISTS `task_reviews` (
   `id` int NOT NULL AUTO_INCREMENT,
   `task_id` int NOT NULL,
   `reviewer_user_id` int NOT NULL,
+  `rating` int DEFAULT NULL,
   `comments` text COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),

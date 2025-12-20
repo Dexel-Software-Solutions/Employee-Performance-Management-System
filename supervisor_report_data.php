@@ -28,13 +28,12 @@ try {
             SELECT 
                 CONCAT(u.first_name, ' ', u.last_name) as name,
                 u.department,
-                COUNT(DISTINCT ta.task_id) as total_tasks,
+                COUNT(DISTINCT t.id) as total_tasks,
                 SUM(CASE WHEN t.status = 'completed' THEN 1 ELSE 0 END) as completed_tasks,
-                SUM(CASE WHEN t.status IN ('draft', 'assigned', 'in_progress', 'submitted') THEN 1 ELSE 0 END) as pending_tasks,
-                AVG(tr.rating_out_of_10) as avg_rating
+                SUM(CASE WHEN t.status IN ('pending', 'in_progress', 'pending_approval') THEN 1 ELSE 0 END) as pending_tasks,
+                AVG(tr.rating) as avg_rating
             FROM users u
-            JOIN task_assignments ta ON ta.user_id = u.id
-            JOIN tasks t ON t.id = ta.task_id
+            JOIN tasks t ON t.assigned_to_user_id = u.id
             LEFT JOIN task_reviews tr ON tr.task_id = t.id
             WHERE u.role_id = 3
         ";
