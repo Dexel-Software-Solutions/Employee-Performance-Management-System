@@ -1,10 +1,16 @@
 <?php
 function checkUserSession($requiredRole = null) {
     require_once 'session_init.php';
+    require_once 'maintenance_check.php';
     
     // Check if session exists
     if (!isset($_SESSION['user_id']) || !isset($_SESSION['role_id'])) {
         redirectToLogin();
+    }
+    
+    // Check maintenance mode (skip for admin users)
+    if ($requiredRole !== 1) { // Skip maintenance check for admin users
+        checkMaintenance();
     }
     
     // Check session timeout (30 minutes default)

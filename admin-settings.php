@@ -332,11 +332,26 @@ require_once 'connection.php';
         async function loadMaintenanceStatus() {
             try {
                 const response = await fetch('maintenance_control.php?action=status');
+                
+                // Check if response is OK and content type is JSON
+                if (!response.ok) {
+                    console.error('Failed to load maintenance status: HTTP ' + response.status);
+                    return;
+                }
+                
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    console.error('Invalid response format. Expected JSON.');
+                    return;
+                }
+                
                 const result = await response.json();
                 
                 if (result.success) {
                     document.getElementById('maintenanceMode').checked = result.maintenance_mode;
                     document.getElementById('maintenanceMessage').value = result.maintenance_message;
+                } else {
+                    console.error('API Error:', result.message);
                 }
             } catch (error) {
                 console.error('Failed to load maintenance status:', error);
@@ -358,11 +373,26 @@ require_once 'connection.php';
                     body: `message=${encodeURIComponent(message)}`
                 });
                 
+                // Check if response is OK and content type is JSON
+                if (!response.ok) {
+                    console.error('Failed to update maintenance: HTTP ' + response.status);
+                    alert('Failed to update maintenance mode. Please try again.');
+                    return;
+                }
+                
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    console.error('Invalid response format. Expected JSON.');
+                    alert('Failed to update maintenance mode. Invalid response format.');
+                    return;
+                }
+                
                 const result = await response.json();
                 
                 if (result.success) {
                     alert(result.message);
                 } else {
+                    console.error('API Error:', result.message);
                     alert('Error: ' + result.message);
                 }
             } catch (error) {

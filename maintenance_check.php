@@ -6,8 +6,8 @@ function isMaintenanceMode() {
         Database::setupConnection();
         $mysqli = Database::$connection;
         
-        $stmt = $mysqli->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
         $settingKey = 'maintenance_mode';
+        $stmt = $mysqli->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
         $stmt->bind_param("s", $settingKey);
         $stmt->execute();
         $result = $stmt->get_result();
@@ -29,8 +29,8 @@ function getMaintenanceMessage() {
         Database::setupConnection();
         $mysqli = Database::$connection;
         
-        $stmt = $mysqli->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
         $settingKey = 'maintenance_message';
+        $stmt = $mysqli->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
         $stmt->bind_param("s", $settingKey);
         $stmt->execute();
         $result = $stmt->get_result();
