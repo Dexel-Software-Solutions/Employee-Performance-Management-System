@@ -4,10 +4,24 @@ require_once 'connection.php';
 require_once 'calendar_helper.php';
 $user = checkUserSession(3); // Employee role only
 
-// Fetch real dashboard data
+// Fetch real dashboard data using prepared statements to prevent SQL injection
 Database::setupConnection();
-$completedTasks = Database::search("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = " . $user['id'] . " AND status = 'completed'")->fetch_assoc()['count'];
-$incompleteTasks = Database::search("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = " . $user['id'] . " AND status != 'completed'")->fetch_assoc()['count'];
+$mysqli = Database::$connection;
+
+// Get completed tasks count
+$stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = ? AND status = 'completed'");
+$stmt->bind_param("i", $user['id']);
+$stmt->execute();
+$completedTasks = $stmt->get_result()->fetch_assoc()['count'];
+$stmt->close();
+
+// Get incomplete tasks count
+$stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = ? AND status != 'completed'");
+$stmt->bind_param("i", $user['id']);
+$stmt->execute();
+$incompleteTasks = $stmt->get_result()->fetch_assoc()['count'];
+$stmt->close();
+
 $totalTasks = $completedTasks + $incompleteTasks;
 $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100) : 0;
 ?>
@@ -264,6 +278,14 @@ $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100
         </div>
     </div>
 
+    <script>
+        // Pass PHP session user data to JavaScript
+        window.currentUser = {
+            username: '<?php echo addslashes($user['username']); ?>',
+            role: 'employee',
+            loginAt: Date.now()
+        };
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
     

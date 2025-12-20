@@ -306,6 +306,14 @@ $avgProgress = rand(50, 85); // Mock value for now
         </div>
     </div>
 
+    <script>
+        // Pass PHP session user data to JavaScript
+        window.currentUser = {
+            username: '<?php echo addslashes($user['username']); ?>',
+            role: 'supervisor',
+            loginAt: Date.now()
+        };
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
     

@@ -180,7 +180,6 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $payload = readPayload();
-    $payload = readPayload();
     $action = $payload['action'] ?? '';
 
     if ($action === 'send') {

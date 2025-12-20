@@ -1,40 +1,41 @@
 <?php
 require_once 'connection.php';
 
-echo "Testing database connection...\n";
+echo "<h2>Database Connection Test</h2>";
 
 try {
     Database::setupConnection();
-    $mysqli = Database::$connection;
     
-    // Test connection
-    if ($mysqli->ping()) {
-        echo "Database connection successful!\n";
+    if (Database::$connection) {
+        echo "<p>✅ Database connection established successfully</p>";
         
-        // Test if tables exist
-        $tables = ['users', 'roles', 'user_statuses', 'tasks', 'system_settings'];
+        // Test a simple query
+        $result = Database::$connection->query("SELECT 1 as test");
+        if ($result) {
+            echo "<p>✅ Database query execution working</p>";
+        } else {
+            echo "<p>❌ Database query execution failed: " . Database::$connection->error . "</p>";
+        }
         
+        // Check if essential tables exist
+        $tables = ['users', 'roles', 'user_statuses', 'tasks', 'support_messages'];
         foreach ($tables as $table) {
-            $result = $mysqli->query("SHOW TABLES LIKE '$table'");
+            $result = Database::$connection->query("SHOW TABLES LIKE '$table'");
             if ($result && $result->num_rows > 0) {
-                echo "Table '$table' exists\n";
+                echo "<p>✅ Table '$table' exists</p>";
             } else {
-                echo "Table '$table' does NOT exist\n";
+                echo "<p>❌ Table '$table' does not exist</p>";
             }
         }
-        
-        // Test if we can query users
-        $result = $mysqli->query("SELECT COUNT(*) as count FROM users");
-        if ($result) {
-            $row = $result->fetch_assoc();
-            echo "Total users in database: " . $row['count'] . "\n";
-        }
-        
-        echo "Database setup verification completed!\n";
     } else {
-        echo "Database connection failed!\n";
+        echo "<p>❌ Database connection failed</p>";
     }
 } catch (Exception $e) {
-    echo "Error: " . $e->getMessage() . "\n";
+    echo "<p>❌ Database connection error: " . $e->getMessage() . "</p>";
 }
+
+echo "<h3>Configuration Values:</h3>";
+echo "<p>DB_HOST: " . DB_HOST . "</p>";
+echo "<p>DB_NAME: " . DB_NAME . "</p>";
+echo "<p>DB_PORT: " . DB_PORT . "</p>";
 ?>

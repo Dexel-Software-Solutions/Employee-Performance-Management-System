@@ -278,12 +278,13 @@ function initializeNotifications() {
     }
 
     // Support button functionality
-    const supportBtn = document.querySelector('.support-btn');
-    if (supportBtn) {
-        supportBtn.addEventListener('click', function() {
-            showNotification('Support chat will open here', 'info');
-        });
-    }
+    // This is handled by initializeSupportChat() function below
+    // const supportBtn = document.querySelector('.support-btn');
+    // if (supportBtn) {
+    //     supportBtn.addEventListener('click', function() {
+    //         showNotification('Support chat will open here', 'info');
+    //     });
+    // }
 }
 
 // Admin notifications (polling inbox and dropdown list)
@@ -766,8 +767,11 @@ function initializeSupportChat() {
     }
 
     function getCurrentIdentity() {
+        // First try to get from localStorage (demo mode)
         const su = getFromLocalStorage('sessionUser');
         if (su && su.username && su.role) return su;
+        
+        // Then try to get from DOM elements (real session)
         const nameEl = document.querySelector('.user-name');
         const roleEl = document.querySelector('.user-role');
         const username = nameEl ? (nameEl.textContent || '').trim() : '';
@@ -775,6 +779,12 @@ function initializeSupportChat() {
         let role = 'employee';
         if (roleText.includes('admin')) role = 'admin';
         else if (roleText.includes('supervisor')) role = 'supervisor';
+        
+        // If we can't get from DOM either, try to get from a global variable that PHP might set
+        if (!username && typeof window.currentUser !== 'undefined' && window.currentUser) {
+            return window.currentUser;
+        }
+        
         return username ? { username, role, loginAt: Date.now() } : null;
     }
 

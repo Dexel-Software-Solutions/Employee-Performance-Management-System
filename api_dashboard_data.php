@@ -44,8 +44,22 @@ try {
         ]);
         
     } elseif ($role == 3) { // Employee
-        $completedTasks = Database::search("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = {$user['id']} AND status = 'completed'")->fetch_assoc()['count'];
-        $inProgressTasks = Database::search("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = {$user['id']} AND status = 'in_progress'")->fetch_assoc()['count'];
+        // Use prepared statements to prevent SQL injection
+        Database::setupConnection();
+        $mysqli = Database::$connection;
+        
+        $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = ? AND status = 'completed'");
+        $stmt->bind_param("i", $user['id']);
+        $stmt->execute();
+        $completedTasks = $stmt->get_result()->fetch_assoc()['count'];
+        $stmt->close();
+        
+        $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks WHERE assigned_to_user_id = ? AND status = 'in_progress'");
+        $stmt->bind_param("i", $user['id']);
+        $stmt->execute();
+        $inProgressTasks = $stmt->get_result()->fetch_assoc()['count'];
+        $stmt->close();
+        
         $totalTasks = $completedTasks + $inProgressTasks;
         
         echo json_encode([
