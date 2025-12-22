@@ -119,7 +119,26 @@ $conn = Database::$connection;
                         <i class="fas fa-star me-1"></i> Reviewed Tasks
                     </a>
 
-                    <a href="employee-create-task.php" class="btn btn-success col-auto">
+                    <?php 
+                    // Check if today is the 25th or later in the month
+                    $today = date('j'); // Day of the month
+                    $currentMonth = date('Y-m'); // Current year-month
+                    
+                    // Check if a pre-plan already exists for this month
+                    require_once 'connection.php';
+                    Database::setupConnection();
+                    $stmt = Database::$connection->prepare("SELECT COUNT(*) as count FROM tasks WHERE assigned_by_user_id = ? AND status = 'pending_approval' AND DATE_FORMAT(created_at, '%Y-%m') = ?");
+                    $stmt->bind_param("is", $user_id, $currentMonth);
+                    $stmt->execute();
+                    $result = $stmt->get_result();
+                    $row = $result->fetch_assoc();
+                    $prePlanExists = $row['count'] > 0;
+                    $stmt->close();
+                    
+                    // Button is active only on 25th or later AND if no pre-plan exists for current month
+                    $isPrePlanActive = ($today >= 25 && !$prePlanExists);
+                    ?>
+                    <a href="employee-create-task.php" class="btn <?php echo $isPrePlanActive ? 'btn-success' : 'btn-secondary disabled'; ?> col-auto" <?php echo !$isPrePlanActive ? 'title="' . ($prePlanExists ? 'Pre-plan already created for this month' : 'Available from the 25th of each month') . '" data-bs-toggle="tooltip"' : ''; ?>>
                         <i class="fas fa-plus me-1"></i>Create Pre Plan
                     </a>
 
@@ -208,13 +227,14 @@ $conn = Database::$connection;
                                             <th>ID</th>
                                             <th>Task Name</th>
                                             <th>Status</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
 
                                     <tbody>
                                         <?php
-                                        // Fetch only approved tasks for current user
-                                        $approvedStmt = $conn->prepare("SELECT t.id, t.title, t.status FROM tasks t WHERE t.status='approved' AND t.assigned_by_user_id = ? ORDER BY t.id ASC");
+                                        // Fetch only approved tasks for current user with evidence status
+                                        $approvedStmt = $conn->prepare("SELECT t.id, t.title, t.status, (SELECT COUNT(*) FROM task_evidence te WHERE te.task_id = t.id) as evidence_count FROM tasks t WHERE t.status='approved' AND t.assigned_by_user_id = ? ORDER BY t.id ASC");
                                         $approvedStmt->bind_param("i", $user_id);
                                         $approvedStmt->execute();
                                         $approvedResult = $approvedStmt->get_result();
@@ -224,6 +244,8 @@ $conn = Database::$connection;
                                                 $taskId = $row['id'];
                                                 $taskTitle = htmlspecialchars($row['title']);
                                                 $taskStatus = htmlspecialchars($row['status']);
+                                                $evidenceCount = $row['evidence_count'];
+                                                $hasEvidence = $evidenceCount > 0;
                                                 ?>
                                                 <tr>
                                                     <td><?php echo $taskId; ?></td>
@@ -231,13 +253,25 @@ $conn = Database::$connection;
                                                     <td>
                                                         <span class="badge bg-success"><?php echo ucfirst($taskStatus); ?></span>
                                                     </td>
+                                                    <td>
+                                                        <?php if ($hasEvidence): ?>
+                                                            <span class="badge bg-info">Evidence Submitted</span>
+                                                            <a href="employee-submit-evidence.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-outline-primary ms-2">
+                                                                <i class="fas fa-eye"></i> View/Replace
+                                                            </a>
+                                                        <?php else: ?>
+                                                            <a href="employee-submit-evidence.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-primary">
+                                                                <i class="fas fa-upload"></i> Add Evidence
+                                                            </a>
+                                                        <?php endif; ?>
+                                                    </td>
                                                 </tr>
                                                 <?php
                                             }
                                         } else {
                                             ?>
                                             <tr>
-                                                <td colspan="3" class="text-center">No approved tasks found.</td>
+                                                <td colspan="4" class="text-center">No approved tasks found.</td>
                                             </tr>
                                             <?php
                                         }
@@ -362,6 +396,15 @@ $conn = Database::$connection;
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
+    <script>
+        // Initialize tooltips
+        document.addEventListener('DOMContentLoaded', function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            })
+        });
+    </script>
     
     <?php include 'footer.php'; ?>
 </body>

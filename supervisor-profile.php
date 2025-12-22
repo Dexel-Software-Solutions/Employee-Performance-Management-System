@@ -1,22 +1,16 @@
 <?php
-session_start();
-require_once "connection.php";
+require_once 'session_check.php';
+require_once 'connection.php';
 
-// Make sure supervisor is logged in
- if (!isset($_SESSION["user_id"])) {
-    header("Location: login.php");
-    exit;
-}
-
-$user_id = $_SESSION["user_id"];
+$user = checkUserSession(2); // Supervisor role
+$user_id = $user['id'];
 
 // Get user details with role
-$user_rs = Database::search("
-    SELECT u.*, r.role_name 
-    FROM users u 
-    INNER JOIN roles r ON u.role_id = r.id 
-    WHERE u.id = '$user_id'
-");
+Database::setupConnection();
+$stmt = Database::$connection->prepare("SELECT u.*, r.role_name FROM users u INNER JOIN roles r ON u.role_id = r.id WHERE u.id = ?");
+$stmt->bind_param("i", $user_id);
+$stmt->execute();
+$user_rs = $stmt->get_result();
 
 if ($user_rs->num_rows == 0) {
     die("User not found!");
@@ -65,10 +59,77 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </head>
 <body>
 <div class="dashboard-container">
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="#" class="logo">
+                <i class="fas fa-user-shield me-2"></i>
+                <span>Supervisor Panel</span>
+            </a>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="supervisor-dashboard.php">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a></li>
+            <li><a href="supervisor-employee-tasks.php">
+                    <i class="fas fa-tasks"></i>
+                    <span>Employee Tasks</span>
+                </a></li>
+            <li><a href="supervisor-employee-progress.php">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Employee Progress</span>
+                </a></li>
+            <li><a href="supervisor-reports.php">
+                    <i class="fas fa-file-alt"></i>
+                    <span>Reports</span>
+                </a></li>
+        </ul>
+    </nav>
 
-    <!-- Top nav + sidebar (your existing HTML) -->
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="nav-left container-fluid" style=" display:flex; align-items: center;">
+                <button class="btn btn-link d-md-none" id="mobileSidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h4>My Profile</h4>
+            </div>
+            <div class="nav-right">
+                <button class="nav-notification">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">7</span>
+                </button>
+                <button class="support-btn btn btn-outline-primary ms-2">
+                    <i class="fas fa-headset"></i>
+                    <span class="d-none d-md-inline ms-1">Support</span>
+                </button>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <p class="user-name"><?php echo htmlspecialchars($user['first_name']); ?></p>
+                        <p class="user-role">Supervisor</p>
+                    </div>
+                    <img src="https://images.pexels.com/photos/927022/pexels-photo-927022.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
+                        alt="Profile" class="profile-img" id="profileToggle">
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <a href="supervisor-profile.php" class="active">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a href="logout.php">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
 
-    <div class="content container mt-5">
+        <!-- Content -->
+        <div class="content container mt-5">
         <?= $message; ?>
 
         <div class="dashboard-card">
@@ -173,8 +234,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </div>
     </div>
 </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="script.js"></script>
 
 <?php include 'footer.php'; ?>
 </body>

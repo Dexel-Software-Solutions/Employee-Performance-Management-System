@@ -1,63 +1,136 @@
 <?php
-require_once __DIR__ . '/connection.php';
-require_once __DIR__ . '/auth_utils.php';
+require_once 'session_check.php';
+require_once 'connection.php';
+require_once 'input_validation.php';
 
-// Reviews API
-// submit: { task_id, supervisor_username, rating_out_of_10, comments }
-// list_for_task: ?task_id=ID -> list reviews
+header('Content-Type: application/json');
 
-Database::setupConnection();
-$mysqli = Database::$connection;
-
-$payload = $_SERVER['REQUEST_METHOD'] === 'POST' ? readJsonInput() : [];
-$action = $payload['action'] ?? ($_GET['action'] ?? 'list_for_task');
-
-if ($action === 'submit') {
-    $taskId = (int)($payload['task_id'] ?? 0);
-    $supUsername = trim((string)($payload['supervisor_username'] ?? ''));
-    $rating = (int)($payload['rating_out_of_10'] ?? 0);
-    $comments = trim((string)($payload['comments'] ?? ''));
-    if ($taskId<=0 || $supUsername==='' || $rating<0 || $rating>10) {
-        sendJsonResponse(['success'=>false,'message'=>'invalid data'],400);
+try {
+    // Check if user is logged in (Supervisor or Admin)
+    $user = checkUserSession([1, 2]); // Admin or Supervisor role required
+    $user_id = $user['id'];
+    
+    // Get action
+    $action = $_POST['action'] ?? '';
+    
+    if (!$action) {
+        throw new Exception('Missing action parameter');
     }
-
-    $stmt = $mysqli->prepare("SELECT id FROM users WHERE username=? LIMIT 1");
-    $stmt->bind_param('s', $supUsername);
-    $stmt->execute();
-    $u = $stmt->get_result()->fetch_assoc();
-    $stmt->close();
-    if (!$u) { sendJsonResponse(['success'=>false,'message'=>'supervisor not found'],404); }
-
-    $supId = (int)$u['id'];
-    $stmt = $mysqli->prepare("INSERT INTO task_reviews (task_id, reviewer_user_id, rating_out_of_10, comments) VALUES (?,?,?,?)");
-    $stmt->bind_param('iiis', $taskId, $supId, $rating, $comments);
-    $stmt->execute();
-    $stmt->close();
-
-    // mark task reviewed
-    $stmt = $mysqli->prepare("UPDATE tasks SET status='reviewed' WHERE id=?");
-    $stmt->bind_param('i', $taskId);
-    $stmt->execute();
-    $stmt->close();
-    sendJsonResponse(['success'=>true]);
+    
+    Database::setupConnection();
+    $conn = Database::$connection;
+    
+    switch ($action) {
+        case 'submit_review':
+            // Validate inputs
+            $task_id = isset($_POST['task_id']) ? intval($_POST['task_id']) : 0;
+            $rating = isset($_POST['rating']) ? intval($_POST['rating']) : 0;
+            $comments = sanitizeInput($_POST['comments'] ?? '');
+            
+            if ($task_id <= 0) {
+                throw new Exception('Invalid task ID');
+            }
+            
+            if ($rating < 1 || $rating > 10) {
+                throw new Exception('Rating must be between 1 and 10');
+            }
+            
+            if (empty($comments)) {
+                throw new Exception('Review comments are required');
+            }
+            
+            // Check if task exists and is approved
+            $stmt = $conn->prepare("SELECT id, assigned_to_user_id FROM tasks WHERE id = ? AND status = 'approved'");
+            $stmt->bind_param("i", $task_id);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            
+            if ($result->num_rows === 0) {
+                throw new Exception('Task not found or not in approved status');
+            }
+            
+            $task = $result->fetch_assoc();
+            $stmt->close();
+            
+            // Verify that the supervisor is assigned to this task
+            if ($task['assigned_to_user_id'] != $user_id && $user['role_id'] != 1) {
+                throw new Exception('You are not authorized to review this task');
+            }
+            
+            // Check if review already exists
+            $stmt = $conn->prepare("SELECT id FROM task_reviews WHERE task_id = ?");
+            $stmt->bind_param("i", $task_id);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            
+            if ($result->num_rows > 0) {
+                throw new Exception('A review already exists for this task');
+            }
+            $stmt->close();
+            
+            // Begin transaction
+            $conn->begin_transaction();
+            
+            try {
+                // Insert review
+                $stmt = $conn->prepare("INSERT INTO task_reviews (task_id, reviewer_user_id, rating, comments, created_at) VALUES (?, ?, ?, ?, NOW())");
+                $stmt->bind_param("iiis", $task_id, $user_id, $rating, $comments);
+                $stmt->execute();
+                $stmt->close();
+                
+                // Don't update task status - it should remain as 'approved'
+                // The task status will be managed separately based on business requirements
+                
+                // Commit transaction
+                $conn->commit();
+                
+                echo json_encode([
+                    'success' => true,
+                    'message' => 'Review submitted successfully!'
+                ]);
+                
+            } catch (Exception $e) {
+                // Rollback transaction
+                $conn->rollback();
+                throw $e;
+            }
+            
+            break;
+            
+        case 'get_reviews_summary':
+            // Get reviews summary for a user
+            $employee_id = isset($_POST['employee_id']) ? intval($_POST['employee_id']) : 0;
+            
+            if ($employee_id <= 0) {
+                throw new Exception('Invalid employee ID');
+            }
+            
+            // Get average rating and total reviews
+            $stmt = $conn->prepare("SELECT AVG(tr.rating) as avg_rating, COUNT(tr.id) as total_reviews FROM task_reviews tr JOIN tasks t ON tr.task_id = t.id WHERE t.assigned_by_user_id = ?");
+            $stmt->bind_param("i", $employee_id);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $summary = $result->fetch_assoc();
+            $stmt->close();
+            
+            echo json_encode([
+                'success' => true,
+                'data' => [
+                    'avg_rating' => $summary['avg_rating'] ? round($summary['avg_rating'], 2) : 0,
+                    'total_reviews' => $summary['total_reviews'] ?: 0
+                ]
+            ]);
+            
+            break;
+            
+        default:
+            throw new Exception('Invalid action');
+    }
+    
+} catch (Exception $e) {
+    echo json_encode([
+        'success' => false,
+        'message' => $e->getMessage()
+    ]);
 }
-
-if ($action === 'list_for_task') {
-    $taskId = (int)($_GET['task_id'] ?? 0);
-    if ($taskId<=0) { sendJsonResponse(['success'=>false,'message'=>'task_id required'],400); }
-    $stmt = $mysqli->prepare("SELECT tr.id,tr.rating_out_of_10,tr.comments,tr.created_at,u.username AS supervisor
-            FROM task_reviews tr JOIN users u ON u.id=tr.reviewer_user_id
-            WHERE tr.task_id=? ORDER BY tr.created_at DESC");
-    $stmt->bind_param('i', $taskId);
-    $stmt->execute();
-    $rs = $stmt->get_result();
-    $rows = $rs->fetch_all(MYSQLI_ASSOC);
-    $stmt->close();
-    sendJsonResponse(['success'=>true,'reviews'=>$rows]);
-}
-
-sendJsonResponse(['success'=>false,'message'=>'Unknown action'],400);
-
 ?>
-
-

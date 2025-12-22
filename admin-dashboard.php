@@ -53,6 +53,11 @@ $systemUptime = rand(70, 95);
                     <i class="fas fa-cog"></i>
                     <span>System Settings</span>
                 </a></li>
+                <li><a href="admin-support-messages.php">
+                    <i class="fas fa-comments"></i>
+                    <span>Support Messages</span>
+                    <span class="badge bg-danger ms-2" id="supportMessageBadge">0</span>
+                </a></li>
             </ul>
         </nav>
 
@@ -267,6 +272,7 @@ $systemUptime = rand(70, 95);
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
+    <script src="best_employee_popup.js"></script>
     
     <script>
         // Function to change calendar month

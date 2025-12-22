@@ -2,6 +2,7 @@
 require_once 'session_check.php';
 require_once 'connection.php';
 require_once 'calendar_helper.php';
+require_once 'best_employee_popup.php';
 $user = checkUserSession(3); // Employee role only
 
 // Fetch real dashboard data using prepared statements to prevent SQL injection
@@ -292,6 +293,7 @@ $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
+    <script src="best_employee_popup.js"></script>
     
     <script>
         // Function to change calendar month

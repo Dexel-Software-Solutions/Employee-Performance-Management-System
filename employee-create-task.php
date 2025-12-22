@@ -1,3 +1,12 @@
+<?php
+require_once 'session_check.php';
+require_once 'connection.php';
+
+// Check if user is logged in and get user data
+$user = checkUserSession(3); // Employee role required
+$user_id = $user['id'];
+$user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name']);
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -106,11 +115,11 @@
                                             <label class="form-label">KPI Category *</label>
                                             <select class="form-select kpi-category" required>
                                                 <option value="">Select Category</option>
-                                                <option value="1">A - General Assemblies / Forums / Committees</option>
-                                                <option value="2">B - Investigations / Observations / Queries</option>
-                                                <option value="3">C - Collaborative Village Development</option>
-                                                <option value="4">D - Training / Capacity Development</option>
-                                                <option value="5">E - Miscellaneous / Other</option>
+                                                <option value="A">A - General Assemblies / Forums / Committees</option>
+                                                <option value="B">B - Investigations / Observations / Queries</option>
+                                                <option value="C">C - Collaborative Village Development</option>
+                                                <option value="D">D - Training / Capacity Development</option>
+                                                <option value="E">E - Miscellaneous / Other</option>
                                             </select>
                                         </div>
                                         
@@ -195,11 +204,11 @@
                                                 <label class="form-label">KPI Category *</label>
                                                 <select class="form-select kpi-category" required>
                                                     <option value="">Select Category</option>
-                                                    <option value="1">A - General Assemblies / Forums / Committees</option>
-                                                    <option value="2">B - Investigations / Observations / Queries</option>
-                                                    <option value="3">C - Collaborative Village Development</option>
-                                                    <option value="4">D - Training / Capacity Development</option>
-                                                    <option value="5">E - Miscellaneous / Other</option>
+                                                    <option value="A">A - General Assemblies / Forums / Committees</option>
+                                                    <option value="B">B - Investigations / Observations / Queries</option>
+                                                    <option value="C">C - Collaborative Village Development</option>
+                                                    <option value="D">D - Training / Capacity Development</option>
+                                                    <option value="E">E - Miscellaneous / Other</option>
                                                 </select>
                                             </div>
                                             
@@ -372,22 +381,54 @@
                     // Add to used KPI categories
                     kpiCategoriesUsed.add(kpiCategory);
                     
+                    // Set default values for missing fields
+                    const priority = 'medium'; // Default priority
+                    const due_date = taskDate; // Map taskDate to due_date
+                    
                     tasks.push({
                         taskName,
                         kpiCategory,
                         location,
                         venue,
-                        taskDate,
+                        due_date,
                         startTime,
                         endTime,
-                        description
+                        taskDescription: description,
+                        priority
                     });
                 });
                 
-                // Check if all KPI categories are used (1-5)
-                if (kpiCategoriesUsed.size < 5) {
+                // Check if all KPI categories have the required number of tasks
+                const requiredKpiTaskCounts = {
+                    'A': 5,  // Frugality on resources use
+                    'B': 8,  // Productivity
+                    'C': 10, // Creativity
+                    'D': 1,  // Responsibility
+                    'E': 10  // Team work
+                };
+                
+                // Count tasks for each KPI category
+                const kpiTaskCounts = {};
+                tasks.forEach(task => {
+                    const kpi = task.kpiCategory;
+                    kpiTaskCounts[kpi] = (kpiTaskCounts[kpi] || 0) + 1;
+                });
+                
+                // Check if all required KPI categories have enough tasks
+                let validationPassed = true;
+                const errors = [];
+                
+                for (const [kpi, requiredCount] of Object.entries(requiredKpiTaskCounts)) {
+                    const actualCount = kpiTaskCounts[kpi] || 0;
+                    if (actualCount < requiredCount) {
+                        validationPassed = false;
+                        errors.push(`KPI ${kpi}: Need ${requiredCount} tasks, but only ${actualCount} provided`);
+                    }
+                }
+                
+                if (!validationPassed) {
                     isValid = false;
-                    alert('You must create at least one task for each KPI category (A, B, C, D, E).');
+                    alert('Pre-plan validation failed:\n' + errors.join('\n'));
                     return;
                 }
                 
@@ -398,7 +439,7 @@
                 // Prepare data for submission
                 const formData = {
                     tasks: tasks,
-                    assigned_by_user_id: 22, // TODO: replace with session user id
+                    assigned_by_user_id: <?php echo $user_id; ?>,
                     status: 'pending_approval'
                 };
                 
@@ -433,6 +474,9 @@
             });
         });
     </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
     
     <?php include 'footer.php'; ?>
 </body>

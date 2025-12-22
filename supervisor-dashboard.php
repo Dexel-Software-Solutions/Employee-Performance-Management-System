@@ -320,6 +320,7 @@ $avgProgress = rand(50, 85); // Mock value for now
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
+    <script src="best_employee_popup.js"></script>
     
     <script>
         // Function to change calendar month

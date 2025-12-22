@@ -135,7 +135,7 @@ if ($method === 'GET') {
                 GROUP BY fu.username
                 ORDER BY last_time DESC";
         $stmt = $mysqli->prepare($sql);
-        $stmt->bind_param('i', $admin['id']);
+        $stmt->bind_param('ii', $admin['id'], $admin['id']);
         $stmt->execute();
         $rs = $stmt->get_result();
         $threads = [];

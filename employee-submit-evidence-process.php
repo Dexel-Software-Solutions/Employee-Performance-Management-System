@@ -1,58 +1,148 @@
 <?php
-require "connection.php"; // your Database class
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
 
-header('Content-Type: application/json');
+header("Content-Type: application/json");
+require "session_check.php";
+require "connection.php";
+require_once "input_validation.php";
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    if (!isset($_FILES['evidence_file'])) {
-        echo json_encode(["success" => false, "message" => "No file uploaded."]);
-        exit;
+try {
+    // Check if user is logged in
+    $user = checkUserSession(3); // Employee role required
+    $user_id = $user['id'];
+    
+    // Validate task ID
+    $task_id = isset($_POST['task_id']) ? intval($_POST['task_id']) : 0;
+    if ($task_id <= 0) {
+        throw new Exception("Invalid task ID");
     }
-
-    $task_id = $_POST['task_id'] ?? '';
-    $user_id = $_POST['user_id'] ?? '';
-    $evidence_type = $_POST['evidence_type'] ?? '';
-    $description = $_POST['description'] ?? '';
-
-    $uploadDir = "storage/evidence/";
-    if (!is_dir($uploadDir)) mkdir($uploadDir);
-
-    $fileName = basename($_FILES['evidence_file']['name']);
-    $targetPath = $uploadDir . uniqid("evidence_") . "_" . $fileName;
-    $fileSize = $_FILES['evidence_file']['size'];
-    $mimeType = $_FILES['evidence_file']['type'];
-
-    if (move_uploaded_file($_FILES['evidence_file']['tmp_name'], $targetPath)) {
-
-        Database::setupConnection();
-        $conn = Database::$connection;
-
-        $task_id = $conn->real_escape_string($task_id);
-        $user_id = $conn->real_escape_string($user_id);
-        $description = $conn->real_escape_string($description);
-        $fileNameEsc = $conn->real_escape_string($fileName);
-        $pathEsc = $conn->real_escape_string($targetPath);
-        $fileSizeEsc = $conn->real_escape_string($fileSize);
-        $mimeTypeEsc = $conn->real_escape_string($mimeType);
-
-        $query = "INSERT INTO task_evidence 
-        (task_id, user_id, evidence_type, file_name, file_path, file_size, mime_type, description, uploaded_at)
-        VALUES 
-        ('$task_id', '$user_id', 'file', '$fileNameEsc', '$pathEsc', '$fileSizeEsc', '$mimeTypeEsc', '$description', NOW())";
-
-        if (Database::iud($query)) {
-            echo json_encode(["success" => true, "message" => "✅ Evidence uploaded successfully!"]);
-        } else {
-            echo json_encode(["success" => false, "message" => "⚠️ Database insert failed."]);
-            // echo json_encode([
-            //     "success" => false,
-            //     "message" => "⚠️ Database insert failed: " . $conn->error
-            // ]);
+    
+    // Validate files
+    if (!isset($_FILES['evidence_files']) || !is_array($_FILES['evidence_files']['name']) || count($_FILES['evidence_files']['name']) == 0) {
+        throw new Exception("No files uploaded");
+    }
+    
+    // Check if task belongs to this user and is approved
+    Database::setupConnection();
+    $conn = Database::$connection;
+    
+    $stmt = $conn->prepare("SELECT id FROM tasks WHERE id = ? AND assigned_by_user_id = ? AND status = 'approved'");
+    $stmt->bind_param("ii", $task_id, $user_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
+    if ($result->num_rows === 0) {
+        throw new Exception("Task not found or not authorized");
+    }
+    $stmt->close();
+    
+    // Check total file size (50MB limit)
+    $totalSize = 0;
+    $fileCount = count($_FILES['evidence_files']['name']);
+    
+    for ($i = 0; $i < $fileCount; $i++) {
+        if ($_FILES['evidence_files']['error'][$i] !== UPLOAD_ERR_OK) {
+            throw new Exception("File upload error: " . $_FILES['evidence_files']['error'][$i]);
         }
-    } else {
-        echo json_encode(["success" => false, "message" => "❌ File upload failed."]);
+        $totalSize += $_FILES['evidence_files']['size'][$i];
     }
-} else {
-    echo json_encode(["success" => false, "message" => "Invalid request method."]);
+    
+    if ($totalSize > 50 * 1024 * 1024) { // 50MB in bytes
+        throw new Exception("Total file size exceeds 50MB limit");
+    }
+    
+    // Create storage directory if it doesn't exist
+    $storageDir = 'storage/evidence';
+    if (!file_exists($storageDir)) {
+        mkdir($storageDir, 0755, true);
+    }
+    
+    // Process each file
+    $uploadedFiles = [];
+    
+    for ($i = 0; $i < $fileCount; $i++) {
+        $fileName = $_FILES['evidence_files']['name'][$i];
+        $fileTmpName = $_FILES['evidence_files']['tmp_name'][$i];
+        $fileSize = $_FILES['evidence_files']['size'][$i];
+        $fileError = $_FILES['evidence_files']['error'][$i];
+        
+        // Validate file type
+        $allowedTypes = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+        $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+        
+        if (!in_array($fileExtension, $allowedTypes)) {
+            throw new Exception("File type not allowed: " . $fileName);
+        }
+        
+        // Generate unique filename
+        $uniqueFileName = uniqid() . '_' . $task_id . '_' . $user_id . '.' . $fileExtension;
+        $filePath = $storageDir . '/' . $uniqueFileName;
+        
+        // Move uploaded file
+        if (!move_uploaded_file($fileTmpName, $filePath)) {
+            throw new Exception("Failed to move uploaded file: " . $fileName);
+        }
+        
+        // Store file info
+        $uploadedFiles[] = [
+            'original_name' => $fileName,
+            'stored_name' => $uniqueFileName,
+            'file_path' => $filePath,
+            'file_size' => $fileSize
+        ];
+    }
+    
+    // Begin transaction
+    $conn->begin_transaction();
+    
+    try {
+        // Delete existing evidence for this task (if any)
+        $stmt = $conn->prepare("DELETE FROM task_evidence WHERE task_id = ?");
+        $stmt->bind_param("i", $task_id);
+        $stmt->execute();
+        $stmt->close();
+        
+        // Insert evidence records
+        foreach ($uploadedFiles as $file) {
+            $stmt = $conn->prepare("INSERT INTO task_evidence (task_id, file_name, file_path, file_size, uploaded_by) VALUES (?, ?, ?, ?, ?)");
+            $stmt->bind_param("issii", $task_id, $file['original_name'], $file['file_path'], $file['file_size'], $user_id);
+            $stmt->execute();
+            $stmt->close();
+        }
+        
+        // Update task status to indicate evidence submitted
+        // Note: We're not changing the status from 'approved' to something else
+        // The supervisor will review the evidence and then mark the task as completed
+        
+        // Commit transaction
+        $conn->commit();
+        
+        echo json_encode([
+            "success" => true, 
+            "message" => "Evidence submitted successfully! " . count($uploadedFiles) . " file(s) uploaded.",
+            "files" => $uploadedFiles
+        ]);
+        
+    } catch (Exception $e) {
+        // Rollback transaction
+        $conn->rollback();
+        
+        // Clean up uploaded files
+        foreach ($uploadedFiles as $file) {
+            if (file_exists($file['file_path'])) {
+                unlink($file['file_path']);
+            }
+        }
+        
+        throw $e;
+    }
+    
+} catch (Exception $e) {
+    echo json_encode([
+        "success" => false, 
+        "message" => "Error: " . $e->getMessage()
+    ]);
 }
+?>

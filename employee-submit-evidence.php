@@ -1,26 +1,45 @@
 <?php
-require "connection.php";
+require_once 'session_check.php';
+require_once 'connection.php';
+
+// Check if user is logged in and get user data
+$user = checkUserSession(3); // Employee role required
+$user_id = $user['id'];
+$user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name']);
+
+// Get task ID from URL parameter
+$task_id = isset($_GET['task_id']) ? intval($_GET['task_id']) : 0;
+
+if ($task_id <= 0) {
+    header("Location: employee-tasks.php");
+    exit;
+}
+
+// Database connection
 Database::setupConnection();
 $conn = Database::$connection;
 
-// Get task_id from URL
-$task_id = intval($_GET['task_id'] ?? 0);
-$taskName = '';
+// Fetch task details
+$stmt = $conn->prepare("SELECT t.id, t.title, t.status, k.category_key FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.id = ? AND t.assigned_by_user_id = ? AND t.status = 'approved'");
+$stmt->bind_param("ii", $task_id, $user_id);
+$stmt->execute();
+$taskResult = $stmt->get_result();
+$task = $taskResult->fetch_assoc();
+$stmt->close();
 
-if ($task_id > 0) {
-    $stmt = $conn->prepare("SELECT title FROM tasks WHERE id = ? LIMIT 1");
-    $stmt->bind_param("i", $task_id);
-    $stmt->execute();
-    $stmt->bind_result($title);
-    if ($stmt->fetch()) {
-        $taskName = htmlspecialchars($title);
-    }
-    $stmt->close();
+if (!$task) {
+    header("Location: employee-tasks.php");
+    exit;
 }
+
+// Check if evidence already exists for this task
+$stmt = $conn->prepare("SELECT id, file_name, uploaded_at FROM task_evidence WHERE task_id = ?");
+$stmt->bind_param("i", $task_id);
+$stmt->execute();
+$evidenceResult = $stmt->get_result();
+$existingEvidence = $evidenceResult->fetch_assoc();
+$stmt->close();
 ?>
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -51,7 +70,7 @@ if ($task_id > 0) {
                         <i class="fas fa-tachometer-alt"></i>
                         <span>Dashboard</span>
                     </a></li>
-                <li><a href="employee-tasks.hphp" class="active">
+                <li><a href="employee-tasks.php" class="active">
                         <i class="fas fa-tasks"></i>
                         <span>My Tasks</span>
                     </a></li>
@@ -66,32 +85,31 @@ if ($task_id > 0) {
         <div class="main-content">
             <!-- Top Navigation -->
             <nav class="top-nav">
-                <div class="nav-left">
+                <div class="nav-left container-fluid" style="display:flex; align-items: center;">
                     <button class="btn btn-link d-md-none" id="mobileSidebarToggle">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <a href="employee-tasks.php" class="btn btn-link text-decoration-none">
-                        <i class="fas fa-arrow-left me-2"></i>Back to My Tasks
-                    </a>
+                    <h4>Submit Evidence</h4>
                 </div>
+
                 <div class="nav-right">
-                    <span class="nav-time" id="currentTime"></span>
                     <button class="nav-notification">
                         <i class="fas fa-bell"></i>
                         <span class="notification-badge">3</span>
                     </button>
+
                     <div class="user-profile">
                         <div class="user-info">
-                            <p class="user-name">Sarah Employee</p>
+                            <p class="user-name"><?php echo $user_full_name; ?></p>
                             <p class="user-role">Employee</p>
                         </div>
-                        <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
+                        <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($user['first_name'] . '+' . $user['last_name']); ?>&size=100&background=random"
                             alt="Profile" class="profile-img" id="profileToggle">
                         <div class="profile-dropdown" id="profileDropdown">
                             <a href="employee-profile.php">
                                 <i class="fas fa-user"></i> My Profile
                             </a>
-                            <a href="index.php">
+                            <a href="logout.php">
                                 <i class="fas fa-sign-out-alt"></i> Logout
                             </a>
                         </div>
@@ -99,50 +117,95 @@ if ($task_id > 0) {
                 </div>
             </nav>
 
+            <!-- Date/Time -->
+            <div class="row mb-5" style="border: none; box-shadow: none; background-color: rgba(0, 0, 0, 0); ">
+                <div class="align-items-center justify-content-center d-flex"
+                    style="width: 250px; box-shadow:  0 4px 6px -2px rgba(0, 0, 0, 0.3); background-color: rgb(255, 255, 255);
+                    border-bottom-left-radius: 10px; 
+                    top: 85px; right: 0; position: absolute;">
+                    <span class="nav-time" id="currentTime"></span>
+                </div>
+            </div>
+
             <!-- Content -->
             <div class="content">
-                <div class="row justify-content-center">
-                    <div class="col-lg-8">
+                <div class="row">
+                    <div class="col-12">
                         <div class="dashboard-card">
-                            <h3 class="mb-4">
-                                <i class="fas fa-upload text-primary me-2"></i>
-                                Submit Evidence
-                            </h3>
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-file-upload text-primary me-2"></i>
+                                    Submit Evidence for Task #<?php echo $task['id']; ?>
+                                </h5>
+                                <a href="employee-tasks.php" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-1"></i>Back to Tasks
+                                </a>
+                            </div>
 
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <form id="evidenceForm" enctype="multipart/form-data">
-                                        <div class="mb-4">
-                                            <label class="form-label">Task Name</label>
-                                            <input type="text" class="form-control" value="<?= $taskName ?>" readonly>
-                                        </div>
-
-                                        <div class="mb-4">
-                                            <label class="form-label">Upload proof documents (PNG, JPG, PDF etc.)</label>
-                                            <div class="upload-area border border-dashed border-2 rounded p-4 text-center">
-                                                <div class="upload-icon mb-3">
-                                                    <i class="fas fa-cloud-upload-alt fa-3x text-muted"></i>
-                                                </div>
-                                                <p class="mb-3">Drag and drop files here or click to browse</p>
-                                                <input type="file" class="form-control d-none" id="fileInput" multiple accept=".png,.jpg,.jpeg,.pdf,.doc,.docx">
-                                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('fileInput').click()">
-                                                    <i class="fas fa-plus me-2"></i>Select Files
-                                                </button>
-                                            </div>
-                                        </div>
-
-                                        <div class="uploaded-files" id="uploadedFiles">
-                                            <!-- Uploaded files will appear here -->
-                                        </div>
-
-                                        <div class="text-center">
-                                            <button type="submit" class="btn btn-success btn-lg px-5">
-                                                <i class="fas fa-paper-plane me-2"></i>Submit Evidence
-                                            </button>
-                                        </div>
-                                    </form>
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <h6>Task Details</h6>
+                                    <table class="table table-bordered">
+                                        <tr>
+                                            <th>Task ID</th>
+                                            <td><?php echo $task['id']; ?></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Task Name</th>
+                                            <td><?php echo htmlspecialchars($task['title']); ?></td>
+                                        </tr>
+                                        <tr>
+                                            <th>KPI Category</th>
+                                            <td><?php echo htmlspecialchars($task['category_key']); ?></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Status</th>
+                                            <td><span class="badge bg-success"><?php echo ucfirst($task['status']); ?></span></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <h6>Evidence Requirements</h6>
+                                    <ul>
+                                        <li>Maximum file size: 50MB</li>
+                                        <li>Supported formats: PDF, DOC, DOCX, JPG, PNG</li>
+                                        <li>Multiple files can be uploaded</li>
+                                        <li>Each file will be reviewed by your supervisor</li>
+                                    </ul>
                                 </div>
                             </div>
+
+                            <?php if ($existingEvidence): ?>
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle me-2"></i>Evidence Already Submitted</h6>
+                                <p>You have already submitted evidence for this task:</p>
+                                <ul>
+                                    <li>File: <?php echo htmlspecialchars($existingEvidence['file_name']); ?></li>
+                                    <li>Submitted on: <?php echo date('F j, Y g:i A', strtotime($existingEvidence['uploaded_at'])); ?></li>
+                                </ul>
+                                <p>If you need to replace the evidence, you can upload a new file below.</p>
+                            </div>
+                            <?php endif; ?>
+
+                            <form id="evidenceForm" enctype="multipart/form-data">
+                                <input type="hidden" id="taskId" value="<?php echo $task['id']; ?>">
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Upload Evidence Files</label>
+                                    <input type="file" class="form-control" id="evidenceFiles" name="evidence_files[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                    <div class="form-text">You can select multiple files. Maximum total size: 50MB</div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Additional Notes (Optional)</label>
+                                    <textarea class="form-control" id="notes" rows="3" placeholder="Add any notes about your evidence..."></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary" id="submitBtn">
+                                    <i class="fas fa-upload me-1"></i>Submit Evidence
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -156,71 +219,10 @@ if ($task_id > 0) {
     </button>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="script.js"></script>
     <script src="employee-submit-evidence.js"></script>
-
-    <script>
-        // File upload functionality
-        const fileInput = document.getElementById('fileInput');
-        const uploadedFiles = document.getElementById('uploadedFiles');
-        const uploadArea = document.querySelector('.upload-area');
-
-        fileInput.addEventListener('change', handleFileSelect);
-
-        // Drag and drop functionality
-        uploadArea.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadArea.classList.add('border-primary');
-        });
-
-        uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('border-primary');
-        });
-
-        uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadArea.classList.remove('border-primary');
-            const files = e.dataTransfer.files;
-            displayFiles(files);
-        });
-
-        function handleFileSelect(e) {
-            const files = e.target.files;
-            displayFiles(files);
-        }
-
-        function displayFiles(files) {
-            uploadedFiles.innerHTML = '';
-
-            Array.from(files).forEach((file, index) => {
-                const fileItem = document.createElement('div');
-                fileItem.className = 'card mb-2';
-                fileItem.innerHTML = `
-                    <div class="card-body py-2">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <i class="fas fa-file me-2"></i>
-                                <span>${file.name}</span>
-                                <small class="text-muted ms-2">(${(file.size / 1024 / 1024).toFixed(2)} MB)</small>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFile(${index})">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
-                uploadedFiles.appendChild(fileItem);
-            });
-        }
-
-        function removeFile(index) {
-            // Remove file logic would go here
-            const fileItems = uploadedFiles.querySelectorAll('.card');
-            if (fileItems[index]) {
-                fileItems[index].remove();
-            }
-        }
-    </script>
+    <script src="script.js"></script>
+    
+    <?php include 'footer.php'; ?>
 </body>
 
 </html>

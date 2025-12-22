@@ -772,17 +772,32 @@ function initializeSupportChat() {
         const su = getFromLocalStorage('sessionUser');
         if (su && su.username && su.role) return su;
         
+        // Try to get from a global variable that PHP might set (higher priority)
+        if (typeof window.currentUser !== 'undefined' && window.currentUser) {
+            return window.currentUser;
+        }
+        
         // Then try to get from DOM elements (real session)
-        const nameEl = document.querySelector('.user-name');
         const roleEl = document.querySelector('.user-role');
-        const username = nameEl ? (nameEl.textContent || '').trim() : '';
+        // Try to get username from a hidden input or data attribute
+        let username = '';
+        const usernameEl = document.querySelector('[data-username]');
+        if (usernameEl) {
+            username = usernameEl.getAttribute('data-username');
+        } else {
+            // Fallback - try to get from a hidden username field
+            const hiddenUsernameEl = document.querySelector('#hiddenUsername');
+            if (hiddenUsernameEl) {
+                username = hiddenUsernameEl.value;
+            }
+        }
         const roleText = (roleEl ? (roleEl.textContent || '').toLowerCase().trim() : '');
         let role = 'employee';
         if (roleText.includes('admin')) role = 'admin';
         else if (roleText.includes('supervisor')) role = 'supervisor';
         
-        // If we can't get from DOM either, try to get from a global variable that PHP might set
-        if (!username && typeof window.currentUser !== 'undefined' && window.currentUser) {
+        // Try to get from a global variable that PHP might set (higher priority)
+        if (typeof window.currentUser !== 'undefined' && window.currentUser) {
             return window.currentUser;
         }
         

@@ -1,3 +1,12 @@
+<?php
+require_once 'session_check.php';
+require_once 'connection.php';
+$user = checkUserSession(2); // Supervisor role only
+
+// Fetch data for the page
+Database::setupConnection();
+$conn = Database::$connection;
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -63,7 +72,7 @@
 
                     <div class="user-profile">
                         <div class="user-info">
-                            <p class="user-name">Michael Supervisor</p>
+                            <p class="user-name"><?php echo htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></p>
                             <p class="user-role">Supervisor</p>
                         </div>
                         <img src="https://images.pexels.com/photos/927022/pexels-photo-927022.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
@@ -124,10 +133,6 @@
                                 
                                 <div class="row" id="employeeCardsContainer">
                                     <?php
-                                    require "connection.php";
-                                    Database::setupConnection();
-                                    $conn = Database::$connection;
-
                                     // Get employees who have created tasks
                                     $employeeQuery = "SELECT DISTINCT u.id, u.username, u.first_name, u.last_name,
                                                       (SELECT COUNT(*) FROM tasks t WHERE t.assigned_by_user_id = u.id AND t.status = 'pending_approval') as pending_tasks

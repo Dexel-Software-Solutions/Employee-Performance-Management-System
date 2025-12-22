@@ -64,7 +64,7 @@ try {
                 throw new Exception('Insufficient permissions');
             }
             
-            $comments = sanitizeInput($_POST['comments'] ?? '');
+            $comments = sanitizeInput($_POST['message'] ?? '');
             
             // Update task status
             $stmt = $conn->prepare("UPDATE tasks SET status = 'pending_approval' WHERE id = ?");

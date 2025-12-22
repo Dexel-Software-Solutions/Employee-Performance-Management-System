@@ -63,6 +63,11 @@ require_once 'connection.php';
                         <i class="fas fa-cog"></i>
                         <span>Settings</span>
                     </a></li>
+                <li><a href="admin-support-messages.php">
+                    <i class="fas fa-comments"></i>
+                    <span>Support Messages</span>
+                    <span class="badge bg-danger ms-2" id="supportMessageBadge">0</span>
+                </a></li>
             </ul>
         </nav>
 
