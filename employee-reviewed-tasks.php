@@ -1,3 +1,15 @@
+<?php
+require_once 'connection.php';
+require_once 'session_check.php';
+
+// Check if user is logged in and get user data
+$user = checkUserSession(3); // Employee role required
+$user_id = $user['id'];
+$user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name']);
+
+Database::setupConnection();
+$conn = Database::$connection;
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,7 +18,7 @@
     <title>Reviewed Tasks - Employee</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="styles.css" rel="stylesheet">
+    <link href="/styles.css" rel="stylesheet">
 </head>
 <body>
     <div class="dashboard-container">
@@ -57,16 +69,16 @@
                     </button>
                     <div class="user-profile">
                         <div class="user-info">
-                            <p class="user-name">Sarah Employee</p>
+                            <p class="user-name"><?php echo $user_full_name; ?></p>
                             <p class="user-role">Employee</p>
                         </div>
-                        <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1" 
+                        <img src="https://ui-avatars.com/api/?name=<?php echo urlencode($user['first_name'] . '+' . $user['last_name']); ?>&size=100&background=random" 
                              alt="Profile" class="profile-img" id="profileToggle">
                         <div class="profile-dropdown" id="profileDropdown">
                             <a href="employee-profile.php">
                                 <i class="fas fa-user"></i> My Profile
                             </a>
-                            <a href="index.php">
+                            <a href="logout.php">
                                 <i class="fas fa-sign-out-alt"></i> Logout
                             </a>
                         </div>
@@ -95,130 +107,13 @@
                                             <th>Rating</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody id="reviewedTasksTable">
                                         <tr>
-                                            <td>001</td>
-                                            <td>Website Redesign</td>
-                                            <td><span class="badge bg-primary">A</span></td>
-                                            <td>
-                                                <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#messageModal" data-message="Great work on the website redesign! The new layout is very user-friendly.">
-                                                    <i class="fas fa-envelope"></i>
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <div class="star-rating" data-rating="8">
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="far fa-star star"></i>
-                                                    <i class="far fa-star star"></i>
+                                            <td colspan="5" class="text-center">
+                                                <div class="spinner-border text-primary" role="status">
+                                                    <span class="visually-hidden">Loading...</span>
                                                 </div>
-                                                <small class="text-muted d-block">8/10</small>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>002</td>
-                                            <td>Training Workshop</td>
-                                            <td><span class="badge bg-warning">D</span></td>
-                                            <td>
-                                                <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#messageModal" data-message="Excellent presentation skills demonstrated during the workshop. Keep up the good work!">
-                                                    <i class="fas fa-envelope"></i>
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <div class="star-rating" data-rating="9">
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="far fa-star star"></i>
-                                                </div>
-                                                <small class="text-muted d-block">9/10</small>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>003</td>
-                                            <td>System Documentation</td>
-                                            <td><span class="badge bg-success">B</span></td>
-                                            <td>
-                                                <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#messageModal" data-message="Documentation is comprehensive and well-structured. Minor formatting improvements needed.">
-                                                    <i class="fas fa-envelope"></i>
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <div class="star-rating" data-rating="7">
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="far fa-star star"></i>
-                                                    <i class="far fa-star star"></i>
-                                                    <i class="far fa-star star"></i>
-                                                </div>
-                                                <small class="text-muted d-block">7/10</small>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>004</td>
-                                            <td>Quality Assurance Testing</td>
-                                            <td><span class="badge bg-info">C</span></td>
-                                            <td>
-                                                <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#messageModal" data-message="Thorough testing completed. All critical bugs identified and documented properly.">
-                                                    <i class="fas fa-envelope"></i>
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <div class="star-rating" data-rating="10">
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                </div>
-                                                <small class="text-muted d-block">10/10</small>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>005</td>
-                                            <td>Monthly Report</td>
-                                            <td><span class="badge bg-primary">A</span></td>
-                                            <td>
-                                                <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#messageModal" data-message="Report is detailed and informative. Good analysis of monthly metrics.">
-                                                    <i class="fas fa-envelope"></i>
-                                                </button>
-                                            </td>
-                                            <td>
-                                                <div class="star-rating" data-rating="8">
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="fas fa-star star active"></i>
-                                                    <i class="far fa-star star"></i>
-                                                    <i class="far fa-star star"></i>
-                                                </div>
-                                                <small class="text-muted d-block">8/10</small>
+                                                <p>Loading reviewed tasks...</p>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -259,6 +154,68 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
     <script>
+        // Load reviewed tasks data
+        function loadReviewedTasks() {
+            fetch('reviews_api.php?action=list_reviewed', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById('reviewedTasksTable');
+                
+                if (data.success && data.tasks && data.tasks.length > 0) {
+                    let html = '';
+                    
+                    data.tasks.forEach(task => {
+                        const rating = task.rating || 0;
+                        const ratingStars = generateStarRating(rating);
+                        
+                        html += `
+                            <tr>
+                                <td>\${task.id}</td>
+                                <td>\${task.title}</td>
+                                <td><span class="badge bg-primary">\${task.category_key}</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#messageModal" data-message="\${task.comments || 'No comments provided'}">
+                                        <i class="fas fa-envelope"></i>
+                                    </button>
+                                </td>
+                                <td>
+                                    \${ratingStars}
+                                    <small class="text-muted d-block">\${rating}/10</small>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                    
+                    tableBody.innerHTML = html;
+                } else {
+                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center">No reviewed tasks found.</td></tr>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading reviewed tasks:', error);
+                const tableBody = document.getElementById('reviewedTasksTable');
+                tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Error loading reviewed tasks. Please try again.</td></tr>';
+            });
+        }
+        
+        // Generate star rating HTML
+        function generateStarRating(rating) {
+            let stars = '';
+            for (let i = 1; i <= 10; i++) {
+                if (i <= rating) {
+                    stars += '<i class="fas fa-star star active text-warning"></i>';
+                } else {
+                    stars += '<i class="far fa-star star text-muted"></i>';
+                }
+            }
+            return `<div class="star-rating">\${stars}</div>`;
+        }
+        
         // Message modal functionality
         const messageModal = document.getElementById('messageModal');
         messageModal.addEventListener('show.bs.modal', function (event) {
@@ -266,6 +223,14 @@
             const message = button.getAttribute('data-message');
             const messageContent = document.getElementById('messageContent');
             messageContent.textContent = message;
+        });
+        
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadReviewedTasks();
+            
+            // Refresh data every 30 seconds
+            setInterval(loadReviewedTasks, 30000);
         });
     </script>
 </body>

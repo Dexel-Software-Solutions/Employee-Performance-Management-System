@@ -47,10 +47,13 @@ while ($kpi = $kpiResult->fetch_assoc()) {
     ];
 }
 
-// Calculate overall progress
-$totalCompleted = array_sum(array_column($kpiProgress, 'completed'));
-$totalTasks = array_sum(array_column($kpiProgress, 'total'));
-$overallProgress = $totalTasks > 0 ? round(($totalCompleted / $totalTasks) * 100) : 0;
+// Calculate overall progress based on individual KPI percentages
+// Formula: sum of all KPI percentages / (number of KPIs * 100) * 100
+$totalPercentage = 0;
+foreach ($kpiProgress as $kpi) {
+    $totalPercentage += $kpi['percentage'];
+}
+$overallProgress = count($kpiProgress) > 0 ? round($totalPercentage / count($kpiProgress)) : 0;
 
 // Get current month for display
 $currentMonth = date('F Y');
@@ -66,7 +69,7 @@ $user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name'
     <title>My Progress - Employee</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="styles.css" rel="stylesheet">
+    <link href="/styles.css" rel="stylesheet">
     <style>
         .progress-circle-container {
             display: flex;
@@ -379,6 +382,9 @@ $user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name'
             
             window.open(url, '_blank');
         }
+    </script>
+</body>
+</html> }
     </script>
 </body>
 </html>

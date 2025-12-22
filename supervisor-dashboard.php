@@ -20,7 +20,7 @@ $avgProgress = rand(50, 85); // Mock value for now
     <title>Supervisor Dashboard</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <link href="styles.css" rel="stylesheet">
+    <link href="/styles.css" rel="stylesheet">
 </head>
 
 <body>
@@ -52,6 +52,11 @@ $avgProgress = rand(50, 85); // Mock value for now
                 <li><a href="supervisor-reports.php">
                         <i class="fas fa-file-alt"></i>
                         <span>Reports</span>
+                    </a></li>
+                <li><a href="supervisor-support-messages.php">
+                        <i class="fas fa-comments"></i>
+                        <span>Support Messages</span>
+                        <span class="badge bg-danger ms-2" id="supportMessageBadge">0</span>
                     </a></li>
             </ul>
         </nav>
