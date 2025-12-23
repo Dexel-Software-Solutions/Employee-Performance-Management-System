@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports - Supervisor</title>
-    <link href="reso/css/bootstrap.min.css" rel="stylesheet">
-    <link href="reso/css/fontawesome.min.css" rel="stylesheet">
+
+    <link href="reso/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="reso/css/fontawesome/css/all.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
 </head>
 <body>
@@ -347,7 +348,8 @@
         <i class="fas fa-headset"></i>
     </button>
 
-    <script src="reso/js/bootstrap.bundle.min.js"></script>
+    <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
+
     <script src="script.js"></script>
     <script>
         function downloadEmployeeReport() {
