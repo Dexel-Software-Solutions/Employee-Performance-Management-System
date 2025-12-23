@@ -177,32 +177,32 @@ $stmt->close();
                             </div>
 
                             <?php if ($existingEvidence): ?>
-                            <div class="alert alert-info">
-                                <h6><i class="fas fa-info-circle me-2"></i>Evidence Already Submitted</h6>
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-exclamation-triangle me-2"></i>Evidence Already Submitted</h6>
                                 <p>You have already submitted evidence for this task:</p>
                                 <ul>
                                     <li>File: <?php echo htmlspecialchars($existingEvidence['file_name']); ?></li>
                                     <li>Submitted on: <?php echo date('F j, Y g:i A', strtotime($existingEvidence['uploaded_at'])); ?></li>
                                 </ul>
-                                <p>If you need to replace the evidence, you can upload a new file below.</p>
+                                <p><strong>Note: Evidence can only be uploaded once per task.</strong></p>
                             </div>
                             <?php endif; ?>
 
-                            <form id="evidenceForm" enctype="multipart/form-data">
+                            <form id="evidenceForm" enctype="multipart/form-data" <?php if ($existingEvidence): ?>style="pointer-events: none; opacity: 0.6;"<?php endif; ?>>
                                 <input type="hidden" id="taskId" value="<?php echo $task['id']; ?>">
                                 
                                 <div class="mb-3">
                                     <label class="form-label">Upload Evidence Files</label>
-                                    <input type="file" class="form-control" id="evidenceFiles" name="evidence_files[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" id="evidenceFiles" name="evidence_files[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" <?php if ($existingEvidence): ?>disabled<?php endif; ?>>
                                     <div class="form-text">You can select multiple files. Maximum total size: 50MB</div>
                                 </div>
                                 
                                 <div class="mb-3">
                                     <label class="form-label">Additional Notes (Optional)</label>
-                                    <textarea class="form-control" id="notes" rows="3" placeholder="Add any notes about your evidence..."></textarea>
+                                    <textarea class="form-control" id="notes" rows="3" placeholder="Add any notes about your evidence..." <?php if ($existingEvidence): ?>disabled<?php endif; ?>></textarea>
                                 </div>
                                 
-                                <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <button type="submit" class="btn btn-primary" id="submitBtn" <?php if ($existingEvidence): ?>disabled<?php endif; ?>>
                                     <i class="fas fa-upload me-1"></i>Submit Evidence
                                 </button>
                             </form>

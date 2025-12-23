@@ -60,8 +60,8 @@ try {
     $fullDescription = "Location: {$location}\nVenue: {$venue}\n\n{$description}";
     
     // Update task using prepared statement
-    $stmt = $conn->prepare("UPDATE tasks SET title = ?, description = ?, kpi_category_id = ?, due_date = ?, start_date = ?, end_date = ?, updated_at = NOW() WHERE id = ? AND assigned_by_user_id = ?");
-    $stmt->bind_param("ssisssii", $title, $fullDescription, $kpi_category_id, $task_date, $start_datetime, $end_datetime, $task_id, $user_id);
+    $stmt = $conn->prepare("UPDATE tasks SET title = ?, description = ?, kpi_category_id = ?, start_date = ?, end_date = ?, updated_at = NOW() WHERE id = ? AND assigned_by_user_id = ?");
+    $stmt->bind_param("ssissii", $title, $fullDescription, $kpi_category_id, $start_datetime, $end_datetime, $task_id, $user_id);
     
     if ($stmt->execute()) {
         echo json_encode(["success" => true, "message" => "Task updated successfully!"]);

@@ -47,10 +47,17 @@ while ($kpi = $kpiResult->fetch_assoc()) {
     ];
 }
 
-// Calculate overall progress
-$totalCompleted = array_sum(array_column($kpiProgress, 'completed'));
-$totalTasks = array_sum(array_column($kpiProgress, 'total'));
-$overallProgress = $totalTasks > 0 ? round(($totalCompleted / $totalTasks) * 100) : 0;
+// Calculate overall progress based on KPI percentages
+$kpiPercentages = array_column($kpiProgress, 'percentage');
+$sumOfPercentages = array_sum($kpiPercentages);
+$numberOfKpis = count($kpiProgress);
+$maxPossiblePercentage = $numberOfKpis * 100; // Each KPI can contribute up to 100%
+
+if ($maxPossiblePercentage > 0) {
+    $overallProgress = round(($sumOfPercentages / $maxPossiblePercentage) * 100);
+} else {
+    $overallProgress = 0;
+}
 
 // Get current month for display
 $currentMonth = date('F Y');
@@ -79,8 +86,10 @@ $user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name'
             height: 200px;
             border-radius: 50%;
             background: conic-gradient(
-                #4CAF50 <?php echo $overallProgress; ?>%,
-                #e0e0e0 0%
+                #4CAF50 0deg, 
+                #4CAF50 <?php echo ($overallProgress * 3.6); ?>deg, 
+                #e0e0e0 <?php echo ($overallProgress * 3.6); ?>deg, 
+                #e0e0e0 360deg
             );
             display: flex;
             justify-content: center;

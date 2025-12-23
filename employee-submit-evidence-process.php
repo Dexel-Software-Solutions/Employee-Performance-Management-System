@@ -38,6 +38,17 @@ try {
     }
     $stmt->close();
     
+    // Check if evidence already exists for this task (implementing 'only upload once' requirement)
+    $stmt = $conn->prepare("SELECT id FROM task_evidence WHERE task_id = ?");
+    $stmt->bind_param("i", $task_id);
+    $stmt->execute();
+    $evidenceResult = $stmt->get_result();
+    
+    if ($evidenceResult->num_rows > 0) {
+        throw new Exception("Evidence has already been submitted for this task. Only one submission is allowed.");
+    }
+    $stmt->close();
+    
     // Check total file size (50MB limit)
     $totalSize = 0;
     $fileCount = count($_FILES['evidence_files']['name']);
@@ -98,12 +109,6 @@ try {
     $conn->begin_transaction();
     
     try {
-        // Delete existing evidence for this task (if any)
-        $stmt = $conn->prepare("DELETE FROM task_evidence WHERE task_id = ?");
-        $stmt->bind_param("i", $task_id);
-        $stmt->execute();
-        $stmt->close();
-        
         // Insert evidence records
         foreach ($uploadedFiles as $file) {
             $stmt = $conn->prepare("INSERT INTO task_evidence (task_id, file_name, file_path, file_size, uploaded_by) VALUES (?, ?, ?, ?, ?)");
