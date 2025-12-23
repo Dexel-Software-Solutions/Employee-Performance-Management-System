@@ -11,7 +11,7 @@ if (isset($_GET['task_id'])) {
         t.description AS task_description,
         t.status,
         t.created_at,
-        t.employee_id,
+        t.assigned_to_user_id,
         CONCAT(u.first_name, ' ', u.last_name) AS employee_name,
         u.email AS employee_email,
         r.role_name,
@@ -20,7 +20,7 @@ if (isset($_GET['task_id'])) {
         te.evidence_description,
         te.submitted_at AS evidence_submitted_at
     FROM tasks t
-    LEFT JOIN users u ON t.employee_id = u.id
+    LEFT JOIN users u ON t.assigned_to_user_id = u.id
     LEFT JOIN roles r ON u.role_id = r.id
     LEFT JOIN kpi_categories k ON t.kpi_category_id = k.id
     LEFT JOIN task_evidence te ON t.id = te.task_id
