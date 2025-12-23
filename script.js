@@ -818,14 +818,6 @@ function initializeSupportChat() {
                     return;
                 }
                 listUrl = `support_api.php?action=list&username=${encodeURIComponent(withUser)}`;
-            } else if (sessionUser.role === 'supervisor') {
-                // For supervisors, we need to pass both usernames to get the conversation
-                const withUser = panelEl.dataset.chatWith || '';
-                if (!withUser) {
-                    box.innerHTML = '<div class="text-muted">Select a contact to open chat.</div>';
-                    return;
-                }
-                listUrl = `support_api.php?action=list&username=${encodeURIComponent(withUser)}&current_user=${encodeURIComponent(sessionUser.username)}`;
             } else {
                 listUrl = `support_api.php?action=list&username=${encodeURIComponent(sessionUser.username)}`;
             }
@@ -833,8 +825,8 @@ function initializeSupportChat() {
             const data = await res.json();
             if (!data.success) throw new Error(data.message || 'Failed to load');
             renderSupportMessages(box, data.messages || [], sessionUser.username);
-            // Mark as read if admin or supervisor viewing this thread
-            if ((sessionUser.role === 'admin' || sessionUser.role === 'supervisor') && panelEl.dataset.chatWith) {
+            // Mark as read if admin viewing this thread
+            if (sessionUser.role === 'admin' && panelEl.dataset.chatWith) {
                 try {
                     await fetch('support_api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'mark_read', with_username: panelEl.dataset.chatWith }) });
                 } catch (e) {}
@@ -878,10 +870,6 @@ function initializeSupportChat() {
                 const toUser = panelEl.dataset.chatWith;
                 if (!toUser) { showNotification('Select a user from notifications first.', 'info'); return; }
                 payload = { action: 'send_admin', to_username: toUser, message };
-            } else if (sessionUser.role === 'supervisor') {
-                const toUser = panelEl.dataset.chatWith;
-                if (!toUser) { showNotification('Select a contact first.', 'info'); return; }
-                payload = { action: 'send_supervisor', from_username: sessionUser.username, to_username: toUser, message };
             } else {
                 payload = { action: 'send', from_username: sessionUser.username, message };
             }
@@ -926,7 +914,6 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeModals();
     initializeResponsive();
     initializeTheme();
-    initializeSupportChat();
 });
 
 // Error handling

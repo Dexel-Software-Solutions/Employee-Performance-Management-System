@@ -53,11 +53,6 @@ $avgProgress = rand(50, 85); // Mock value for now
                         <i class="fas fa-file-alt"></i>
                         <span>Reports</span>
                     </a></li>
-                <li><a href="supervisor-support-messages.php">
-                        <i class="fas fa-comments"></i>
-                        <span>Support Messages</span>
-                        <span class="badge bg-danger ms-2" id="supportMessageBadge">0</span>
-                    </a></li>
             </ul>
         </nav>
 
