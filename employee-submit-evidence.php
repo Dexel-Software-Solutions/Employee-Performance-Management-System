@@ -47,8 +47,8 @@ $stmt->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Submit Evidence - Employee</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="reso/css/bootstrap.min.css" rel="stylesheet">
+    <link href="reso/css/fontawesome.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
 </head>
 
@@ -218,7 +218,7 @@ $stmt->close();
         <i class="fas fa-headset"></i>
     </button>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="reso/js/bootstrap.bundle.min.js"></script>
     <script src="employee-submit-evidence.js"></script>
     <script src="script.js"></script>
     
