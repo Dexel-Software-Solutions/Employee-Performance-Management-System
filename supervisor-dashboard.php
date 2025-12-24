@@ -45,7 +45,7 @@ $avgProgress = rand(50, 85); // Mock value for now
                     </a></li>
                 <li><a href="supervisor-employee-tasks.php">
                         <i class="fas fa-tasks"></i>
-                        <span>Employee Tasks</span>
+                        <span>Field Officer Tasks</span>
                     </a></li>
                 <li><a href="supervisor-employee-progress.php">
                         <i class="fas fa-chart-line"></i>
@@ -132,7 +132,7 @@ $avgProgress = rand(50, 85); // Mock value for now
                                 <i class="fas fa-users"></i>
                             </div>
                             <div class="stat-number text-primary" id="employeeCount"><?php echo $employeeCount; ?></div>
-                            <div class="stat-label">Total Employees</div>
+                            <div class="stat-label">Total Field Officers</div>
                         </div>
                     </div>
 

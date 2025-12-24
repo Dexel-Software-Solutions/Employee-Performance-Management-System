@@ -93,7 +93,7 @@ $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100
                     <div class="user-profile">
                         <div class="user-info">
                             <p class="user-name"><?php echo htmlspecialchars($user['first_name']); ?></p>
-                            <p class="user-role">Employee</p>
+                            <p class="user-role">Field Officer</p>
                         </div>
                         <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
                             alt="Profile" class="profile-img" id="profileToggle">

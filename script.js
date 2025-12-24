@@ -914,6 +914,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeModals();
     initializeResponsive();
     initializeTheme();
+    initializeSupportChat();
 });
 
 // Error handling
