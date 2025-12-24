@@ -723,6 +723,9 @@ function initializeSupportChat() {
         <div class="support-chat-container">
             <div class="support-chat-header">
                 <h5><i class="fas fa-headset me-2"></i>Chat with System Administrator</h5>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="backSupportChat">
+                    <i class="fas fa-arrow-left me-1"></i>Back
+                </button>
                 <button type="button" class="btn-close" id="closeSupportChat"></button>
             </div>
             <div class="support-chat-body">
@@ -740,6 +743,9 @@ function initializeSupportChat() {
         
         // Add close button event
         document.getElementById('closeSupportChat').addEventListener('click', closeChat);
+        
+        // Add back button event
+        document.getElementById('backSupportChat').addEventListener('click', closeChat);
     }
 
     const panelEl = document.getElementById('supportChatPanel');
