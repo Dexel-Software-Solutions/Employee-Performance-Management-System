@@ -13,7 +13,7 @@ try {
     if ($role == 1) { // Admin
         $adminCount = Database::search("SELECT COUNT(*) as count FROM users WHERE role_id = 1 AND status_id = 1")->fetch_assoc()['count'];
         $supervisorCount = Database::search("SELECT COUNT(*) as count FROM users WHERE role_id = 2 AND status_id = 1")->fetch_assoc()['count'];
-        $employeeCount = Database::search("SELECT COUNT(*) as count FROM users WHERE role_id = 3 AND status_id = 1")->fetch_assoc()['count'];
+        $fieldOfficerCount = Database::search("SELECT COUNT(*) as count FROM users WHERE role_id = 3 AND status_id = 1")->fetch_assoc()['count'];
         $inactiveCount = Database::search("SELECT COUNT(*) as count FROM users WHERE status_id = 0")->fetch_assoc()['count'];
         
         echo json_encode([
@@ -21,21 +21,21 @@ try {
             'data' => [
                 'admin_count' => $adminCount,
                 'supervisor_count' => $supervisorCount,
-                'employee_count' => $employeeCount,
+                'field_officer_count' => $fieldOfficerCount,
                 'inactive_count' => $inactiveCount,
                 'user_email' => $user['email']
             ]
         ]);
         
     } elseif ($role == 2) { // Supervisor
-        $employeeCount = Database::search("SELECT COUNT(*) as count FROM users WHERE role_id = 3 AND status_id = 1")->fetch_assoc()['count'];
+        $fieldOfficerCount = Database::search("SELECT COUNT(*) as count FROM users WHERE role_id = 3 AND status_id = 1")->fetch_assoc()['count'];
         $totalTasks = Database::search("SELECT COUNT(*) as count FROM tasks")->fetch_assoc()['count'];
         $pendingTasks = Database::search("SELECT COUNT(*) as count FROM tasks WHERE status = 'pending_approval'")->fetch_assoc()['count'];
         
         echo json_encode([
             'success' => true,
             'data' => [
-                'total_employees' => $employeeCount,
+                'total_field_officers' => $fieldOfficerCount,
                 'total_tasks' => $totalTasks,
                 'avg_progress' => rand(50, 85),
                 'need_attention' => $pendingTasks,
@@ -43,7 +43,7 @@ try {
             ]
         ]);
         
-    } elseif ($role == 3) { // Employee
+    } elseif ($role == 3) { // Field Officer
         // Use prepared statements to prevent SQL injection
         Database::setupConnection();
         $mysqli = Database::$connection;

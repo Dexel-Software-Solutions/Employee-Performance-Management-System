@@ -1,4 +1,4 @@
-// Global JavaScript for Employee Progress System
+// Global JavaScript for Field Officer's Progress System
 
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize all components
@@ -684,7 +684,7 @@ function initializeSessionUser() {
     const roleEls = document.querySelectorAll('.user-role');
     nameEls.forEach(el => { el.textContent = sessionUser.username; });
     roleEls.forEach(el => {
-        const roleMap = { admin: 'System Administrator', supervisor: 'Supervisor', employee: 'Employee' };
+        const roleMap = { admin: 'System Administrator', supervisor: 'Supervisor', employee: 'Field Officer' };
         el.textContent = roleMap[sessionUser.role] || sessionUser.role;
     });
 
@@ -693,7 +693,7 @@ function initializeSessionUser() {
     if (welcome) {
         const h1 = welcome.querySelector('h1');
         const h2 = welcome.querySelector('h2');
-        const roleLabel = { admin: 'System Administrator', supervisor: 'Supervisor', employee: 'Employee' }[sessionUser.role] || '';
+        const roleLabel = { admin: 'System Administrator', supervisor: 'Supervisor', employee: 'Field Officer' }[sessionUser.role] || '';
         if (h1) h1.textContent = `Hello ${sessionUser.username}`;
         if (h2) h2.textContent = `Welcome to ${roleLabel} Dashboard`;
     }

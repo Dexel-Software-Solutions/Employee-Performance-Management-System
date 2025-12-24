@@ -25,7 +25,7 @@ switch($role_id) {
         $dashboard_type = 'supervisor';
         break;
     case 3:
-        $dashboard_title = 'Employee Dashboard';
+        $dashboard_title = 'Field Officer Dashboard';
         $dashboard_type = 'employee';
         break;
     default:
@@ -52,7 +52,7 @@ switch($role_id) {
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
-            <a class="navbar-brand" href="#"><i class="fas fa-chart-line me-2"></i>Employee Progress System</a>
+            <a class="navbar-brand" href="#"><i class="fas fa-chart-line me-2"></i>Field Officer's Progress System</a>
             <div class="navbar-nav ms-auto">
                 <span class="navbar-text me-3">Hello, <?php echo htmlspecialchars($first_name); ?>!</span>
                 <a class="btn btn-outline-light" href="logout.php">Logout</a>
@@ -110,7 +110,7 @@ switch($role_id) {
                             <div class="card stat-card">
                                 <div class="card-body text-center">
                                     <i class="fas fa-users fa-2x text-info mb-2"></i>
-                                    <h5>Employees</h5>
+                                    <h5>Field Officers</h5>
                                     <h3>${data.employee_count}</h3>
                                 </div>
                             </div>
@@ -168,7 +168,7 @@ switch($role_id) {
                             <div class="card stat-card">
                                 <div class="card-body text-center">
                                     <i class="fas fa-users fa-2x text-primary mb-2"></i>
-                                    <h5>Total Employees</h5>
+                                    <h5>Total Field Officers</h5>
                                     <h3>${data.total_employees}</h3>
                                 </div>
                             </div>

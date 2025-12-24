@@ -140,7 +140,7 @@ if ($mysqli->query($sql)) {
 $roles = [
     ['id' => 1, 'role_name' => 'System Administrator'],
     ['id' => 2, 'role_name' => 'Supervisor'],
-    ['id' => 3, 'role_name' => 'Employee']
+    ['id' => 3, 'role_name' => 'Field Officer']
 ];
 
 foreach ($roles as $role) {
@@ -220,7 +220,7 @@ $roleId = 3;
 $username = 'employee';
 $email = 'employee@example.com';
 $firstName = 'Jane';
-$lastName = 'Employee';
+$lastName = 'Field Officer';
 $nic = 'EMP001';
 $ministry = 'Operations';
 $department = 'Sales';
@@ -235,7 +235,7 @@ $stmt->close();
 
 // Insert default system settings
 $settings = [
-    ['site_name', 'Employee Progress System'],
+    ['site_name', "Field Officer's Progress System"],
     ['maintenance_mode', '0'],
     ['email_notifications', '1'],
     ['max_file_size', '10'],

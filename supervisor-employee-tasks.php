@@ -45,7 +45,7 @@ $conn = Database::$connection;
                     </a></li>
                 <li><a href="supervisor-employee-progress.php">
                         <i class="fas fa-chart-line"></i>
-                        <span>Employee Progress</span>
+                        <span>Field Officer Progress</span>
                     </a></li>
                 <li><a href="supervisor-reports.php">
                         <i class="fas fa-file-alt"></i>

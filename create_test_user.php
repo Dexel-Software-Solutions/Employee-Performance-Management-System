@@ -26,7 +26,7 @@ try {
             'username' => 'san@gmail.com',
             'email' => 'san@gmail.com',
             'password' => 'san123D',
-            'role_id' => 3, // Employee
+            'role_id' => 3, // Field Officer
             'first_name' => 'San',
             'last_name' => 'User'
         ]
@@ -59,7 +59,7 @@ try {
         );
         
         if ($stmt->execute()) {
-            echo "✅ Created user: {$userData['username']} (Role: " . ($userData['role_id'] == 2 ? 'Supervisor' : 'Employee') . ")\n";
+            echo "✅ Created user: {$userData['username']} (Role: " . ($userData['role_id'] == 2 ? 'Supervisor' : 'Field Officer') . ")\n";
         } else {
             echo "❌ Failed to create user {$userData['username']}: " . $stmt->error . "\n";
         }

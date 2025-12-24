@@ -167,7 +167,7 @@
                                             <option value="">Select Role</option>
                                             <option value="1">System Administrator</option>
                                             <option value="2">Supervisor</option>
-                                            <option value="3">Employee</option>
+                                            <option value="3">Field Officer</option>
                                         </select>
                                     </div>
                                     <div class="col-md-6 mb-3">
@@ -233,7 +233,7 @@
                     password: document.getElementById('password').value
                 };
                 if (!payload.first_name || !payload.last_name || !payload.nic || !payload.email || !payload.ministry || !payload.department || !payload.whatsapp_number || !payload.role_id || !payload.status_id || !payload.username || !payload.password) {
-                    window.EmployeeSystem?.showNotification('Please fill in all required fields.', 'error');
+                    window.FieldOfficerSystem?.showNotification('Please fill in all required fields.', 'error');
                     return;
                 }
                 try {
@@ -244,13 +244,13 @@
                     });
                     const data = await res.json();
                     if (data.success) {
-                        window.EmployeeSystem?.showNotification('User registered successfully.', 'success');
+                        window.FieldOfficerSystem?.showNotification('User registered successfully.', 'success');
                         regForm.reset();
                     } else {
-                        window.EmployeeSystem?.showNotification(data.message || 'Registration failed.', 'error');
+                        window.FieldOfficerSystem?.showNotification(data.message || 'Registration failed.', 'error');
                     }
                 } catch (err) {
-                    window.EmployeeSystem?.showNotification('Network error during registration.', 'error');
+                    window.FieldOfficerSystem?.showNotification('Network error during registration.', 'error');
                 }
             });
         }

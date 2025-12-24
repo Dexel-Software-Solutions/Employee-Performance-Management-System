@@ -68,7 +68,7 @@ function sendVerificationEmail($toEmail, $verificationCode, $firstName)
                 $mail->Username = $config['username'];
                 $mail->Password = $config['password'];
                 
-                $mail->setFrom($settings['from_email'] ?? $config['username'], $settings['from_name'] ?? 'Employee System');
+                $mail->setFrom($settings['from_email'] ?? $config['username'], $settings['from_name'] ?? 'Field Officer System');
                 $mail->addAddress($toEmail);
                 
                 $mail->isHTML(true);

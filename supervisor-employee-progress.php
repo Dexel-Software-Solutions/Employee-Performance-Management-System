@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Progress - Supervisor</title>
+    <title>Field Officer Progress - Supervisor</title>
 
     <link href="reso/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="reso/css/fontawesome/css/all.min.css" rel="stylesheet">
@@ -36,7 +36,7 @@
                     </a></li>
                 <li><a href="supervisor-employee-progress.php" class="active">
                         <i class="fas fa-chart-line"></i>
-                        <span>Employee Progress</span>
+                        <span>Field Officer Progress</span>
                     </a></li>
                 <li><a href="supervisor-reports.php">
                         <i class="fas fa-file-alt"></i>
@@ -108,7 +108,7 @@
                     <div class="col-12 mb-4">
                         <h3 class="text-center">
                             <i class="fas fa-chart-line text-primary me-2"></i>
-                            Employee Progress
+                            Field Officer Progress
                         </h3>
                     </div>
                 </div>

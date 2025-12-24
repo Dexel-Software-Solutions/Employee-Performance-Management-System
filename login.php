@@ -24,7 +24,7 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Progress System - Login</title>
+    <title>Field Officer's Progress System - Login</title>
     
     
     <link href="reso/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
@@ -43,7 +43,7 @@ $remembered_role = $_COOKIE['remembered_role'] ?? '';
                 <div class="login-card p-4">
                     <div class="text-center mb-4">
                         <i class="fas fa-users-cog fa-3x text-primary mb-3"></i>
-                        <h2 class="fw-bold text-primary">Employee Progress System</h2>
+                        <h2 class="fw-bold text-primary">Field Officer's Progress System</h2>
                         <p class="text-muted">Sign in to your account</p>
                     </div>
 

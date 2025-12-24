@@ -31,7 +31,7 @@ $conn = Database::$connection;
             <div class="sidebar-header">
                 <a href="#" class="logo">
                     <i class="fas fa-user-circle me-2"></i>
-                    <span>Employee Portal</span>
+                    <span>Field Officer Portal</span>
                 </a>
                 <button class="sidebar-toggle" id="sidebarToggle">
                     <i class="fas fa-bars"></i>

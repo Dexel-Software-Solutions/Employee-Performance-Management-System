@@ -1,29 +1,29 @@
-// Function to check and show best employee popup
-async function checkAndShowBestEmployeePopup() {
+// Function to check and show best field officer popup
+async function checkAndShowBestFieldOfficerPopup() {
     try {
         // Check if we should show the popup
         const response = await fetch('api_best_employee.php?action=check_best_employee_popup');
         const result = await response.json();
         
-        if (result.showPopup && result.bestEmployee) {
+        if (result.showPopup && result.bestFieldOfficer) {
             // Show the popup
-            showBestEmployeePopup(result.bestEmployee);
+            showBestFieldOfficerPopup(result.bestFieldOfficer);
         }
     } catch (error) {
-        console.error('Error checking for best employee popup:', error);
+        console.error('Error checking for best field officer popup:', error);
     }
 }
 
-// Function to show the best employee popup
-function showBestEmployeePopup(employee) {
+// Function to show the best field officer popup
+function showBestFieldOfficerPopup(employee) {
     // Create popup HTML
     const popupHtml = `
-        <div class="modal fade" id="bestEmployeeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="bestFieldOfficerModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header bg-warning text-white">
                         <h5 class="modal-title">
-                            <i class="fas fa-trophy me-2"></i>Employee of the Month
+                            <i class="fas fa-trophy me-2"></i>Field Officer of the Month
                         </h5>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
@@ -79,15 +79,15 @@ function showBestEmployeePopup(employee) {
     document.body.appendChild(popupContainer);
     
     // Show popup
-    const modal = new bootstrap.Modal(document.getElementById('bestEmployeeModal'));
+    const modal = new bootstrap.Modal(document.getElementById('bestFieldOfficerModal'));
     modal.show();
     
     // Mark popup as shown
     fetch('api_best_employee.php?action=mark_best_employee_popup_shown');
     
     // Remove popup from DOM when closed
-    document.getElementById('bestEmployeeModal').addEventListener('hidden.bs.modal', function () {
-        document.getElementById('bestEmployeeModal').remove();
+    document.getElementById('bestFieldOfficerModal').addEventListener('hidden.bs.modal', function () {
+        document.getElementById('bestFieldOfficerModal').remove();
     });
 }
 
@@ -95,6 +95,6 @@ function showBestEmployeePopup(employee) {
 document.addEventListener('DOMContentLoaded', function() {
     // Only show popup on dashboard pages
     if (window.location.pathname.includes('dashboard')) {
-        setTimeout(checkAndShowBestEmployeePopup, 2000); // Show after 2 seconds
+        setTimeout(checkAndShowBestFieldOfficerPopup, 2000); // Show after 2 seconds
     }
 });

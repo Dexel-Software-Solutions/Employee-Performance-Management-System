@@ -30,7 +30,7 @@ try {
         'data' => [
             'admin_count' => $adminCount,
             'supervisor_count' => $supervisorCount,
-            'employee_count' => $employeeCount
+            'field_officer_count' => $employeeCount
         ]
     ]);
     

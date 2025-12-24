@@ -126,9 +126,9 @@ if ($type === 'employees') {
     }
     
 } elseif ($type === 'progress') {
-    // Employee Progress Report - Query from database with date filter
+    // Field Officer Progress Report - Query from database with date filter
     $data = [];
-    $headers = ['Employee Name', 'Department', 'Total Tasks', 'Completed', 'Pending', 'Average Rating', 'Progress %'];
+    $headers = ['Field Officer Name', 'Department', 'Total Tasks', 'Completed', 'Pending', 'Average Rating', 'Progress %'];
     
     $query = "
         SELECT 

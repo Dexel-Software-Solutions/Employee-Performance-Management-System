@@ -16,12 +16,12 @@ try {
     
     switch ($action) {
         case 'check_best_employee_popup':
-            // Check if we should show the best employee popup
+            // Check if we should show the best field officer popup
             $showPopup = shouldShowBestEmployeePopup($user_id);
             $bestEmployee = null;
             
             if ($showPopup) {
-                // Get the best employee of the current month
+                // Get the best field officer of the current month
                 $bestEmployee = getBestEmployeeOfMonth();
             }
             

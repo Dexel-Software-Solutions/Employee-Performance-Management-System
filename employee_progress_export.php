@@ -110,9 +110,9 @@ if ($format === 'excel') {
     echo "\xEF\xBB\xBF"; // UTF-8 BOM
     echo "<html><body>";
     echo "<table border='1'>";
-    echo "<tr><th colspan='2'>Employee Progress Report</th></tr>";
+    echo "<tr><th colspan='2'>Field Officer Progress Report</th></tr>";
     echo "<tr><td>Name</td><td>" . htmlspecialchars($employeeData['name']) . "</td></tr>";
-    echo "<tr><td>Employee ID</td><td>" . htmlspecialchars($employeeData['employee_id']) . "</td></tr>";
+    echo "<tr><td>Field Officer ID</td><td>" . htmlspecialchars($employeeData['employee_id']) . "</td></tr>";
     echo "<tr><td>Department</td><td>" . htmlspecialchars($employeeData['department']) . "</td></tr>";
     echo "<tr><td>Month</td><td>" . htmlspecialchars($employeeData['month']) . "</td></tr>";
     echo "<tr><td>Overall Progress</td><td>{$employeeData['overall_progress']}%</td></tr>";
@@ -133,7 +133,7 @@ if ($format === 'excel') {
     
     echo "Field,Value\n";
     echo "Name,{$employeeData['name']}\n";
-    echo "Employee ID,{$employeeData['employee_id']}\n";
+    echo "Field Officer ID,{$employeeData['employee_id']}\n";
     echo "Department,{$employeeData['department']}\n";
     echo "Month,{$employeeData['month']}\n";
     echo "Overall Progress,{$employeeData['overall_progress']}%\n";
@@ -158,7 +158,7 @@ if ($format === 'excel') {
     echo "<!DOCTYPE html>";
     echo "<html>";
     echo "<head>";
-    echo "<title>Employee Progress Report</title>";
+    echo "<title>Field Officer Progress Report</title>";
     echo "<meta charset='UTF-8'>";
     echo "<style>";
     echo "body { font-family: Arial, sans-serif; margin: 20px; max-width: 800px; margin: 0 auto; padding: 20px; }";
@@ -171,11 +171,11 @@ if ($format === 'excel') {
     echo "</style>";
     echo "</head>";
     echo "<body onload='window.print()'>";
-    echo "<h2>Employee Progress Report</h2>";
+    echo "<h2>Field Officer Progress Report</h2>";
     echo "<table>";
     echo "<tr><th colspan='2'>Employee Information</th></tr>";
     echo "<tr><td><strong>Name</strong></td><td>" . htmlspecialchars($employeeData['name']) . "</td></tr>";
-    echo "<tr><td><strong>Employee ID</strong></td><td>" . htmlspecialchars($employeeData['employee_id']) . "</td></tr>";
+    echo "<tr><td><strong>Field Officer ID</strong></td><td>" . htmlspecialchars($employeeData['employee_id']) . "</td></tr>";
     echo "<tr><td><strong>Department</strong></td><td>" . htmlspecialchars($employeeData['department']) . "</td></tr>";
     echo "<tr><td><strong>Month</strong></td><td>" . htmlspecialchars($employeeData['month']) . "</td></tr>";
     echo "<tr><td><strong>Overall Progress</strong></td><td>" . $employeeData['overall_progress'] . "%</td></tr>";

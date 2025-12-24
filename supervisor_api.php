@@ -42,7 +42,7 @@ function handleGetRequests($action, $mysqli, $user) {
             getEmployeeList($mysqli, $user);
             break;
             
-        case 'employee_tasks':
+        case 'field_officer_tasks':
             getEmployeeTasks($mysqli, $user);
             break;
             
@@ -73,7 +73,7 @@ function handlePostRequests($action, $mysqli, $user) {
             submitEvaluation($mysqli, $user);
             break;
             
-        case 'update_employee_status':
+        case 'update_field_officer_status':
             updateEmployeeStatus($mysqli, $user);
             break;
             
@@ -84,7 +84,7 @@ function handlePostRequests($action, $mysqli, $user) {
 
 function getDashboardStats($mysqli, $user) {
     try {
-        // Total employees under supervision
+        // Total field officers under supervision
         $stmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE role_id = 3");
         $stmt->execute();
         $totalEmployees = $stmt->get_result()->fetch_assoc()['count'];
@@ -114,7 +114,7 @@ function getDashboardStats($mysqli, $user) {
         sendJsonResponse([
             'success' => true,
             'stats' => [
-                'total_employees' => (int)$totalEmployees,
+                'total_field_officers' => (int)$totalEmployees,
                 'total_tasks' => (int)$totalTasks,
                 'pending_reviews' => (int)$pendingReviews,
                 'completed_this_month' => (int)$completedThisMonth
@@ -172,7 +172,7 @@ function getEmployeeList($mysqli, $user) {
         ]);
         
     } catch (Exception $e) {
-        sendJsonResponse(['success' => false, 'message' => 'Error fetching employees: ' . $e->getMessage()], 500);
+        sendJsonResponse(['success' => false, 'message' => 'Error fetching field officers: ' . $e->getMessage()], 500);
     }
 }
 
@@ -182,7 +182,7 @@ function getEmployeeTasks($mysqli, $user) {
         $status = $_GET['status'] ?? '';
         
         if ($employeeId <= 0) {
-            sendJsonResponse(['success' => false, 'message' => 'Employee ID is required'], 400);
+            sendJsonResponse(['success' => false, 'message' => 'Field Officer ID is required'], 400);
             return;
         }
         
@@ -194,7 +194,7 @@ function getEmployeeTasks($mysqli, $user) {
         
         if ($result->num_rows === 0) {
             $stmt->close();
-            sendJsonResponse(['success' => false, 'message' => 'Employee not found'], 404);
+            sendJsonResponse(['success' => false, 'message' => 'Field Officer not found'], 404);
             return;
         }
         $stmt->close();
@@ -236,7 +236,7 @@ function getEmployeeTasks($mysqli, $user) {
         ]);
         
     } catch (Exception $e) {
-        sendJsonResponse(['success' => false, 'message' => 'Error fetching employee tasks: ' . $e->getMessage()], 500);
+        sendJsonResponse(['success' => false, 'message' => 'Error fetching field officer tasks: ' . $e->getMessage()], 500);
     }
 }
 
@@ -331,7 +331,7 @@ function assignTask($mysqli, $user) {
         
         if ($result->num_rows === 0) {
             $stmt->close();
-            sendJsonResponse(['success' => false, 'message' => 'Employee not found'], 404);
+            sendJsonResponse(['success' => false, 'message' => 'Field Officer not found'], 404);
             return;
         }
         $stmt->close();
@@ -446,7 +446,7 @@ function submitEvaluation($mysqli, $user) {
             $creativity < 1 || $creativity > 5 ||
             $responsibility < 1 || $responsibility > 5 ||
             $teamwork < 1 || $teamwork > 5) {
-            sendJsonResponse(['success' => false, 'message' => 'All fields are required with valid values'], 400);
+            sendJsonResponse(['success' => false, 'message' => 'All fields are required with valid values for field officer evaluation'], 400);
             return;
         }
         
@@ -458,7 +458,7 @@ function submitEvaluation($mysqli, $user) {
         
         if ($result->num_rows === 0) {
             $stmt->close();
-            sendJsonResponse(['success' => false, 'message' => 'Employee not found'], 404);
+            sendJsonResponse(['success' => false, 'message' => 'Field Officer not found'], 404);
             return;
         }
         $stmt->close();
@@ -471,7 +471,7 @@ function submitEvaluation($mysqli, $user) {
         
         if ($result->num_rows > 0) {
             $stmt->close();
-            sendJsonResponse(['success' => false, 'message' => 'Employee already evaluated this month'], 400);
+            sendJsonResponse(['success' => false, 'message' => 'Field Officer already evaluated this month'], 400);
             return;
         }
         $stmt->close();
@@ -504,7 +504,7 @@ function updateEmployeeStatus($mysqli, $user) {
         $statusId = (int)($data['status_id'] ?? 0);
         
         if ($employeeId <= 0 || $statusId <= 0) {
-            sendJsonResponse(['success' => false, 'message' => 'Employee ID and Status ID are required'], 400);
+            sendJsonResponse(['success' => false, 'message' => 'Field Officer ID and Status ID are required'], 400);
             return;
         }
         
@@ -516,7 +516,7 @@ function updateEmployeeStatus($mysqli, $user) {
         
         if ($result->num_rows === 0) {
             $stmt->close();
-            sendJsonResponse(['success' => false, 'message' => 'Employee not found'], 404);
+            sendJsonResponse(['success' => false, 'message' => 'Field Officer not found'], 404);
             return;
         }
         $stmt->close();
@@ -542,15 +542,15 @@ function updateEmployeeStatus($mysqli, $user) {
             $stmt->close();
             sendJsonResponse([
                 'success' => true,
-                'message' => 'Employee status updated successfully'
+                'message' => 'Field Officer status updated successfully'
             ]);
         } else {
             $stmt->close();
-            sendJsonResponse(['success' => false, 'message' => 'Failed to update employee status'], 500);
+            sendJsonResponse(['success' => false, 'message' => 'Failed to update field officer status'], 500);
         }
         
     } catch (Exception $e) {
-        sendJsonResponse(['success' => false, 'message' => 'Error updating employee status: ' . $e->getMessage()], 500);
+        sendJsonResponse(['success' => false, 'message' => 'Error updating field officer status: ' . $e->getMessage()], 500);
     }
 }
 ?>

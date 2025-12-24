@@ -23,7 +23,7 @@ try {
     $data = [];
     
     if ($type === 'progress') {
-        // Employee Progress Report with date filtering
+        // Field Officer Progress Report with date filtering
         $query = "
             SELECT 
                 CONCAT(u.first_name, ' ', u.last_name) as name,

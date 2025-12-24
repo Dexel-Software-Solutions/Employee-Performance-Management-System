@@ -4,7 +4,7 @@ require_once 'connection.php';
 
 try {
     // Check if user is logged in
-    $user = checkUserSession(3); // Employee role required
+    $user = checkUserSession(3); // Field Officer role required
     $user_id = $user['id'];
 
     Database::setupConnection();

@@ -5,7 +5,7 @@ require_once 'session_check.php';
 $user = checkUserSession();
 
 // Define role names
-$roleNames = [1 => 'System Administrator', 2 => 'Supervisor', 3 => 'Employee'];
+$roleNames = [1 => 'System Administrator', 2 => 'Supervisor', 3 => 'Field Officer'];
 $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
 ?>
 <!DOCTYPE html>
@@ -51,7 +51,7 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
             <div class="sidebar-header">
                 <a href="#" class="logo">
                     <i class="fas fa-<?php echo $user['role_id'] == 1 ? 'cogs' : ($user['role_id'] == 2 ? 'user-tie' : 'user-circle'); ?> me-2"></i>
-                    <span><?php echo $user['role_id'] == 1 ? 'Admin' : ($user['role_id'] == 2 ? 'Supervisor' : 'Employee'); ?> Panel</span>
+                    <span><?php echo $user['role_id'] == 1 ? 'Admin' : ($user['role_id'] == 2 ? 'Supervisor' : 'Field Officer'); ?> Panel</span>
                 </a>
             </div>
             <ul class="sidebar-nav">

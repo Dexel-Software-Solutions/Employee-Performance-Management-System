@@ -8,7 +8,7 @@ function getBestEmployeeOfMonth($month = null, $year = null) {
     Database::setupConnection();
     $conn = Database::$connection;
     
-    // Get the best employee based on average rating and number of completed tasks
+    // Get the best field officer based on average rating and number of completed tasks
     $stmt = $conn->prepare("
         SELECT 
             u.id,
@@ -21,7 +21,7 @@ function getBestEmployeeOfMonth($month = null, $year = null) {
         FROM users u
         JOIN tasks t ON u.id = t.assigned_by_user_id
         JOIN task_reviews tr ON t.id = tr.task_id
-        WHERE u.role_id = 3  -- Employee role
+        WHERE u.role_id = 3  -- Field Officer role
         AND MONTH(t.completed_date) = ?
         AND YEAR(t.completed_date) = ?
         AND t.status = 'completed'
@@ -42,7 +42,7 @@ function getBestEmployeeOfMonth($month = null, $year = null) {
 
 function shouldShowBestEmployeePopup($user_id) {
     // Check if we've already shown the popup for this user this month
-    $popupKey = "best_employee_shown_" . date('Y-m');
+    $popupKey = "best_field_officer_shown_" . date('Y-m');
     
     // For simplicity, we'll use a session variable
     // In a production environment, you might want to store this in a database
@@ -63,7 +63,7 @@ function shouldShowBestEmployeePopup($user_id) {
 }
 
 function markBestEmployeePopupAsShown() {
-    $popupKey = "best_employee_shown_" . date('Y-m');
+    $popupKey = "best_field_officer_shown_" . date('Y-m');
     $_SESSION[$popupKey] = true;
 }
 ?>

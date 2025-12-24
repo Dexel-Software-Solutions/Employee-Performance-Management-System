@@ -33,7 +33,7 @@
                 </a></li>
                 <li><a href="supervisor-employee-progress.php">
                     <i class="fas fa-chart-line"></i>
-                    <span>Employee Progress</span>
+                    <span>Field Officer Progress</span>
                 </a></li>
                 <li><a href="supervisor-reports.php" class="active">
                     <i class="fas fa-file-alt"></i>
@@ -151,7 +151,7 @@
                         <div class="dashboard-card">
                             <h5 class="mb-4">
                                 <i class="fas fa-chart-line text-success me-2"></i>
-                                Employee Progress Report
+                                Field Officer Progress Report
                             </h5>
                             
                             <form class="report-form">

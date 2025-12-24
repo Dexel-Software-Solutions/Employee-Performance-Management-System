@@ -23,7 +23,7 @@ try {
         if ($result->num_rows > 0) {
             echo "✅ Found test users:\n";
             while ($row = $result->fetch_assoc()) {
-                $role = ($row['role_id'] == 2) ? 'Supervisor' : 'Employee';
+                $role = ($row['role_id'] == 2) ? 'Supervisor' : 'Field Officer';
                 echo "  - ID: {$row['id']}, Username: {$row['username']}, Email: {$row['email']}, Role: $role\n";
             }
         } else {

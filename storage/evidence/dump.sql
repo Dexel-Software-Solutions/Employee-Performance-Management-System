@@ -79,7 +79,7 @@ CREATE TABLE IF NOT EXISTS `roles` (
 INSERT INTO `roles` (`id`, `role_name`, `created_at`) VALUES
 	(1, 'System Administrator', '2025-12-18 07:38:21'),
 	(2, 'Supervisor', '2025-12-18 07:38:21'),
-	(3, 'Employee', '2025-12-18 07:38:21');
+	(3, 'Field Officer', '2025-12-18 07:38:21');
 
 -- Dumping structure for table employee_progress_system.support_messages
 CREATE TABLE IF NOT EXISTS `support_messages` (
@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS `system_settings` (
 
 -- Dumping data for table employee_progress_system.system_settings: ~5 rows (approximately)
 INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `updated_at`) VALUES
-	(1, 'site_name', 'Employee Progress System', '2025-12-18 07:38:21'),
+	(1, 'site_name', 'Field Officer's Progress System', '2025-12-18 07:38:21'),
 	(2, 'maintenance_mode', '0', '2025-12-18 07:38:21'),
 	(3, 'email_notifications', '1', '2025-12-18 07:38:21'),
 	(4, 'max_file_size', '10', '2025-12-18 07:38:21'),
@@ -121,7 +121,7 @@ INSERT INTO `system_settings` (`id`, `setting_key`, `setting_value`, `updated_at
 	(14, 'smtp_username', 'dexelsoftwaresolutions@gmail.com', '2025-12-18 08:35:50'),
 	(15, 'smtp_password', 'uiyf pobu nogl pgts', '2025-12-18 08:35:50'),
 	(16, 'smtp_from_email', 'dexelsoftwaresolutions@gmail.com', '2025-12-18 08:35:50'),
-	(17, 'smtp_from_name', 'Employee Progress System', '2025-12-18 08:35:50');
+	(17, 'smtp_from_name', 'Field Officer's Progress System', '2025-12-18 08:35:50');
 
 -- Dumping structure for table employee_progress_system.tasks
 CREATE TABLE IF NOT EXISTS `tasks` (

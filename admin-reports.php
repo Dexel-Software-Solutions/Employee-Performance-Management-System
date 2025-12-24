@@ -192,8 +192,8 @@ require_once 'connection.php';
                                         <div class="stat-icon text-info">
                                             <i class="fas fa-users"></i>
                                         </div>
-                                        <div class="stat-number text-info" id="reportEmployeeCount">0</div>
-                                        <div class="stat-label">Employees</div>
+                                        <div class="stat-number text-info" id="reportFieldOfficerCount">0</div>
+                                        <div class="stat-label">Field Officers</div>
                                     </div>
                                 </div>
                             </div>
@@ -635,7 +635,7 @@ require_once 'connection.php';
                 if (result.success) {
                     document.getElementById('reportAdminCount').textContent = result.data.admin_count;
                     document.getElementById('reportSupervisorCount').textContent = result.data.supervisor_count;
-                    document.getElementById('reportEmployeeCount').textContent = result.data.employee_count;
+                    document.getElementById('reportFieldOfficerCount').textContent = result.data.field_officer_count;
                 }
             } catch (error) {
                 console.error('Failed to load user counts:', error);

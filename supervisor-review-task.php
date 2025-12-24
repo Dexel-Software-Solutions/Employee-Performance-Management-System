@@ -45,7 +45,7 @@ if (isset($_GET['task_id'])) {
             'created_at' => date('Y-m-d H:i:s'),
             'employee_name' => 'John Doe',
             'employee_email' => 'john@company.com',
-            'role_name' => 'Employee',
+            'role_name' => 'Field Officer'
             'category_key' => 'Category A',
             'evidence_file' => 'sample_evidence.pdf',
             'evidence_description' => 'Task completion evidence',
@@ -93,7 +93,7 @@ if (isset($_GET['task_id'])) {
                 </a></li>
                 <li><a href="supervisor-employee-progress.php">
                     <i class="fas fa-chart-line"></i>
-                    <span>Employee Progress</span>
+                    <span>Field Officer Progress</span>
                 </a></li>
                 <li><a href="supervisor-reports.php">
                     <i class="fas fa-file-alt"></i>
@@ -198,16 +198,16 @@ if (isset($_GET['task_id'])) {
                         </div>
                     </div>
 
-                    <!-- Employee Details -->
+                    <!-- Field Officer Details -->
                     <div class="col-lg-4 mb-4">
                         <div class="dashboard-card">
                             <h5 class="mb-3">
                                 <i class="fas fa-user text-warning me-2"></i>
-                                Employee Details
+                                Field Officer Details
                             </h5>
                             <div class="employee-info text-center">
                                 <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg" 
-                                     alt="Employee" class="rounded-circle mb-2" style="width: 80px; height: 80px; object-fit: cover;">
+                                     alt="Field Officer" class="rounded-circle mb-2" style="width: 80px; height: 80px; object-fit: cover;">
                                 <h6><?php echo htmlspecialchars($task['employee_name']); ?></h6>
                                 <p><strong>Email:</strong> <?php echo htmlspecialchars($task['employee_email']); ?></p>
                                 <p><strong>Role:</strong> <?php echo htmlspecialchars($task['role_name']); ?></p>
@@ -231,7 +231,7 @@ if (isset($_GET['task_id'])) {
                                     <i class="fas fa-star star" data-value="<?php echo $i; ?>"></i>
                                 <?php endfor; ?>
                             </div>
-                            <textarea class="form-control mt-2" rows="3" placeholder="Add feedback message for the employee..."></textarea>
+                            <textarea class="form-control mt-2" rows="3" placeholder="Add feedback message for the field officer..."></textarea>
                             <button class="btn btn-success btn-lg mt-2">
                                 <i class="fas fa-paper-plane me-2"></i>Submit Rating
                             </button>

@@ -145,7 +145,7 @@ require_once 'connection.php';
                                                 <div class="mb-3">
                                                     <label class="form-label">Site Name</label>
                                                     <input type="text" class="form-control" id="siteName"
-                                                        value="Employee Progress System">
+                                                        value="Field Officer's Progress System">
                                                 </div>
                                                 <div class="mb-3">
                                                     <label class="form-label">Time Zone</label>

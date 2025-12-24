@@ -3,7 +3,7 @@ require "connection.php";
 require "session_check.php";
 
 // Check if user is logged in and get user data
-$user = checkUserSession(3); // Employee role required
+$user = checkUserSession(3); // Field Officer role required
 $user_id = $user['id'];
 
 Database::setupConnection();
@@ -98,7 +98,7 @@ if ($format === 'pdf') {
     </head>
     <body>
         <h1>Pre Plan Completion Progress Report</h1>
-        <p><strong>Employee:</strong> $userName</p>
+        <p><strong>Field Officer:</strong> $userName</p>
         <p><strong>Email:</strong> $userEmail</p>
         <p><strong>Month:</strong> $currentMonth</p>
         <p><strong>Overall Progress:</strong> $overallProgress%</p>
@@ -167,7 +167,7 @@ if ($format === 'pdf') {
                 <th colspan='5'>Pre Plan Completion Progress Report</th>
             </tr>
             <tr>
-                <td><strong>Employee:</strong></td>
+                <td><strong>Field Officer:</strong></td>
                 <td colspan='4'>$userName</td>
             </tr>
             <tr>
@@ -221,7 +221,7 @@ if ($format === 'pdf') {
     $output = fopen('php://output', 'w');
     
     fputcsv($output, ['Pre Plan Completion Progress Report']);
-    fputcsv($output, ['Employee', $userName]);
+    fputcsv($output, ['Field Officer', $userName]);
     fputcsv($output, ['Email', $userEmail]);
     fputcsv($output, ['Month', $currentMonth]);
     fputcsv($output, ['Overall Progress', $overallProgress . '%']);

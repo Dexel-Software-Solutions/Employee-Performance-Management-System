@@ -39,7 +39,7 @@ try {
             // Default settings if empty
             if (empty($settings)) {
                 $defaults = [
-                    'site_name' => 'Employee Progress System',
+                    'site_name' => "Field Officer's Progress System",
                     'maintenance_mode' => '0',
                     'email_notifications' => '1',
                     'max_file_size' => '10',

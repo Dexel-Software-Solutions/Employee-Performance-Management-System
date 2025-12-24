@@ -32,7 +32,7 @@ $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Dashboard</title>
+    <title>Field Officer Dashboard</title>
 
     <link href="reso/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="reso/css/fontawesome/css/all.min.css" rel="stylesheet">
@@ -46,7 +46,7 @@ $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100
             <div class="sidebar-header">
                 <a href="#" class="logo">
                     <i class="fas fa-user-circle me-2"></i>
-                    <span>Employee Portal</span>
+                    <span>Field Officer Portal</span>
                 </a>
                 <button class="sidebar-toggle" id="sidebarToggle">
                     <i class="fas fa-bars"></i>
@@ -130,7 +130,7 @@ $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100
                 <!-- Welcome Section -->
                 <div class="welcome-section fade-in">
                     <h1>Hello <?php echo htmlspecialchars($user['first_name']); ?></h1>
-                    <h2>Welcome to Employee Dashboard</h2>
+                    <h2>Welcome to Field Officer Dashboard</h2>
                 </div>
 
                 <div class="row">
