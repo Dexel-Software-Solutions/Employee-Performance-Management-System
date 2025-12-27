@@ -375,7 +375,7 @@ $stmt->close();
                 const messageDiv = document.createElement('div');
                 messageDiv.className = `message ${msg.from_username === window.currentUser.username ? 'sent' : 'received'}`;
                 
-                const time = new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const time = formatDateTime(msg.created_at);
                 
                 messageDiv.innerHTML = `
                     <div class="message-content">
@@ -493,6 +493,58 @@ $stmt->close();
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+        
+        // Format date and time for display
+        function formatDateTime(dateString) {
+            if (!dateString) return '';
+            
+            // Handle MySQL datetime format (YYYY-MM-DD HH:MM:SS)
+            const [datePart, timePart] = dateString.split(' ');
+            if (!datePart || !timePart) {
+                // If not in MySQL format, try as ISO string
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) return dateString;
+                return formatTimeForDisplay(date);
+            }
+            
+            const [year, month, day] = datePart.split('-');
+            const [hours, minutes, seconds] = timePart.split(':');
+            
+            // Create date object using local time (not UTC)
+            const date = new Date();
+            date.setFullYear(parseInt(year), parseInt(month) - 1, parseInt(day));
+            date.setHours(parseInt(hours), parseInt(minutes), parseInt(seconds || 0), 0);
+            
+            if (isNaN(date.getTime())) {
+                return dateString; // Return original if parsing fails
+            }
+            
+            return formatTimeForDisplay(date);
+        }
+        
+        // Helper function to format time for display
+        function formatTimeForDisplay(date) {
+            const now = new Date();
+            const isToday = date.toDateString() === now.toDateString();
+            
+            if (isToday) {
+                // Show time only for today: HH:MM AM/PM
+                return date.toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: true
+                });
+            } else {
+                // Show date and time for older messages: MM/DD HH:MM AM/PM
+                return date.toLocaleString('en-US', { 
+                    month: 'numeric', 
+                    day: 'numeric',
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: true
+                });
+            }
         }
     </script>
 </body>

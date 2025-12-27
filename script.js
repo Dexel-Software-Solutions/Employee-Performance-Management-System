@@ -850,13 +850,14 @@ function initializeSupportChat() {
         }
         messages.forEach(m => {
             const mine = (m.from_username === currentUser);
+            const timeFormatted = formatDateTime(m.created_at);
             const row = document.createElement('div');
             row.className = 'd-flex mb-2';
             row.innerHTML = `
                 <div class="flex-fill ${mine ? 'text-end' : 'text-start'}">
                     <div class="d-inline-block p-2 rounded ${mine ? 'bg-primary text-white' : 'bg-light'}">
                         <div class="small">${escapeHtml(m.message)}</div>
-                        <div class="text-muted small mt-1">${escapeHtml(m.created_at || '')}</div>
+                        <div class="small text-muted mt-1" style="font-size: 0.75rem;">${timeFormatted}</div>
                     </div>
                 </div>`;
             container.appendChild(row);
@@ -903,6 +904,58 @@ function escapeHtml(s) {
     return String(s).replace(/[&<>"]+/g, function(c){
         return ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]) || c;
     });
+}
+
+// Format date and time for display
+function formatDateTime(dateString) {
+    if (!dateString) return '';
+    
+    // Handle MySQL datetime format (YYYY-MM-DD HH:MM:SS)
+    const [datePart, timePart] = dateString.split(' ');
+    if (!datePart || !timePart) {
+        // If not in MySQL format, try as ISO string
+        const date = new Date(dateString);
+        if (isNaN(date.getTime())) return dateString;
+        return formatTimeForDisplay(date);
+    }
+    
+    const [year, month, day] = datePart.split('-');
+    const [hours, minutes, seconds] = timePart.split(':');
+    
+    // Create date object using local time (not UTC)
+    const date = new Date();
+    date.setFullYear(parseInt(year), parseInt(month) - 1, parseInt(day));
+    date.setHours(parseInt(hours), parseInt(minutes), parseInt(seconds || 0), 0);
+    
+    if (isNaN(date.getTime())) {
+        return dateString; // Return original if parsing fails
+    }
+    
+    return formatTimeForDisplay(date);
+}
+
+// Helper function to format time for display
+function formatTimeForDisplay(date) {
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+    
+    if (isToday) {
+        // Show time only for today: HH:MM AM/PM
+        return date.toLocaleTimeString('en-US', { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: true
+        });
+    } else {
+        // Show date and time for older messages: MM/DD HH:MM AM/PM
+        return date.toLocaleString('en-US', { 
+            month: 'numeric', 
+            day: 'numeric',
+            hour: '2-digit', 
+            minute: '2-digit',
+            hour12: true
+        });
+    }
 }
 
 // Theme switching (if needed)

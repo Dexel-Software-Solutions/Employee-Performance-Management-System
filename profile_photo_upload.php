@@ -1,107 +1,161 @@
 <?php
-require_once 'session_init.php';
-require_once 'connection.php';
+// Set error reporting to log errors but not display them to prevent JSON corruption
+error_reporting(E_ALL);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
-header('Content-Type: application/json');
+// Start output buffering to catch any unexpected output
+ob_start();
 
-// Debug: Log incoming request
-error_log('Profile photo upload request received. Session data: ' . print_r($_SESSION, true));
-error_log('Files data: ' . print_r($_FILES, true));
-
-if (!isset($_SESSION['user_id']) || !isset($_SESSION['role_id'])) {
-    error_log('Session expired or invalid');
-    echo json_encode(['success' => false, 'message' => 'Session expired']);
+// Safely include required files
+if (!@require_once 'session_init.php') {
+    ob_clean();
+    echo json_encode(['success' => false, 'message' => 'Failed to initialize session.']);
+    ob_end_flush();
     exit;
 }
 
-try {
-    // Check if file was uploaded
-    error_log('Checking file upload status');
-    if (!isset($_FILES['profile_photo'])) {
-        error_log('No profile_photo in FILES array');
-        throw new Exception('No file uploaded');
-    }
-    
-    error_log('File error status: ' . $_FILES['profile_photo']['error']);
-    if ($_FILES['profile_photo']['error'] !== UPLOAD_ERR_OK) {
-        throw new Exception('Upload error occurred: ' . $_FILES['profile_photo']['error']);
-    }
+if (!@require_once 'connection.php') {
+    ob_clean();
+    echo json_encode(['success' => false, 'message' => 'Failed to establish database connection.']);
+    ob_end_flush();
+    exit;
+}
 
-    $file = $_FILES['profile_photo'];
-    $userId = $_SESSION['user_id'];
-    
-    // Validate file type
-    $allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
-    if (!in_array($file['type'], $allowedTypes)) {
-        throw new Exception('Invalid file type. Only JPG, PNG, and GIF files are allowed.');
-    }
-    
-    // Validate file size (max 5MB)
-    if ($file['size'] > 5 * 1024 * 1024) {
-        throw new Exception('File size exceeds 5MB limit.');
-    }
-    
-    // Create profiles directory if it doesn't exist
-    $profilesDir = 'storage/profiles';
-    if (!is_dir($profilesDir)) {
-        mkdir($profilesDir, 0755, true);
-    }
-    
-    // Generate encrypted filename
-    $fileExtension = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $encryptedFilename = hash('sha256', $userId . time() . uniqid()) . '.enc';
-    $filePath = $profilesDir . '/' . $encryptedFilename;
-    
-    // Read the uploaded file
-    $fileContent = file_get_contents($file['tmp_name']);
-    
-    // Encrypt the file content
-    $encryptionKey = hash('sha256', 'profile_encryption_key_' . $userId . date('Y-m-d'), true);
-    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-    $encryptedContent = openssl_encrypt($fileContent, 'aes-256-cbc', $encryptionKey, 0, $iv);
-    
-    if ($encryptedContent === false) {
-        throw new Exception('Failed to encrypt file');
-    }
-    
-    // Save IV and encrypted content
-    $finalContent = base64_encode($iv) . "\n" . $encryptedContent;
-    if (file_put_contents($filePath, $finalContent) === false) {
-        throw new Exception('Failed to save encrypted file to: ' . $filePath);
-    }
-    
-    // Debug: Check if file was saved correctly
-    if (!file_exists($filePath)) {
-        throw new Exception('File was not saved correctly: ' . $filePath);
-    }
-    
-    $savedFileSize = filesize($filePath);
-    if ($savedFileSize === 0) {
-        throw new Exception('Saved file is empty: ' . $filePath);
-    }
-    
-    // Update database with the encrypted filename
-    Database::setupConnection();
-    $stmt = Database::$connection->prepare("UPDATE users SET profile_picture = ? WHERE id = ?");
-    $stmt->bind_param("si", $encryptedFilename, $userId);
-    
-    // Debug: Log the filename being saved
-    error_log('Saving profile picture filename: ' . $encryptedFilename . ' for user ID: ' . $userId);
-    
-    if ($stmt->execute()) {
-        $_SESSION['profile_picture'] = $encryptedFilename;
-        echo json_encode([
-            'success' => true, 
-            'message' => 'Profile photo uploaded successfully',
-            'filename' => $encryptedFilename
-        ]);
+header('Content-Type: application/json');
+
+// Check if user is logged in
+if (!isset($_SESSION['user_id'])) {
+    // Clean output buffer before sending JSON response
+    ob_clean();
+    echo json_encode(['success' => false, 'message' => 'User not logged in']);
+    ob_end_flush();
+    exit;
+}
+
+$userId = $_SESSION['user_id'];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
+        $fileTmpPath = $_FILES['profile_photo']['tmp_name'];
+        $fileName = $_FILES['profile_photo']['name'];
+        $fileSize = $_FILES['profile_photo']['size'];
+        $fileType = $_FILES['profile_photo']['type'];
+        
+        // Validate file type
+        $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+        if (!in_array($fileType, $allowedTypes)) {
+            // Clean output buffer before sending JSON response
+            ob_clean();
+            echo json_encode(['success' => false, 'message' => 'Error: Only JPEG, PNG, and GIF files are allowed.']);
+            ob_end_flush();
+            exit;
+        }
+        
+        // Validate file size (max 5MB)
+        if ($fileSize > 5000000) {
+            // Clean output buffer before sending JSON response
+            ob_clean();
+            echo json_encode(['success' => false, 'message' => 'Error: File size exceeds 5MB limit.']);
+            ob_end_flush();
+            exit;
+        }
+        
+        // Define upload directory
+        $uploadDir = 'storage/profile_photos/';
+        
+        // Ensure upload directory exists
+        if (!is_dir($uploadDir)) {
+            if (!mkdir($uploadDir, 0755, true)) {
+                // Clean output buffer before sending JSON response
+                ob_clean();
+                echo json_encode(['success' => false, 'message' => 'Failed to create upload directory.']);
+                ob_end_flush();
+                exit;
+            }
+        }
+        
+        // Get file extension
+        $fileExtension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+        $newFileName = $userId . '_' . time() . '.' . $fileExtension;
+        $uploadPath = $uploadDir . $newFileName;
+        
+        // Ensure the destination directory is writable
+        if (!is_writable($uploadDir)) {
+            // Clean output buffer before sending JSON response
+            ob_clean();
+            echo json_encode(['success' => false, 'message' => 'Upload directory is not writable.']);
+            ob_end_flush();
+            exit;
+        }
+        
+        // Move uploaded file to destination
+        if (move_uploaded_file($fileTmpPath, $uploadPath)) {
+            try {
+                // Update user's profile photo in database
+                Database::setupConnection();
+                $mysqli = Database::$connection;
+                
+                if (!$mysqli) {
+                    throw new Exception('Database connection failed');
+                }
+                
+                // First, get current profile photo to delete old file if exists
+                $stmt = $mysqli->prepare("SELECT profile_picture FROM users WHERE id = ?");
+                if (!$stmt) {
+                    throw new Exception('Prepare statement failed');
+                }
+                $stmt->bind_param('i', $userId);
+                $stmt->execute();
+                $result = $stmt->get_result();
+                $user = $result->fetch_assoc();
+                
+                if ($user && $user['profile_picture'] && file_exists($user['profile_picture'])) {
+                    unlink($user['profile_picture']); // Delete old photo
+                }
+                
+                $stmt->close();
+                
+                // Update database with new photo path
+                $stmt = $mysqli->prepare("UPDATE users SET profile_picture = ? WHERE id = ?");
+                if (!$stmt) {
+                    throw new Exception('Prepare statement failed');
+                }
+                $stmt->bind_param('si', $uploadPath, $userId);
+                $stmt->execute();
+                $stmt->close();
+                
+                // Clean output buffer before sending JSON response
+                ob_clean();
+                echo json_encode(['success' => true, 'message' => 'Profile photo uploaded successfully!']);
+                ob_end_flush();
+                exit;
+            } catch (Exception $e) {
+                // Clean output buffer before sending JSON response
+                ob_clean();
+                echo json_encode(['success' => false, 'message' => 'Database error occurred during upload: ' . $e->getMessage()]);
+                ob_end_flush();
+                exit;
+            }
+        } else {
+            // Clean output buffer before sending JSON response
+            ob_clean();
+            echo json_encode(['success' => false, 'message' => 'Error uploading file.']);
+            ob_end_flush();
+            exit;
+        }
     } else {
-        // Clean up the file if database update fails
-        unlink($filePath);
-        throw new Exception('Failed to update database');
+        // Clean output buffer before sending JSON response
+        ob_clean();
+        echo json_encode(['success' => false, 'message' => 'No file uploaded or upload error.']);
+        ob_end_flush();
+        exit;
     }
-    
-} catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+} else {
+    // Clean output buffer before sending JSON response
+    ob_clean();
+    echo json_encode(['success' => false, 'message' => 'Invalid request method.']);
+    ob_end_flush();
+    exit;
 }
 ?>

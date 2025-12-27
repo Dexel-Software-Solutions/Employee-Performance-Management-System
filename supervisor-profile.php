@@ -144,10 +144,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </div>
 
             <div class="text-center mb-4">
-                <?php $profileImage = !empty($user['profile_image']) ? $user['profile_image'] : 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'; ?>
-                <img src="<?= htmlspecialchars($profileImage); ?>" 
+                <img src="profile_photo_display.php?user_id=<?= $user['id']; ?>" 
                      alt="Profile" class="rounded-circle mb-3" 
-                     style="width: 120px; height: 120px; object-fit: cover;">
+                     style="width: 120px; height: 120px; object-fit: cover;" id="profileImage" onerror="this.src='https://ui-avatars.com/api/?name=<?= urlencode($user['first_name'] . '+' . $user['last_name']); ?>&size=120&background=random';">
+                <div class="mt-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="changePhotoBtn">
+                        <i class="fas fa-camera"></i> Change Photo
+                    </button>
+                    <input type="file" id="profilePhotoInput" accept="image/*" class="d-none">
+                </div>
                 <h5><?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']); ?></h5>
                 <div class="user-details">
                     <p><strong>Username:</strong> <?= htmlspecialchars($user['username']); ?></p>
@@ -237,8 +242,109 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
 <script src="script.js"></script>
+
+<script>
+    // Set up profile photo upload handlers
+    document.getElementById('changePhotoBtn')?.addEventListener('click', function() {
+        document.getElementById('profilePhotoInput').click();
+    });
+    
+    document.getElementById('profilePhotoInput')?.addEventListener('change', function(event) {
+        if (event.target.files && event.target.files[0]) {
+            uploadProfilePhoto(event.target.files[0]);
+        }
+    });
+    
+    // Profile photo upload handler
+    function uploadProfilePhoto(file) {
+        if (!file) return;
+        
+        // Validate file type
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+        if (!allowedTypes.includes(file.type)) {
+            Swal.fire('Error', 'Only JPG, PNG, and GIF files are allowed.', 'error');
+            return;
+        }
+        
+        // Validate file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            Swal.fire('Error', 'File size exceeds 5MB limit.', 'error');
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('profile_photo', file);
+        
+        // Debug: Log upload attempt
+        console.log('Attempting to upload profile photo');
+        fetch('profile_photo_upload.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            // Check if response is JSON
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            } else {
+                // If not JSON, read as text
+                return response.text().then(text => {
+                    // Try to parse the text as JSON
+                    try {
+                        return JSON.parse(text);
+                    } catch (e) {
+                        // If it can't be parsed, check if it contains error indicators
+                        if (text.includes('<!DOCTYPE') || text.includes('<html') || text.trim().startsWith('<')) {
+                            return { success: false, message: 'Upload failed - server configuration error' };
+                        }
+                        return { success: false, message: 'Upload failed - invalid response format' };
+                    }
+                });
+            }
+        })
+        .then(result => {
+            console.log('Upload result:', result);
+            if (result.success) {
+                Swal.fire('Success', result.message, 'success');
+                // Update the profile image
+                // Force refresh the profile image with cache busting
+                var imgElement = document.getElementById('profileImage');
+                var newSrc = 'profile_photo_display.php?user_id=<?= $user['id']; ?>&t=' + new Date().getTime();
+                
+                // Preload the new image to ensure it's ready before updating
+                var newImage = new Image();
+                newImage.onload = function() {
+                    imgElement.src = newSrc;
+                };
+                newImage.onerror = function() {
+                    // If the new image fails to load, fall back to default
+                    imgElement.src = 'https://ui-avatars.com/api/?name=<?= urlencode($user['first_name'] . '+' . $user['last_name']); ?>&size=120&background=random&t=' + new Date().getTime();
+                };
+                newImage.src = newSrc;
+                
+                // Additional refresh for other profile images on the page
+                setTimeout(function() {
+                    var allProfileImages = document.querySelectorAll('img[src*="profile_photo_display.php"]');
+                    allProfileImages.forEach(function(img) {
+                        var currentSrc = img.src;
+                        if (currentSrc.includes('user_id=<?= $user['id']; ?>')) {
+                            img.src = currentSrc.split('&t=')[0] + '&t=' + new Date().getTime();
+                        }
+                    });
+                }, 1000);
+            } else {
+                Swal.fire('Error', result.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Upload error:', error);
+            Swal.fire('Error', 'Failed to upload profile photo: ' + error.message, 'error');
+        });
+    }
+</script>
 
 <?php include 'footer.php'; ?>
 </body>

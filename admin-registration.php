@@ -205,10 +205,6 @@
         </div>
     </div>
 
-    <!-- Support Button -->
-    <button class="support-btn" title="Contact Support">
-        <i class="fas fa-headset"></i>
-    </button>
 
     <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
     <script src="script.js"></script>
