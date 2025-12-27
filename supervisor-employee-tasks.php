@@ -62,7 +62,7 @@ $conn = Database::$connection;
                     <button class="btn btn-link d-md-none" id="mobileSidebarToggle">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <h4>Employee Tasks</h4>
+                    <h4>Field Officer Tasks</h4>
                 </div>
 
                 <div class="nav-right">
@@ -111,7 +111,7 @@ $conn = Database::$connection;
             <!-- Task View Buttons -->
             <div class="btn-group me-3 mb-3">
                 <button class="btn btn-primary task-view-btn active" data-view="employee-tasks">
-                    <i class="fas fa-tasks me-1"></i>Employee Tasks
+                    <i class="fas fa-tasks me-1"></i>Pending For Approval
                 </button>
                 <button class="btn btn-outline-success task-view-btn" data-view="approved-tasks">
                     <i class="fas fa-check-circle me-1"></i>Approved Tasks
