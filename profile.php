@@ -352,8 +352,25 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
                 body: formData
             })
             .then(response => {
-                console.log('Upload response received:', response);
-                return response.json();
+                // Check if response is JSON
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    return response.json();
+                } else {
+                    // If not JSON, read as text
+                    return response.text().then(text => {
+                        // Try to parse the text as JSON
+                        try {
+                            return JSON.parse(text);
+                        } catch (e) {
+                            // If it can't be parsed, check if it contains error indicators
+                            if (text.includes('<!DOCTYPE') || text.includes('<html') || text.trim().startsWith('<')) {
+                                return { success: false, message: 'Upload failed - server configuration error' };
+                            }
+                            return { success: false, message: 'Upload failed - invalid response format' };
+                        }
+                    });
+                }
             })
             .then(result => {
                 console.log('Upload result:', result);
@@ -363,22 +380,36 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
                     // Force refresh the profile image with cache busting
                     var imgElement = document.getElementById('profileImage');
                     var newSrc = 'profile_photo_display.php?user_id=<?php echo $user['id']; ?>&t=' + new Date().getTime();
-                    imgElement.src = '';
-                    setTimeout(function() {
-                        imgElement.src = newSrc;
-                    }, 100);
                     
-                    // Fallback to ensure image updates
+                    // Update the image source with cache busting
+                    imgElement.src = newSrc;
+                    
+                    // Force a reload of the image to ensure it refreshes
+                    imgElement.onload = function() {
+                        // Image loaded successfully
+                        console.log('Profile image updated successfully');
+                    };
+                    imgElement.onerror = function() {
+                        // If the new image fails to load, fall back to default
+                        imgElement.src = 'https://ui-avatars.com/api/?name=<?php echo urlencode($user['first_name'] . '+' . $user['last_name']); ?>&size=120&background=random&t=' + new Date().getTime();
+                    };
+                    
+                    // Additional refresh for other profile images on the page
                     setTimeout(function() {
-                        if (imgElement.src !== newSrc) {
-                            imgElement.src = newSrc;
-                        }
-                    }, 500);
+                        var allProfileImages = document.querySelectorAll('img[src*="profile_photo_display.php"]');
+                        allProfileImages.forEach(function(img) {
+                            var currentSrc = img.src;
+                            if (currentSrc.includes('user_id=<?php echo $user['id']; ?>')) {
+                                img.src = currentSrc.split('&t=')[0] + '&t=' + new Date().getTime();
+                            }
+                        });
+                    }, 1000);
                 } else {
                     Swal.fire('Error', result.message, 'error');
                 }
             })
             .catch(error => {
+                console.error('Upload error:', error);
                 Swal.fire('Error', 'Failed to upload profile photo: ' + error.message, 'error');
             });
         }

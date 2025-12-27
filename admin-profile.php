@@ -88,7 +88,7 @@ $stmt->close();
                             <p class="user-role"><?php echo htmlspecialchars($userData['role_name'] ?? 'System Administrator'); ?></p>
                         </div>
                         <img src="<?php echo !empty($userData['profile_picture']) ? 'profile_photo_display.php?user_id=' . $userData['id'] : 'https://ui-avatars.com/api/?name=' . urlencode($userData['first_name']) . '&size=100&background=random'; ?>"
-                            alt="Profile" class="profile-img" id="profileToggle">
+                            alt="Profile" class="profile-img" id="profileToggle" onerror="this.src='https://ui-avatars.com/api/?name=<?php echo urlencode($userData['first_name'] . '+' . $userData['last_name']); ?>&size=100&background=random';">
                         <div class="profile-dropdown" id="profileDropdown">
                             <a href="admin-profile.php">
                                 <i class="fas fa-user"></i> My Profile
@@ -136,7 +136,13 @@ $stmt->close();
                             <div class="text-center mb-4">
                                 <img src="<?php echo !empty($userData['profile_picture']) ? 'profile_photo_display.php?user_id=' . $userData['id'] : 'https://ui-avatars.com/api/?name=' . urlencode($userData['first_name'] . '+' . $userData['last_name']) . '&size=120&background=random'; ?>"
                                     alt="Profile" class="rounded-circle mb-3"
-                                    style="width: 120px; height: 120px; object-fit: cover;">
+                                    style="width: 120px; height: 120px; object-fit: cover;" id="profileImage" onerror="this.src='https://ui-avatars.com/api/?name=<?php echo urlencode($userData['first_name'] . '+' . $userData['last_name']); ?>&size=120&background=random';">
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="changePhotoBtn">
+                                        <i class="fas fa-camera"></i> Change Photo
+                                    </button>
+                                    <input type="file" id="profilePhotoInput" accept="image/*" class="d-none">
+                                </div>
                                 <h5><?php echo htmlspecialchars($userData['first_name'] . ' ' . $userData['last_name']); ?></h5>
                                 <div class="user-details">
                                     <p><strong>Username:</strong> <?php echo htmlspecialchars($userData['username']); ?></p>
@@ -233,14 +239,110 @@ $stmt->close();
         </div>
     </div>
 
-    <!-- Support Button -->
-    <button class="support-btn" title="Contact Support">
-        <i class="fas fa-headset"></i>
-    </button>
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
 
     <script src="script.js"></script>
+    
+    <script>
+        // Set up profile photo upload handlers
+        document.getElementById('changePhotoBtn')?.addEventListener('click', function() {
+            document.getElementById('profilePhotoInput').click();
+        });
+        
+        document.getElementById('profilePhotoInput')?.addEventListener('change', function(event) {
+            if (event.target.files && event.target.files[0]) {
+                uploadProfilePhoto(event.target.files[0]);
+            }
+        });
+        
+        // Profile photo upload handler
+        function uploadProfilePhoto(file) {
+            if (!file) return;
+            
+            // Validate file type
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(file.type)) {
+                Swal.fire('Error', 'Only JPG, PNG, and GIF files are allowed.', 'error');
+                return;
+            }
+            
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                Swal.fire('Error', 'File size exceeds 5MB limit.', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('profile_photo', file);
+            
+            // Debug: Log upload attempt
+            console.log('Attempting to upload profile photo');
+            fetch('profile_photo_upload.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                // Check if response is JSON
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    return response.json();
+                } else {
+                    // If not JSON, read as text
+                    return response.text().then(text => {
+                        // Try to parse the text as JSON
+                        try {
+                            return JSON.parse(text);
+                        } catch (e) {
+                            // If it can't be parsed, check if it contains error indicators
+                            if (text.includes('<!DOCTYPE') || text.includes('<html') || text.trim().startsWith('<')) {
+                                return { success: false, message: 'Upload failed - server configuration error' };
+                            }
+                            return { success: false, message: 'Upload failed - invalid response format' };
+                        }
+                    });
+                }
+            })
+            .then(result => {
+                console.log('Upload result:', result);
+                if (result.success) {
+                    Swal.fire('Success', result.message, 'success');
+                    // Update the profile image
+                    // Force refresh the profile image with cache busting
+                    var imgElement = document.getElementById('profileImage');
+                    var newSrc = 'profile_photo_display.php?user_id=<?php echo $userData["id"]; ?>&t=' + new Date().getTime();
+                                    
+                    // Preload the new image to ensure it's ready before updating
+                    var newImage = new Image();
+                    newImage.onload = function() {
+                        imgElement.src = newSrc;
+                    };
+                    newImage.onerror = function() {
+                        // If the new image fails to load, fall back to default
+                        imgElement.src = 'https://ui-avatars.com/api/?name=<?php echo urlencode($userData["first_name"] . '+' . $userData["last_name"]); ?>&size=120&background=random&t=' + new Date().getTime();
+                    };
+                    newImage.src = newSrc;
+                                    
+                    // Additional refresh for other profile images on the page
+                    setTimeout(function() {
+                        var allProfileImages = document.querySelectorAll('img[src*="profile_photo_display.php"]');
+                        allProfileImages.forEach(function(img) {
+                            var currentSrc = img.src;
+                            if (currentSrc.includes('user_id=<?php echo $userData["id"]; ?>')) {
+                                img.src = currentSrc.split('&t=')[0] + '&t=' + new Date().getTime();
+                            }
+                        });
+                    }, 1000);
+                } else {
+                    Swal.fire('Error', result.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+                Swal.fire('Error', 'Failed to upload profile photo: ' + error.message, 'error');
+            });
+        }
+    </script>
     
     <?php include 'footer.php'; ?>
 </body>
