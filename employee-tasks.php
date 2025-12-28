@@ -18,9 +18,8 @@ $conn = Database::$connection;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Tasks - Employee</title>
-
-    <link href="reso/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <link href="reso/css/fontawesome/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
 </head>
 
@@ -31,7 +30,7 @@ $conn = Database::$connection;
             <div class="sidebar-header">
                 <a href="#" class="logo">
                     <i class="fas fa-user-circle me-2"></i>
-                    <span>Field Officer Portal</span>
+                    <span>Employee Portal</span>
                 </a>
                 <button class="sidebar-toggle" id="sidebarToggle">
                     <i class="fas fa-bars"></i>
@@ -191,9 +190,27 @@ $conn = Database::$connection;
                                                     <td><?php echo $taskTitle; ?></td>
                                                     <td><?php echo $taskKpi; ?></td>
                                                     <td>
-                                                        <a href="employee-edit-task.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-warning">
-                                                            <i class="fas fa-edit"></i>
-                                                        </a>
+                                                        <?php
+                                                        // Check if there are any changes requested for this task
+                                                        $reviewStmt = $conn->prepare("SELECT comments FROM task_reviews WHERE task_id = ? ORDER BY created_at DESC LIMIT 1");
+                                                        $reviewStmt->bind_param("i", $taskId);
+                                                        $reviewStmt->execute();
+                                                        $reviewResult = $reviewStmt->get_result();
+                                                        $review = $reviewResult->fetch_assoc();
+                                                        $reviewStmt->close();
+                                                        
+                                                        if ($review && !empty($review['comments'])): ?>
+                                                            <button class="btn btn-sm btn-danger need-changes-btn me-1" data-task-id="<?php echo $taskId; ?>" data-message="<?php echo htmlspecialchars($review['comments']); ?>">
+                                                                <i class="fas fa-exclamation-circle"></i> Need Changes
+                                                            </button>
+                                                            <a href="employee-edit-task.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-warning">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                        <?php else: ?>
+                                                            <a href="employee-edit-task.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-warning">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
+                                                        <?php endif; ?>
                                                     </td>
                                                 </tr>
                                                 <?php
@@ -395,7 +412,7 @@ $conn = Database::$connection;
         <i class="fas fa-headset"></i>
     </button>
 
-        <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
     <script>
         // Initialize tooltips
@@ -404,6 +421,14 @@ $conn = Database::$connection;
             var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
                 return new bootstrap.Tooltip(tooltipTriggerEl)
             })
+            
+            // Add event listener for need changes buttons
+            document.querySelectorAll('.need-changes-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const message = this.getAttribute('data-message');
+                    alert('Changes Requested:\n\n' + message);
+                });
+            });
         });
     </script>
     

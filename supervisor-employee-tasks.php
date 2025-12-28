@@ -14,9 +14,8 @@ $conn = Database::$connection;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Employee Tasks - Supervisor</title>
-
-    <link href="reso/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <link href="reso/css/fontawesome/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
 </head>
 
@@ -41,11 +40,11 @@ $conn = Database::$connection;
                     </a></li>
                 <li><a href="supervisor-employee-tasks.php" class="active">
                         <i class="fas fa-tasks"></i>
-                        <span>Field Officer Tasks</span>
+                        <span>Employee Tasks</span>
                     </a></li>
                 <li><a href="supervisor-employee-progress.php">
                         <i class="fas fa-chart-line"></i>
-                        <span>Field Officer Progress</span>
+                        <span>Employee Progress</span>
                     </a></li>
                 <li><a href="supervisor-reports.php">
                         <i class="fas fa-file-alt"></i>
@@ -62,7 +61,7 @@ $conn = Database::$connection;
                     <button class="btn btn-link d-md-none" id="mobileSidebarToggle">
                         <i class="fas fa-bars"></i>
                     </button>
-                    <h4>Field Officer Tasks</h4>
+                    <h4>Employee Tasks</h4>
                 </div>
 
                 <div class="nav-right">
@@ -111,7 +110,7 @@ $conn = Database::$connection;
             <!-- Task View Buttons -->
             <div class="btn-group me-3 mb-3">
                 <button class="btn btn-primary task-view-btn active" data-view="employee-tasks">
-                    <i class="fas fa-tasks me-1"></i>Pending For Approval
+                    <i class="fas fa-tasks me-1"></i>Employee Tasks
                 </button>
                 <button class="btn btn-outline-success task-view-btn" data-view="approved-tasks">
                     <i class="fas fa-check-circle me-1"></i>Approved Tasks
@@ -346,6 +345,26 @@ $conn = Database::$connection;
         </button>
     </div>
 
+    <!-- Task Details Modal -->
+    <div class="modal fade" id="taskDetailsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Task Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="taskDetailsContent">
+                    <div class="text-center py-3">
+                        <i class="fas fa-spinner fa-spin me-2"></i>Loading task details...
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
     <!-- Need Changes Modal -->
     <div class="modal fade" id="needChangesModal" tabindex="-1">
         <div class="modal-dialog">
@@ -371,8 +390,7 @@ $conn = Database::$connection;
         </div>
     </div>
 
-    
-    <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
 
     <script>
@@ -587,6 +605,110 @@ $conn = Database::$connection;
                 alert('Error approving task: ' + error.message);
             }
         }
+        
+        // Load task details
+        async function loadTaskDetails(taskId) {
+            try {
+                const response = await fetch(`get_employee_tasks.php?task_id=${taskId}`);
+                const result = await response.json();
+                
+                if (result.success && result.task) {
+                    const task = result.task;
+                    const content = document.getElementById('taskDetailsContent');
+                    
+                    // Create detailed view similar to employee-create-task.php
+                    content.innerHTML = `
+                        <div class="task-details">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Task Title</label>
+                                    <p class="mb-0">\${task.title || 'N/A'}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">KPI Category</label>
+                                    <p class="mb-0">
+                                        <span class="badge bg-primary">\${task.category_key || 'N/A'}</span>
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Start Date</label>
+                                    <p class="mb-0">\${task.start_date || 'N/A'}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Due Date</label>
+                                    <p class="mb-0">\${task.due_date || 'N/A'}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Description</label>
+                                <p class="mb-0">\${task.description || 'N/A'}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Objectives</label>
+                                <p class="mb-0">\${task.objectives || 'N/A'}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Expected Outcomes</label>
+                                <p class="mb-0">\${task.expected_outcomes || 'N/A'}</p>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Priority</label>
+                                    <p class="mb-0">
+                                        <span class="badge bg-\${task.priority === 'high' ? 'danger' : task.priority === 'medium' ? 'warning' : 'success'}">
+                                            \${task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'N/A'}
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Status</label>
+                                    <p class="mb-0">
+                                        <span class="badge bg-\${task.status === 'pending_approval' ? 'warning' : task.status === 'approved' ? 'success' : 'secondary'}">
+                                            \${task.status ? task.status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A'}
+                                        </span>
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Created At</label>
+                                <p class="mb-0">\${task.created_at || 'N/A'}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Last Updated</label>
+                                <p class="mb-0">\${task.updated_at || 'N/A'}</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Show the modal
+                    new bootstrap.Modal(document.getElementById('taskDetailsModal')).show();
+                } else {
+                    document.getElementById('taskDetailsContent').innerHTML = '<div class="alert alert-danger">Failed to load task details</div>';
+                    new bootstrap.Modal(document.getElementById('taskDetailsModal')).show();
+                }
+            } catch (error) {
+                console.error('Error loading task details:', error);
+                document.getElementById('taskDetailsContent').innerHTML = '<div class="alert alert-danger">Error loading task details</div>';
+                new bootstrap.Modal(document.getElementById('taskDetailsModal')).show();
+            }
+        }
+        
+        // Add event listeners for view details buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.view-details')) {
+                const taskId = e.target.closest('.view-details').getAttribute('data-task-id');
+                loadTaskDetails(taskId);
+            }
+        });
         
         // Send changes request
         document.getElementById('sendChangesBtn').addEventListener('click', async function() {

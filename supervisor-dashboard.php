@@ -6,10 +6,39 @@ $user = checkUserSession(2); // Supervisor role only
 
 // Fetch real dashboard data
 Database::setupConnection();
-$employeeCount = Database::search("SELECT COUNT(*) as count FROM users WHERE role_id = 3 AND status_id = 1")->fetch_assoc()['count'];
-$totalTasks = Database::search("SELECT COUNT(*) as count FROM tasks")->fetch_assoc()['count'];
-$pendingTasks = Database::search("SELECT COUNT(*) as count FROM tasks WHERE status = 'pending_approval'")->fetch_assoc()['count'];
-$avgProgress = rand(50, 85); // Mock value for now
+$mysqli = Database::$connection;
+
+// Total Employees (active employees only)
+$employeeStmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE role_id = 3 AND status_id = 1");
+$employeeStmt->execute();
+$employeeResult = $employeeStmt->get_result();
+$employeeCount = $employeeResult->fetch_assoc()['count'];
+$employeeStmt->close();
+
+// Total Tasks
+$totalTasksStmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks");
+$totalTasksStmt->execute();
+$totalTasksResult = $totalTasksStmt->get_result();
+$totalTasks = $totalTasksResult->fetch_assoc()['count'];
+$totalTasksStmt->close();
+
+// Average Progress for all employees for current month
+$currentMonth = date('Y-m');
+$avgProgressStmt = $mysqli->prepare("SELECT AVG(progress_percentage) as avg_progress FROM monthly_progress WHERE DATE_FORMAT(created_at, '%Y-%m') = ?");
+$avgProgressStmt->bind_param('s', $currentMonth);
+$avgProgressStmt->execute();
+$avgProgressResult = $avgProgressStmt->get_result();
+$avgProgressRow = $avgProgressResult->fetch_assoc();
+$avgProgress = $avgProgressRow['avg_progress'] ? round($avgProgressRow['avg_progress'], 1) : 0;
+$avgProgressStmt->close();
+
+// Need Attention (Employees with "Poor" monthly progress for current month)
+$needAttentionStmt = $mysqli->prepare("SELECT COUNT(DISTINCT user_id) as count FROM monthly_progress WHERE DATE_FORMAT(created_at, '%Y-%m') = ? AND progress_percentage < 50");
+$needAttentionStmt->bind_param('s', $currentMonth);
+$needAttentionStmt->execute();
+$needAttentionResult = $needAttentionStmt->get_result();
+$needAttention = $needAttentionResult->fetch_assoc()['count'];
+$needAttentionStmt->close();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -18,10 +47,8 @@ $avgProgress = rand(50, 85); // Mock value for now
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Supervisor Dashboard</title>
- 
-    <link href="reso/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <link href="reso/css/fontawesome/css/all.min.css" rel="stylesheet">
-
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
 </head>
 
@@ -45,11 +72,11 @@ $avgProgress = rand(50, 85); // Mock value for now
                     </a></li>
                 <li><a href="supervisor-employee-tasks.php">
                         <i class="fas fa-tasks"></i>
-                        <span>Field Officer Tasks</span>
+                        <span>Employee Tasks</span>
                     </a></li>
                 <li><a href="supervisor-employee-progress.php">
                         <i class="fas fa-chart-line"></i>
-                        <span>Field Officer Progress</span>
+                        <span>Employee Progress</span>
                     </a></li>
                 <li><a href="supervisor-reports.php">
                         <i class="fas fa-file-alt"></i>
@@ -132,7 +159,7 @@ $avgProgress = rand(50, 85); // Mock value for now
                                 <i class="fas fa-users"></i>
                             </div>
                             <div class="stat-number text-primary" id="employeeCount"><?php echo $employeeCount; ?></div>
-                            <div class="stat-label">Total Field Officers</div>
+                            <div class="stat-label">Total Employees</div>
                         </div>
                     </div>
 
@@ -161,63 +188,17 @@ $avgProgress = rand(50, 85); // Mock value for now
                             <div class="stat-icon text-warning">
                                 <i class="fas fa-exclamation-circle"></i>
                             </div>
-                            <div class="stat-number text-warning"><?php echo $pendingTasks; ?></div>
+                            <div class="stat-number text-warning"><?php echo $needAttention; ?></div>
                             <div class="stat-label">Need Attention</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="row">
-                    <!-- Team Performance Bar Chart -->
-                    <div class="col-lg-8 mb-4">
-                        <div class="dashboard-card slide-in-right" style="animation-delay: 0.5s;">
-                            <h5 class="mb-3">
-                                <i class="fas fa-chart-bar text-primary me-2"></i>
-                                Team Performance Overview
-                            </h5>
-                            <div class="chart-container">
-                                <div class="chart-placeholder">
-                                    <i class="fas fa-chart-bar fa-4x text-primary mb-3"></i>
-                                    <h5 class="text-muted">Team Performance Chart</h5>
-                                    <p class="text-muted">Visual representation of team productivity metrics</p>
-                                    <!-- Sample performance bars -->
-                                    <div class="row text-center mt-4">
-                                        <div class="col">
-                                            <div class="mb-2">Sarah</div>
-                                            <div class="progress" style="height: 100px; writing-mode: bt-lr;">
-                                                <div class="progress-bar bg-success" style="width: 85%"></div>
-                                            </div>
-                                            <small>85%</small>
-                                        </div>
-                                        <div class="col">
-                                            <div class="mb-2">John</div>
-                                            <div class="progress" style="height: 100px;">
-                                                <div class="progress-bar bg-info" style="width: 72%"></div>
-                                            </div>
-                                            <small>72%</small>
-                                        </div>
-                                        <div class="col">
-                                            <div class="mb-2">Emily</div>
-                                            <div class="progress" style="height: 100px;">
-                                                <div class="progress-bar bg-warning" style="width: 65%"></div>
-                                            </div>
-                                            <small>65%</small>
-                                        </div>
-                                        <div class="col">
-                                            <div class="mb-2">David</div>
-                                            <div class="progress" style="height: 100px;">
-                                                <div class="progress-bar bg-primary" style="width: 78%"></div>
-                                            </div>
-                                            <small>78%</small>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    
 
                     <!-- Calendar -->
-                    <div class="col-lg-4 mb-4">
+                    <div class="col-lg-8 mb-4">
                         <div class="dashboard-card slide-in-right" style="animation-delay: 0.6s;">
                             <h5 class="mb-3">
                                 <i class="fas fa-calendar text-success me-2"></i>
@@ -247,39 +228,13 @@ $avgProgress = rand(50, 85); // Mock value for now
                             <h5 class="mb-3">
                                 <i class="fas fa-history text-info me-2"></i>
                                 Recent Activity
+                                <button class="btn btn-sm btn-outline-primary float-end" id="refreshActivityBtn" title="Refresh">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
                             </h5>
-                            <div class="list-group list-group-flush">
-                                <div
-                                    class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-user-plus text-success me-2"></i>
-                                        New employee "Michael Johnson" registered
-                                    </div>
-                                    <small class="text-muted">5 min ago</small>
-                                </div>
-                                <div
-                                    class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-tasks text-warning me-2"></i>
-                                        3 tasks pending review
-                                    </div>
-                                    <small class="text-muted">15 min ago</small>
-                                </div>
-                                <div
-                                    class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-chart-line text-info me-2"></i>
-                                        Monthly report generated
-                                    </div>
-                                    <small class="text-muted">1 hour ago</small>
-                                </div>
-                                <div
-                                    class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-bell text-danger me-2"></i>
-                                        System maintenance scheduled
-                                    </div>
-                                    <small class="text-muted">2 hours ago</small>
+                            <div class="list-group list-group-flush" id="recentActivityList">
+                                <div class="text-center py-3" id="activityLoader">
+                                    <i class="fas fa-spinner fa-spin me-2"></i>Loading recent activity...
                                 </div>
                             </div>
                         </div>
@@ -301,7 +256,7 @@ $avgProgress = rand(50, 85); // Mock value for now
                                 <a href="supervisor-reports.php" class="btn btn-outline-info">
                                     <i class="fas fa-file-alt me-2"></i>Generate Reports
                                 </a>
-                                <button class="btn btn-outline-warning">
+                                <button class="btn btn-outline-warning" id="notificationsBtn">
                                     <i class="fas fa-bell me-2"></i>Notifications
                                 </button>
                             </div>
@@ -320,7 +275,7 @@ $avgProgress = rand(50, 85); // Mock value for now
             loginAt: Date.now()
         };
     </script>
-    <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
     <script src="best_employee_popup.js"></script>
     
@@ -331,6 +286,65 @@ $avgProgress = rand(50, 85); // Mock value for now
             // For now, we'll just show an alert
             alert('Calendar would update to ' + month + '/' + year + ' in a full implementation');
         }
+        
+        // Load recent activity
+        async function loadRecentActivity() {
+            const loader = document.getElementById('activityLoader');
+            loader.style.display = 'block';
+            
+            try {
+                const response = await fetch('api_system_activity.php');
+                const data = await response.json();
+                
+                if (data.success && data.activities) {
+                    const activityList = document.getElementById('recentActivityList');
+                    activityList.innerHTML = '';
+                    
+                    data.activities.forEach(activity => {
+                        const activityItem = document.createElement('div');
+                        activityItem.className = 'list-group-item d-flex justify-content-between align-items-center border-0 px-0';
+                        activityItem.innerHTML = `
+                            <div>
+                                <i class="\${activity.icon} \${activity.color} me-2"></i>
+                                \${activity.message}
+                            </div>
+                            <small class="text-muted">\${activity.time}</small>
+                        `;
+                        activityList.appendChild(activityItem);
+                    });
+                    
+                    if (data.activities.length === 0) {
+                        activityList.innerHTML = '<div class="list-group-item border-0 px-0 text-center text-muted">No recent activity</div>';
+                    }
+                } else {
+                    document.getElementById('recentActivityList').innerHTML = '<div class="list-group-item border-0 px-0 text-center text-danger">Failed to load activity</div>';
+                }
+            } catch (error) {
+                console.error('Error loading recent activity:', error);
+                document.getElementById('recentActivityList').innerHTML = '<div class="list-group-item border-0 px-0 text-center text-danger">Error loading activity</div>';
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+        
+        // Auto-refresh recent activity every 30 seconds
+        setInterval(loadRecentActivity, 30000);
+        
+        // Initial load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRecentActivity();
+            
+            // Add click event to refresh button
+            document.getElementById('refreshActivityBtn').addEventListener('click', function() {
+                loadRecentActivity();
+            });
+            
+            // Add click event to notifications button
+            document.getElementById('notificationsBtn').addEventListener('click', function() {
+                // Redirect to notifications page
+                window.location.href = 'admin_manage_notifications.php';
+            });
+        });
     </script>
     
     <?php include 'footer.php'; ?>
