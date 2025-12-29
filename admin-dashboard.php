@@ -193,46 +193,7 @@ $systemUptime = rand(70, 95);
 
                 <!-- Recent Activity & System Status -->
                 <div class="row">
-                    <div class="col-lg-8 mb-4">
-                        <div class="dashboard-card">
-                            <h5 class="mb-3">
-                                <i class="fas fa-history text-info me-2"></i>
-                                Recent Activity
-                            </h5>
-                            <div class="list-group list-group-flush">
-                                <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-user-plus text-success me-2"></i>
-                                        New user "Robert Chen" registered
-                                    </div>
-                                    <small class="text-muted">2 min ago</small>
-                                </div>
-                                <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-database text-warning me-2"></i>
-                                        Database backup completed
-                                    </div>
-                                    <small class="text-muted">15 min ago</small>
-                                </div>
-                                <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-shield-alt text-info me-2"></i>
-                                        Security scan performed
-                                    </div>
-                                    <small class="text-muted">1 hour ago</small>
-                                </div>
-                                <div class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-cog text-primary me-2"></i>
-                                        System settings updated
-                                    </div>
-                                    <small class="text-muted">2 hours ago</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 mb-4">
+                    <div class="col-lg-4 mb-4 offset-lg-4">
                         <div class="dashboard-card">
                             <h5 class="mb-3">
                                 <i class="fas fa-server text-primary me-2"></i>

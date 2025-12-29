@@ -267,24 +267,7 @@ if ($tableCheck && $tableCheck->num_rows > 0) {
 
                 <!-- Recent Activity & Quick Actions -->
                 <div class="row">
-                    <div class="col-lg-8 mb-4">
-                        <div class="dashboard-card slide-in-left" style="animation-delay: 0.7s;">
-                            <h5 class="mb-3">
-                                <i class="fas fa-history text-info me-2"></i>
-                                Recent Activity
-                                <button class="btn btn-sm btn-outline-primary float-end" id="refreshActivityBtn" title="Refresh">
-                                    <i class="fas fa-sync-alt"></i>
-                                </button>
-                            </h5>
-                            <div class="list-group list-group-flush" id="recentActivityList">
-                                <div class="text-center py-3" id="activityLoader">
-                                    <i class="fas fa-spinner fa-spin me-2"></i>Loading recent activity...
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 mb-4">
+                    <div class="col-lg-4 mb-4 offset-lg-4">
                         <div class="dashboard-card slide-in-right" style="animation-delay: 0.8s;">
                             <h5 class="mb-3">
                                 <i class="fas fa-rocket text-primary me-2"></i>
@@ -319,7 +302,7 @@ if ($tableCheck && $tableCheck->num_rows > 0) {
             loginAt: Date.now()
         };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
     <script src="script.js"></script>
     <script src="best_employee_popup.js"></script>
     

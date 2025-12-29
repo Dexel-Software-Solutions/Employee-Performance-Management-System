@@ -167,44 +167,44 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">First Name</label>
-                        <input type="text" class="form-control" id="firstName" value="<?= htmlspecialchars($user['first_name']); ?>" required>
+                        <input type="text" class="form-control" id="firstName" value="<?= htmlspecialchars($user['first_name']); ?>" disabled>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Last Name</label>
-                        <input type="text" class="form-control" id="lastName" value="<?= htmlspecialchars($user['last_name']); ?>" required>
+                        <input type="text" class="form-control" id="lastName" value="<?= htmlspecialchars($user['last_name']); ?>" disabled>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">NIC</label>
-                        <input type="text" class="form-control" id="nic" value="<?= htmlspecialchars($user['nic']); ?>">
+                        <input type="text" class="form-control" id="nic" value="<?= htmlspecialchars($user['nic']); ?>" disabled>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" value="<?= htmlspecialchars($user['email']); ?>" required>
+                        <input type="email" class="form-control" id="email" value="<?= htmlspecialchars($user['email']); ?>" disabled>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Ministry</label>
-                        <input type="text" class="form-control" id="ministry" value="<?= htmlspecialchars($user['ministry']); ?>">
+                        <input type="text" class="form-control" id="ministry" value="<?= htmlspecialchars($user['ministry']); ?>" disabled>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Department</label>
-                        <input type="text" class="form-control" id="department" value="<?= htmlspecialchars($user['department']); ?>">
+                        <input type="text" class="form-control" id="department" value="<?= htmlspecialchars($user['department']); ?>" disabled>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">WhatsApp Number</label>
-                        <input type="tel" class="form-control" id="whatsappNumber" value="<?= htmlspecialchars($user['whatsapp_number']); ?>">
+                        <input type="tel" class="form-control" id="whatsappNumber" value="<?= htmlspecialchars($user['whatsapp_number']); ?>" disabled>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Other Number</label>
-                        <input type="tel" class="form-control" id="otherNumber" value="<?= htmlspecialchars($user['other_number']); ?>">
+                        <input type="tel" class="form-control" id="otherNumber" value="<?= htmlspecialchars($user['other_number']); ?>" disabled>
                     </div>
                 </div>
 
@@ -233,11 +233,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     </div>
                 </div>
 
-                <div class="text-center mt-4">
-                    <button type="submit" class="btn btn-primary btn-lg">
-                        <i class="fas fa-save me-2"></i>Update Profile
-                    </button>
-                </div>
+                
             </form>
             
             <hr class="my-4">

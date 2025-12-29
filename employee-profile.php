@@ -169,63 +169,60 @@ $stmt->close();
                                             <div class="row">
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">First Name</label>
-                                                    <input type="text" class="form-control" id="firstName" value="<?php echo htmlspecialchars($user['first_name']); ?>" required>
+                                                    <input type="text" class="form-control" id="firstName" value="<?php echo htmlspecialchars($user['first_name']); ?>" disabled>
                                                 </div>
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">Last Name</label>
-                                                    <input type="text" class="form-control" id="lastName" value="<?php echo htmlspecialchars($user['last_name']); ?>" required>
+                                                    <input type="text" class="form-control" id="lastName" value="<?php echo htmlspecialchars($user['last_name']); ?>" disabled>
                                                 </div>
                                             </div>
                                             
                                             <div class="row">
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">Username</label>
-                                                    <input type="text" class="form-control" value="<?php echo htmlspecialchars($user['username']); ?>" readonly>
+                                                    <input type="text" class="form-control" value="<?php echo htmlspecialchars($user['username']); ?>" disabled>
                                                     <small class="text-muted">Cannot be changed</small>
                                                 </div>
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">Email</label>
-                                                    <input type="email" class="form-control" id="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
+                                                    <input type="email" class="form-control" id="email" value="<?php echo htmlspecialchars($user['email']); ?>" disabled>
                                                 </div>
                                             </div>
 
                                             <div class="row">
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">NIC</label>
-                                                    <input type="text" class="form-control" id="nic" value="<?php echo htmlspecialchars($additionalInfo['nic'] ?? ''); ?>">
+                                                    <input type="text" class="form-control" id="nic" value="<?php echo htmlspecialchars($additionalInfo['nic'] ?? ''); ?>" disabled>
                                                 </div>
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">Role</label>
-                                                    <input type="text" class="form-control" value="Field Officer" readonly>
+                                                    <input type="text" class="form-control" value="Field Officer" disabled>
                                                 </div>
                                             </div>
 
                                             <div class="row">
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">Ministry</label>
-                                                    <input type="text" class="form-control" id="ministry" value="<?php echo htmlspecialchars($additionalInfo['ministry'] ?? ''); ?>">
+                                                    <input type="text" class="form-control" id="ministry" value="<?php echo htmlspecialchars($additionalInfo['ministry'] ?? ''); ?>" disabled>
                                                 </div>
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">Department</label>
-                                                    <input type="text" class="form-control" id="department" value="<?php echo htmlspecialchars($additionalInfo['department'] ?? ''); ?>">
+                                                    <input type="text" class="form-control" id="department" value="<?php echo htmlspecialchars($additionalInfo['department'] ?? ''); ?>" disabled>
                                                 </div>
                                             </div>
 
                                             <div class="row">
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">WhatsApp Number</label>
-                                                    <input type="tel" class="form-control" id="whatsappNumber" value="<?php echo htmlspecialchars($additionalInfo['whatsapp_number'] ?? ''); ?>">
+                                                    <input type="tel" class="form-control" id="whatsappNumber" value="<?php echo htmlspecialchars($additionalInfo['whatsapp_number'] ?? ''); ?>" disabled>
                                                 </div>
                                                 <div class="col-md-6 mb-3">
                                                     <label class="form-label">Other Number</label>
-                                                    <input type="tel" class="form-control" id="otherNumber" value="<?php echo htmlspecialchars($additionalInfo['other_number'] ?? ''); ?>">
+                                                    <input type="tel" class="form-control" id="otherNumber" value="<?php echo htmlspecialchars($additionalInfo['other_number'] ?? ''); ?>" disabled>
                                                 </div>
                                             </div>
 
                                             <div class="d-flex gap-2">
-                                                <button type="submit" class="btn btn-primary">
-                                                    <i class="fas fa-save me-2"></i>Update Profile
-                                                </button>
                                                 <a href="employee-dashboard.php" class="btn btn-secondary">
                                                     <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
                                                 </a>

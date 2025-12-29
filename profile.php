@@ -123,41 +123,38 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
                                     <div class="row">
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">First Name</label>
-                                            <input type="text" class="form-control" id="firstName" value="<?php echo htmlspecialchars($user['first_name']); ?>" required>
+                                            <input type="text" class="form-control" id="firstName" value="<?php echo htmlspecialchars($user['first_name']); ?>" disabled>
                                         </div>
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">Last Name</label>
-                                            <input type="text" class="form-control" id="lastName" value="<?php echo htmlspecialchars($user['last_name']); ?>" required>
+                                            <input type="text" class="form-control" id="lastName" value="<?php echo htmlspecialchars($user['last_name']); ?>" disabled>
                                         </div>
                                     </div>
                                     
                                     <div class="row">
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">Username</label>
-                                            <input type="text" class="form-control" value="<?php echo htmlspecialchars($user['username']); ?>" readonly>
+                                            <input type="text" class="form-control" value="<?php echo htmlspecialchars($user['username']); ?>" disabled>
                                             <small class="text-muted">Cannot be changed</small>
                                         </div>
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">Email</label>
-                                            <input type="email" class="form-control" id="email" value="<?php echo htmlspecialchars($user['email']); ?>" required>
+                                            <input type="email" class="form-control" id="email" value="<?php echo htmlspecialchars($user['email']); ?>" disabled>
                                         </div>
                                     </div>
 
                                     <div class="row">
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">Role</label>
-                                            <input type="text" class="form-control" value="<?php echo htmlspecialchars($roleName); ?>" readonly>
+                                            <input type="text" class="form-control" value="<?php echo htmlspecialchars($roleName); ?>" disabled>
                                         </div>
                                         <div class="col-md-6 mb-3">
                                             <label class="form-label">Member Since</label>
-                                            <input type="text" class="form-control" value="<?php echo date('F j, Y'); ?>" readonly>
+                                            <input type="text" class="form-control" value="<?php echo date('F j, Y'); ?>" disabled>
                                         </div>
                                     </div>
 
                                     <div class="d-flex gap-2">
-                                        <button type="submit" class="btn btn-primary">
-                                            <i class="fas fa-save me-2"></i>Update Profile
-                                        </button>
                                         <a href="<?php echo $user['role_id'] == 1 ? 'admin' : ($user['role_id'] == 2 ? 'supervisor' : 'employee'); ?>-dashboard.php" class="btn btn-secondary">
                                             <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
                                         </a>

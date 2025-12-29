@@ -213,50 +213,7 @@ $progressPercent = $totalTasks > 0 ? round(($completedTasks / $totalTasks) * 100
 
                 <!-- Recent Activity & Quick Actions -->
                 <div class="row">
-                    <div class="col-lg-8 mb-4">
-                        <div class="dashboard-card slide-in-right" style="animation-delay: 0.6s;">
-                            <h5 class="mb-3">
-                                <i class="fas fa-history text-info me-2"></i>
-                                Recent Activity
-                            </h5>
-                            <div class="list-group list-group-flush">
-                                <div
-                                    class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-plus-circle text-success me-2"></i>
-                                        Task "Website Redesign" created
-                                    </div>
-                                    <small class="text-muted">10 min ago</small>
-                                </div>
-                                <div
-                                    class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-check text-success me-2"></i>
-                                        Task "Database Backup" completed
-                                    </div>
-                                    <small class="text-muted">2 hours ago</small>
-                                </div>
-                                <div
-                                    class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-star text-warning me-2"></i>
-                                        Received 8/10 rating for "Report Writing"
-                                    </div>
-                                    <small class="text-muted">Yesterday</small>
-                                </div>
-                                <div
-                                    class="list-group-item d-flex justify-content-between align-items-center border-0 px-0">
-                                    <div>
-                                        <i class="fas fa-upload text-info me-2"></i>
-                                        Evidence submitted for "Meeting Minutes"
-                                    </div>
-                                    <small class="text-muted">2 days ago</small>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-4 mb-4">
+                    <div class="col-lg-4 mb-4 offset-lg-4">
                         <div class="dashboard-card slide-in-right" style="animation-delay: 0.7s;">
                             <h5 class="mb-3">
                                 <i class="fas fa-rocket text-primary me-2"></i>
