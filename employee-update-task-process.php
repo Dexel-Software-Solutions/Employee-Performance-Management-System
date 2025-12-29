@@ -56,12 +56,12 @@ try {
         exit;
     }
     
-    // Combine location and venue with description
-    $fullDescription = "Location: {$location}\nVenue: {$venue}\n\n{$description}";
+    // Keep only the original description without additional fields
+    $fullDescription = $description;
     
     // Update task using prepared statement
-    $stmt = $conn->prepare("UPDATE tasks SET title = ?, description = ?, kpi_category_id = ?, start_date = ?, end_date = ?, updated_at = NOW() WHERE id = ? AND assigned_by_user_id = ?");
-    $stmt->bind_param("ssissii", $title, $fullDescription, $kpi_category_id, $start_datetime, $end_datetime, $task_id, $user_id);
+    $stmt = $conn->prepare("UPDATE tasks SET title = ?, description = ?, kpi_category_id = ?, location = ?, venue = ?, task_date = ?, start_time = ?, end_time = ?, updated_at = NOW() WHERE id = ? AND assigned_by_user_id = ?");
+    $stmt->bind_param("ssssssssii", $title, $fullDescription, $kpi_category_id, $location, $venue, $task_date, $start_time, $end_time, $task_id, $user_id);
     
     if ($stmt->execute()) {
         echo json_encode(["success" => true, "message" => "Task updated successfully!"]);
