@@ -189,19 +189,49 @@ $districts = [
                                     <div class="col-md-4 mb-3">
                                         <label for="taskDate" class="form-label">Date *</label>
                                         <input type="date" class="form-control" id="taskDate" 
-                                               value="<?php echo $task['start_date'] ? htmlspecialchars(date('Y-m-d', strtotime($task['start_date']))) : ''; ?>" required>
+                                               value="<?php 
+                                        $startDate = $task['start_date'] ?? '';
+                                        $formattedDate = '';
+                                        if ($startDate) {
+                                            $dateObj = DateTime::createFromFormat('Y-m-d H:i:s', $startDate);
+                                            if (!$dateObj) {
+                                                $dateObj = new DateTime($startDate);
+                                            }
+                                            $formattedDate = $dateObj ? $dateObj->format('Y-m-d') : '';
+                                        }
+                                        echo htmlspecialchars($formattedDate); ?>" required>
                                     </div>
                                     
                                     <div class="col-md-4 mb-3">
                                         <label for="startTime" class="form-label">Start Time *</label>
                                         <input type="time" class="form-control" id="startTime" 
-                                               value="<?php echo $task['start_date'] ? htmlspecialchars(date('H:i', strtotime($task['start_date']))) : '00:00'; ?>" required>
+                                               value="<?php 
+                                        $startDate = $task['start_date'] ?? '';
+                                        $formattedTime = '00:00';
+                                        if ($startDate) {
+                                            $dateObj = DateTime::createFromFormat('Y-m-d H:i:s', $startDate);
+                                            if (!$dateObj) {
+                                                $dateObj = new DateTime($startDate);
+                                            }
+                                            $formattedTime = $dateObj ? $dateObj->format('H:i') : '00:00';
+                                        }
+                                        echo htmlspecialchars($formattedTime); ?>" required>
                                     </div>
                                     
                                     <div class="col-md-4 mb-3">
                                         <label for="endTime" class="form-label">End Time *</label>
                                         <input type="time" class="form-control" id="endTime" 
-                                               value="<?php echo $task['end_date'] ? htmlspecialchars(date('H:i', strtotime($task['end_date']))) : '01:00'; ?>" required>
+                                               value="<?php 
+                                        $endDate = $task['end_date'] ?? '';
+                                        $formattedTime = '01:00';
+                                        if ($endDate) {
+                                            $dateObj = DateTime::createFromFormat('Y-m-d H:i:s', $endDate);
+                                            if (!$dateObj) {
+                                                $dateObj = new DateTime($endDate);
+                                            }
+                                            $formattedTime = $dateObj ? $dateObj->format('H:i') : '01:00';
+                                        }
+                                        echo htmlspecialchars($formattedTime); ?>" required>
                                     </div>
                                 </div>
                                 
@@ -243,7 +273,7 @@ $districts = [
         <i class="fas fa-headset"></i>
     </button>
 
-        <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
+        <script src="reso/js/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
     <script>
         document.getElementById('editTaskForm').addEventListener('submit', function(e) {

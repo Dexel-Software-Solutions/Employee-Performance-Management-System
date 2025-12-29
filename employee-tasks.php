@@ -199,18 +199,17 @@ $conn = Database::$connection;
                                                         $review = $reviewResult->fetch_assoc();
                                                         $reviewStmt->close();
                                                         
-                                                        if ($review && !empty($review['comments'])): ?>
+                                                        // Check if task has been marked as needing changes
+                                                        $changesRequested = ($review && !empty($review['comments']));
+                                                        
+                                                        if ($changesRequested): ?>
                                                             <button class="btn btn-sm btn-danger need-changes-btn me-1" data-task-id="<?php echo $taskId; ?>" data-message="<?php echo htmlspecialchars($review['comments']); ?>">
                                                                 <i class="fas fa-exclamation-circle"></i> Need Changes
                                                             </button>
-                                                            <a href="employee-edit-task.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-warning">
-                                                                <i class="fas fa-edit"></i>
-                                                            </a>
-                                                        <?php else: ?>
-                                                            <a href="employee-edit-task.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-warning">
-                                                                <i class="fas fa-edit"></i>
-                                                            </a>
                                                         <?php endif; ?>
+                                                            <a href="employee-edit-task.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-warning">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
                                                     </td>
                                                 </tr>
                                                 <?php
@@ -422,13 +421,8 @@ $conn = Database::$connection;
                 return new bootstrap.Tooltip(tooltipTriggerEl)
             })
             
-            // Add event listener for need changes buttons
-            document.querySelectorAll('.need-changes-btn').forEach(button => {
-                button.addEventListener('click', function() {
-                    const message = this.getAttribute('data-message');
-                    alert('Changes Requested:\n\n' + message);
-                });
-            });
+            // Initialize need changes buttons
+            window.EmployeeSystem.initializeNeedChangesButtons();
         });
     </script>
     

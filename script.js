@@ -982,10 +982,22 @@ window.addEventListener('error', function(e) {
     showNotification('An error occurred. Please try again.', 'error');
 });
 
+// Function to handle need changes button clicks
+function initializeNeedChangesButtons() {
+    // Add event listener for need changes buttons
+    document.querySelectorAll('.need-changes-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const message = this.getAttribute('data-message');
+            alert('Changes Requested:\n\n' + message);
+        });
+    });
+}
+
 // Export functions for use in other scripts
 window.EmployeeSystem = {
     showNotification,
     validateForm,
     saveToLocalStorage,
-    getFromLocalStorage
+    getFromLocalStorage,
+    initializeNeedChangesButtons
 };
