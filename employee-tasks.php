@@ -426,6 +426,38 @@ $conn = Database::$connection;
         });
     </script>
     
+    <!-- Need Changes Message Modal -->
+    <div class="modal fade" id="needChangesModal" tabindex="-1" aria-labelledby="needChangesModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="needChangesModalLabel">Supervisor Feedback</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="changesMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Enhanced need changes functionality
+        document.querySelectorAll('.need-changes-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const message = this.getAttribute('data-message');
+                document.getElementById('changesMessage').textContent = message;
+                
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('needChangesModal'));
+                modal.show();
+            });
+        });
+    </script>
+    
     <?php include 'footer.php'; ?>
 </body>
 

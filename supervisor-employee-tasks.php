@@ -635,56 +635,78 @@ $conn = Database::$connection;
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">Task Title</label>
-                                    <p class="mb-0">\${task.title || 'N/A'}</p>
+                                    <p class="mb-0">` + (task.title || 'N/A') + `</p>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">KPI Category</label>
                                     <p class="mb-0">
-                                        <span class="badge bg-primary">\${task.category_key || 'N/A'}</span>
+                                        <span class="badge bg-primary">` + (task.category_key || 'N/A') + `</span>
                                     </p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Location</label>
+                                    <p class="mb-0">` + (task.location || 'N/A') + `</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Venue</label>
+                                    <p class="mb-0">` + (task.venue || 'N/A') + `</p>
                                 </div>
                             </div>
                             
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">Start Date</label>
-                                    <p class="mb-0">\${task.start_date || 'N/A'}</p>
+                                    <p class="mb-0">` + (task.start_date || 'N/A') + `</p>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">Due Date</label>
-                                    <p class="mb-0">\${task.due_date || 'N/A'}</p>
+                                    <p class="mb-0">` + (task.due_date || 'N/A') + `</p>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Start Time</label>
+                                    <p class="mb-0">` + (task.start_time || 'N/A') + `</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">End Time</label>
+                                    <p class="mb-0">` + (task.end_time || 'N/A') + `</p>
                                 </div>
                             </div>
                             
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Description</label>
-                                <p class="mb-0">\${task.description || 'N/A'}</p>
+                                <p class="mb-0">` + (task.description || 'N/A') + `</p>
                             </div>
                             
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Objectives</label>
-                                <p class="mb-0">\${task.objectives || 'N/A'}</p>
+                                <p class="mb-0">` + (task.objectives || 'N/A') + `</p>
                             </div>
                             
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Expected Outcomes</label>
-                                <p class="mb-0">\${task.expected_outcomes || 'N/A'}</p>
+                                <p class="mb-0">` + (task.expected_outcomes || 'N/A') + `</p>
                             </div>
                             
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">Priority</label>
                                     <p class="mb-0">
-                                        <span class="badge bg-\${task.priority === 'high' ? 'danger' : task.priority === 'medium' ? 'warning' : 'success'}">
-                                            \${task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'N/A'}
+                                        <span class="badge bg-` + (task.priority === 'high' ? 'danger' : task.priority === 'medium' ? 'warning' : 'success') + `">
+                                            ` + (task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'N/A') + `
                                         </span>
                                     </p>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold">Status</label>
                                     <p class="mb-0">
-                                        <span class="badge bg-\${task.status === 'pending_approval' ? 'warning' : task.status === 'approved' ? 'success' : 'secondary'}">
-                                            \${task.status ? task.status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A'}
+                                        <span class="badge bg-` + (task.status === 'pending_approval' ? 'warning' : task.status === 'approved' ? 'success' : 'secondary') + `">
+                                            ` + (task.status ? task.status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A') + `
                                         </span>
                                     </p>
                                 </div>
@@ -692,12 +714,12 @@ $conn = Database::$connection;
                             
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Created At</label>
-                                <p class="mb-0">\${task.created_at || 'N/A'}</p>
+                                <p class="mb-0">` + (task.created_at || 'N/A') + `</p>
                             </div>
                             
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Last Updated</label>
-                                <p class="mb-0">\${task.updated_at || 'N/A'}</p>
+                                <p class="mb-0">` + (task.updated_at || 'N/A') + `</p>
                             </div>
                         </div>
                     `;

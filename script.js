@@ -986,10 +986,25 @@ window.addEventListener('error', function(e) {
 function initializeNeedChangesButtons() {
     // Add event listener for need changes buttons
     document.querySelectorAll('.need-changes-btn').forEach(button => {
-        button.addEventListener('click', function() {
-            const message = this.getAttribute('data-message');
-            alert('Changes Requested:\n\n' + message);
-        });
+        // Don't add event listener if one already exists (to avoid duplicates)
+        if (!button.hasAttribute('data-initialized')) {
+            button.addEventListener('click', function() {
+                const message = this.getAttribute('data-message');
+                
+                // Check if modal exists
+                const modal = document.getElementById('needChangesModal');
+                if (modal) {
+                    document.getElementById('changesMessage').textContent = message;
+                    const bootstrapModal = new bootstrap.Modal(modal);
+                    bootstrapModal.show();
+                } else {
+                    // Fallback to alert if modal doesn't exist
+                    alert('Changes Requested:\n\n' + message);
+                }
+            });
+            
+            button.setAttribute('data-initialized', 'true');
+        }
     });
 }
 

@@ -11,7 +11,7 @@ try {
         $conn = Database::$connection;
         
         // Fetch specific task details
-        $stmt = $conn->prepare("SELECT t.id, t.title, t.description, t.objectives, t.expected_outcomes, t.start_date, t.deadline as due_date, t.priority, t.status, t.created_at, t.updated_at, k.category_key FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.id = ?");
+        $stmt = $conn->prepare("SELECT t.id, t.title, t.description, t.objectives, t.expected_outcomes, t.start_date, t.deadline as due_date, t.priority, t.status, t.created_at, t.updated_at, k.category_key, t.location, t.venue, t.start_time, t.end_time FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.id = ?");
         $stmt->bind_param("i", $taskId);
         $stmt->execute();
         $result = $stmt->get_result();
