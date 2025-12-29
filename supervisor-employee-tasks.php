@@ -658,12 +658,16 @@ $conn = Database::$connection;
                             
                             <div class="row mb-3">
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Start Date</label>
-                                    <p class="mb-0">` + (task.start_date || 'N/A') + `</p>
+                                    <label class="form-label fw-bold">Date</label>
+                                    <p class="mb-0">` + (task.due_date || 'N/A') + `</p>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Due Date</label>
-                                    <p class="mb-0">` + (task.due_date || 'N/A') + `</p>
+                                    <label class="form-label fw-bold">Priority</label>
+                                    <p class="mb-0">
+                                        <span class="badge bg-` + (task.priority === 'high' ? 'danger' : task.priority === 'medium' ? 'warning' : 'success') + `">
+                                            ` + (task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'N/A') + `
+                                        </span>
+                                    </p>
                                 </div>
                             </div>
                             
@@ -693,23 +697,13 @@ $conn = Database::$connection;
                                 <p class="mb-0">` + (task.expected_outcomes || 'N/A') + `</p>
                             </div>
                             
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">Priority</label>
-                                    <p class="mb-0">
-                                        <span class="badge bg-` + (task.priority === 'high' ? 'danger' : task.priority === 'medium' ? 'warning' : 'success') + `">
-                                            ` + (task.priority ? task.priority.charAt(0).toUpperCase() + task.priority.slice(1) : 'N/A') + `
-                                        </span>
-                                    </p>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label fw-bold">Status</label>
-                                    <p class="mb-0">
-                                        <span class="badge bg-` + (task.status === 'pending_approval' ? 'warning' : task.status === 'approved' ? 'success' : 'secondary') + `">
-                                            ` + (task.status ? task.status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A') + `
-                                        </span>
-                                    </p>
-                                </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Status</label>
+                                <p class="mb-0">
+                                    <span class="badge bg-` + (task.status === 'pending_approval' ? 'warning' : task.status === 'approved' ? 'success' : 'secondary') + `">
+                                        ` + (task.status ? task.status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'N/A') + `
+                                    </span>
+                                </p>
                             </div>
                             
                             <div class="mb-3">
