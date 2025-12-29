@@ -14,8 +14,8 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Profile - <?php echo htmlspecialchars($roleName); ?></title>
-    <link href="reso/css/bootstrap.min.css" rel="stylesheet">
-    <link href="reso/css/fontawesome.min.css" rel="stylesheet">
+    <link href="reso/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="reso/css/fontawesome/css/all.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
     <style>
         .profile-header {
@@ -195,26 +195,7 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
                             </div>
                         </div>
 
-                        <!-- Account Stats -->
-                        <div class="dashboard-card stat-card">
-                            <div class="card-header">
-                                <h5><i class="fas fa-chart-bar text-info me-2"></i>Account Stats</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <span>Last Login</span>
-                                    <span class="badge bg-primary">Today</span>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <span>Account Status</span>
-                                    <span class="badge bg-success">Active</span>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <span>Profile Completeness</span>
-                                    <span class="badge bg-info">95%</span>
-                                </div>
-                            </div>
-                        </div>
+                        
                     </div>
                 </div>
             </div>

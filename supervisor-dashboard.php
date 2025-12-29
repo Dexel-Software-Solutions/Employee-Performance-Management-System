@@ -93,7 +93,7 @@ if ($tableCheck && $tableCheck->num_rows > 0) {
     <link href="reso/css/bootstrap/css/bootstrap.min.css" rel="stylesheet">
     <link href="reso/css/fontawesome/css/all.min.css" rel="stylesheet">
     <link href="styles.css" rel="stylesheet">
-    <br/>
+    
 </head>
 
 <body>

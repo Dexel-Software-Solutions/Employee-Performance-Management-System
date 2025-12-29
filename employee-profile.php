@@ -260,6 +260,7 @@ $stmt->close();
                                                 <i class="fas fa-sync me-2"></i>Change Password
                                             </button>
                                         </form>
+                                        
                                     </div>
                                 </div>
 
