@@ -17,47 +17,91 @@ if ($type === 'progress') {
     $data = [];
     $headers = ['Employee Name', 'Department', 'Month', 'Overall Progress %', 'KPI 1 Progress', 'KPI 2 Progress', 'KPI 3 Progress', 'KPI 4 Progress', 'KPI 5 Progress', 'Tasks Completed', 'Tasks Total'];
     
-    $query = "
-        SELECT 
-            u.id,
-            CONCAT(u.first_name, ' ', u.last_name) as employee_name,
-            u.department,
-            DATE_FORMAT(ce.created_at, '%Y-%m') as month,
-            CEIL(
-                (COALESCE(ce.frugality, 0) + 
-                COALESCE(ce.productivity, 0) + 
-                COALESCE(ce.creativity, 0) + 
-                COALESCE(ce.responsibility, 0) + 
-                COALESCE(ce.teamwork, 0)) / 5 * 20
-            ) as overall_progress,
-            CEIL(COALESCE(ce.frugality, 0) * 20) as frugality_progress,
-            CEIL(COALESCE(ce.productivity, 0) * 20) as productivity_progress,
-            CEIL(COALESCE(ce.creativity, 0) * 20) as creativity_progress,
-            CEIL(COALESCE(ce.responsibility, 0) * 20) as responsibility_progress,
-            CEIL(COALESCE(ce.teamwork, 0) * 20) as teamwork_progress,
-            (SELECT COUNT(*) FROM tasks t WHERE t.assigned_by_user_id = u.id AND t.status = 'completed' AND DATE_FORMAT(t.created_at, '%Y-%m') = DATE_FORMAT(ce.created_at, '%Y-%m')) as tasks_completed,
-            (SELECT COUNT(*) FROM tasks t WHERE t.assigned_by_user_id = u.id AND DATE_FORMAT(t.created_at, '%Y-%m') = DATE_FORMAT(ce.created_at, '%Y-%m')) as tasks_total
-        FROM users u
-        LEFT JOIN competency_evaluations ce ON ce.user_id = u.id
-        WHERE u.role_id = 3
-    ";
+    // Check if competency_evaluations table exists
+    $tableCheck = $mysqli->query("SHOW TABLES LIKE 'competency_evaluations'");
+    
+    if ($tableCheck && $tableCheck->num_rows > 0) {
+        $query = "
+            SELECT 
+                u.id,
+                CONCAT(u.first_name, ' ', u.last_name) as employee_name,
+                u.department,
+                DATE_FORMAT(ce.created_at, '%Y-%m') as month,
+                CEIL(
+                    (COALESCE(ce.frugality, 0) + 
+                    COALESCE(ce.productivity, 0) + 
+                    COALESCE(ce.creativity, 0) + 
+                    COALESCE(ce.responsibility, 0) + 
+                    COALESCE(ce.teamwork, 0)) / 5 * 20
+                ) as overall_progress,
+                CEIL(COALESCE(ce.frugality, 0) * 20) as frugality_progress,
+                CEIL(COALESCE(ce.productivity, 0) * 20) as productivity_progress,
+                CEIL(COALESCE(ce.creativity, 0) * 20) as creativity_progress,
+                CEIL(COALESCE(ce.responsibility, 0) * 20) as responsibility_progress,
+                CEIL(COALESCE(ce.teamwork, 0) * 20) as teamwork_progress,
+                (SELECT COUNT(*) FROM tasks t WHERE t.assigned_by_user_id = u.id AND t.status = 'completed' AND DATE_FORMAT(t.created_at, '%Y-%m') = DATE_FORMAT(ce.created_at, '%Y-%m')) as tasks_completed,
+                (SELECT COUNT(*) FROM tasks t WHERE t.assigned_by_user_id = u.id AND DATE_FORMAT(t.created_at, '%Y-%m') = DATE_FORMAT(ce.created_at, '%Y-%m')) as tasks_total
+            FROM users u
+            LEFT JOIN competency_evaluations ce ON ce.user_id = u.id
+            WHERE u.role_id = 3
+        ";
+    } else {
+        // Fallback query without competency evaluations
+        $query = "
+            SELECT 
+                u.id,
+                CONCAT(u.first_name, ' ', u.last_name) as employee_name,
+                u.department,
+                DATE_FORMAT(t.created_at, '%Y-%m') as month,
+                0 as overall_progress,
+                0 as frugality_progress,
+                0 as productivity_progress,
+                0 as creativity_progress,
+                0 as responsibility_progress,
+                0 as teamwork_progress,
+                (SELECT COUNT(*) FROM tasks t2 WHERE t2.assigned_by_user_id = u.id AND t2.status = 'completed' AND DATE_FORMAT(t2.created_at, '%Y-%m') = DATE_FORMAT(t.created_at, '%Y-%m')) as tasks_completed,
+                (SELECT COUNT(*) FROM tasks t2 WHERE t2.assigned_by_user_id = u.id AND DATE_FORMAT(t2.created_at, '%Y-%m') = DATE_FORMAT(t.created_at, '%Y-%m')) as tasks_total
+            FROM users u
+            LEFT JOIN tasks t ON t.assigned_by_user_id = u.id
+            WHERE u.role_id = 3
+            GROUP BY u.id, u.first_name, u.last_name, u.department, DATE_FORMAT(t.created_at, '%Y-%m')
+        ";
+    }
     
     $params = [];
     $types = '';
     
-    if (!empty($fromDate)) {
-        $query .= " AND DATE(ce.created_at) >= ?";
-        $params[] = $fromDate;
-        $types .= 's';
+    if ($tableCheck && $tableCheck->num_rows > 0) {
+        // For competency evaluations query
+        if (!empty($fromDate)) {
+            $query .= " AND DATE(ce.created_at) >= ?";
+            $params[] = $fromDate;
+            $types .= 's';
+        }
+        
+        if (!empty($toDate)) {
+            $query .= " AND DATE(ce.created_at) <= ?";
+            $params[] = $toDate;
+            $types .= 's';
+        }
+        
+        $query .= " ORDER BY u.first_name, u.last_name, ce.created_at DESC";
+    } else {
+        // For fallback query
+        if (!empty($fromDate)) {
+            $query .= " AND DATE(t.created_at) >= ?";
+            $params[] = $fromDate;
+            $types .= 's';
+        }
+        
+        if (!empty($toDate)) {
+            $query .= " AND DATE(t.created_at) <= ?";
+            $params[] = $toDate;
+            $types .= 's';
+        }
+        
+        $query .= " ORDER BY u.first_name, u.last_name, t.created_at DESC";
     }
-    
-    if (!empty($toDate)) {
-        $query .= " AND DATE(ce.created_at) <= ?";
-        $params[] = $toDate;
-        $types .= 's';
-    }
-    
-    $query .= " ORDER BY u.first_name, u.last_name, ce.created_at DESC";
     
     $stmt = $mysqli->prepare($query);
     if (!empty($params)) {

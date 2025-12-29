@@ -1,18 +1,9 @@
-<?php
-require_once 'session_check.php';
-require_once 'connection.php';
-
-$user = checkUserSession(2); // Supervisor role only
-
-header('Content-Type: application/json');
-
-try {
-    Database::setupConnection();
-    $mysqli = Database::$connection;
+    // Check if monthly_progress table exists
+    $tableCheck = $mysqli->query("SHOW TABLES LIKE 'monthly_progress'");
     
-    // Fetch recent activities from various sources
-    $stmt = $mysqli->prepare("
-        SELECT 
+    if ($tableCheck && $tableCheck->num_rows > 0) {
+        // Fetch recent activities from various sources including monthly progress
+        $stmt = $mysqli->prepare("        SELECT 
             'fas fa-user-plus' as icon,
             'text-success' as color,
             CONCAT('New employee \"', u.first_name, ' ', u.last_name, '\" registered') as message,
@@ -57,8 +48,48 @@ try {
         
         ORDER BY timestamp DESC
         LIMIT 10
-    ");
-    $stmt->bind_param('i', $user['id']);
+        ");
+        $stmt->bind_param('i', $user['id']);
+    } else {
+        // Fetch recent activities without monthly progress
+        $stmt = $mysqli->prepare("        SELECT 
+            'fas fa-user-plus' as icon,
+            'text-success' as color,
+            CONCAT('New employee \"', u.first_name, ' ', u.last_name, '\" registered') as message,
+            created_at as timestamp
+        FROM users u 
+        WHERE u.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY) AND u.role_id = 3
+        AND u.created_by = ?
+        
+        UNION ALL
+        
+        SELECT 
+            'fas fa-tasks' as icon,
+            'text-warning' as color,
+            CONCAT('Task \"', t.title, '\" needs review') as message,
+            t.created_at as timestamp
+        FROM tasks t 
+        WHERE t.status = 'pending_approval' 
+        AND t.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+        
+        UNION ALL
+        
+        SELECT 
+            'fas fa-check-circle' as icon,
+            'text-info' as color,
+            CONCAT('Task \"', t.title, '\" has been approved') as message,
+            tr.created_at as timestamp
+        FROM task_reviews tr
+        JOIN tasks t ON tr.task_id = t.id
+        WHERE tr.status = 'approved' 
+        AND tr.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+        
+        ORDER BY timestamp DESC
+        LIMIT 10
+        ");
+        $stmt->bind_param('i', $user['id']);
+    }
+    
     $stmt->execute();
     $result = $stmt->get_result();
     
@@ -105,4 +136,3 @@ function formatDateTime($dateString) {
         return $minutes . ' minute' . ($minutes != 1 ? 's' : '') . ' ago';
     }
 }
-?>
