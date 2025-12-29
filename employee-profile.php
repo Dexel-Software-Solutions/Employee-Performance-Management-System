@@ -83,6 +83,7 @@ $stmt->close();
 
         <!-- Main Content -->
         <div class="main-content">
+            <div class="dashboard-content">
             <!-- Top Navigation -->
             <nav class="top-nav">
                 <div class="nav-left">
@@ -287,6 +288,7 @@ $stmt->close();
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </div>
 
@@ -295,8 +297,7 @@ $stmt->close();
         <i class="fas fa-headset"></i>
     </button>
 
-    <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="reso/js/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="script.js"></script>
     
     <script>
@@ -498,6 +499,21 @@ $stmt->close();
         }
     </script>
     
-    <?php include 'footer.php'; ?>
+    <!-- Support Button -->
+    <button class="support-btn" title="Contact Support">
+        <i class="fas fa-headset"></i>
+    </button>
+    
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col text-center py-3">
+                    <p class="mb-0">&copy; 2025 AG System. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
 </body>
 </html>

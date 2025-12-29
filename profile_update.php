@@ -19,10 +19,15 @@ try {
     $firstName = trim($input['firstName']);
     $lastName = trim($input['lastName']);
     $email = trim($input['email']);
+    $nic = trim($input['nic'] ?? '');
+    $ministry = trim($input['ministry'] ?? '');
+    $department = trim($input['department'] ?? '');
+    $whatsappNumber = trim($input['whatsappNumber'] ?? '');
+    $otherNumber = trim($input['otherNumber'] ?? '');
     $userId = $_SESSION['user_id'];
 
     if (empty($firstName) || empty($lastName) || empty($email)) {
-        throw new Exception('All fields are required');
+        throw new Exception('First name, last name, and email are required');
     }
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -31,8 +36,8 @@ try {
 
     Database::setupConnection();
     
-    $stmt = Database::$connection->prepare("UPDATE users SET first_name = ?, last_name = ?, email = ? WHERE id = ?");
-    $stmt->bind_param("sssi", $firstName, $lastName, $email, $userId);
+    $stmt = Database::$connection->prepare("UPDATE users SET first_name = ?, last_name = ?, email = ?, nic = ?, ministry = ?, department = ?, whatsapp_number = ?, other_number = ? WHERE id = ?");
+    $stmt->bind_param("ssssssssi", $firstName, $lastName, $email, $nic, $ministry, $department, $whatsappNumber, $otherNumber, $userId);
     
     if ($stmt->execute()) {
         $_SESSION['first_name'] = $firstName;

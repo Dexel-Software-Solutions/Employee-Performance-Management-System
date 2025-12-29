@@ -189,19 +189,19 @@ $districts = [
                                     <div class="col-md-4 mb-3">
                                         <label for="taskDate" class="form-label">Date *</label>
                                         <input type="date" class="form-control" id="taskDate" 
-                                               value="<?php echo htmlspecialchars(date('Y-m-d', strtotime($task['start_date']))); ?>" required>
+                                               value="<?php echo $task['start_date'] ? htmlspecialchars(date('Y-m-d', strtotime($task['start_date']))) : ''; ?>" required>
                                     </div>
                                     
                                     <div class="col-md-4 mb-3">
                                         <label for="startTime" class="form-label">Start Time *</label>
                                         <input type="time" class="form-control" id="startTime" 
-                                               value="<?php echo htmlspecialchars(date('H:i', strtotime($task['start_date']))); ?>" required>
+                                               value="<?php echo $task['start_date'] ? htmlspecialchars(date('H:i', strtotime($task['start_date']))) : '00:00'; ?>" required>
                                     </div>
                                     
                                     <div class="col-md-4 mb-3">
                                         <label for="endTime" class="form-label">End Time *</label>
                                         <input type="time" class="form-control" id="endTime" 
-                                               value="<?php echo htmlspecialchars(date('H:i', strtotime($task['end_date']))); ?>" required>
+                                               value="<?php echo $task['end_date'] ? htmlspecialchars(date('H:i', strtotime($task['end_date']))) : '01:00'; ?>" required>
                                     </div>
                                 </div>
                                 

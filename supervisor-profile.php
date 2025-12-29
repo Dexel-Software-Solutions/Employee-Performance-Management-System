@@ -93,6 +93,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     <!-- Main Content -->
     <div class="main-content">
+        <div class="dashboard-content">
         <!-- Top Navigation -->
         <nav class="top-nav">
             <div class="nav-left container-fluid" style=" display:flex; align-items: center;">
@@ -102,6 +103,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <h4>My Profile</h4>
             </div>
             <div class="nav-right">
+                <span class="nav-time" id="currentTime"></span>
                 <button class="nav-notification">
                     <i class="fas fa-bell"></i>
                     <span class="notification-badge">7</span>
@@ -115,8 +117,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <p class="user-name"><?php echo htmlspecialchars($user['first_name']); ?></p>
                         <p class="user-role">Supervisor</p>
                     </div>
-                    <img src="https://images.pexels.com/photos/927022/pexels-photo-927022.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
-                        alt="Profile" class="profile-img" id="profileToggle">
+                    <img src="profile_photo_display.php?user_id=<?= $user['id']; ?>" 
+                        alt="Profile" class="profile-img" id="profileToggle" onerror="this.src='https://ui-avatars.com/api/?name=<?= urlencode($user['first_name'] . '+' . $user['last_name']); ?>&size=100&background=random';">
                     <div class="profile-dropdown" id="profileDropdown">
                         <a href="supervisor-profile.php" class="active">
                             <i class="fas fa-user"></i> My Profile
@@ -161,48 +163,48 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
             </div>
 
-            <form method="POST">
+            <form id="profileForm" method="POST">
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">First Name</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['first_name']); ?>" disabled>
+                        <input type="text" class="form-control" id="firstName" value="<?= htmlspecialchars($user['first_name']); ?>" required>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Last Name</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['last_name']); ?>" disabled>
+                        <input type="text" class="form-control" id="lastName" value="<?= htmlspecialchars($user['last_name']); ?>" required>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">NIC</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['nic']); ?>" disabled>
+                        <input type="text" class="form-control" id="nic" value="<?= htmlspecialchars($user['nic']); ?>">
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Email</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['email']); ?>" disabled>
+                        <input type="email" class="form-control" id="email" value="<?= htmlspecialchars($user['email']); ?>" required>
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Ministry</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['ministry']); ?>" disabled>
+                        <input type="text" class="form-control" id="ministry" value="<?= htmlspecialchars($user['ministry']); ?>">
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Department</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['department']); ?>" disabled>
+                        <input type="text" class="form-control" id="department" value="<?= htmlspecialchars($user['department']); ?>">
                     </div>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label">WhatsApp Number</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['whatsapp_number']); ?>" disabled>
+                        <input type="tel" class="form-control" id="whatsappNumber" value="<?= htmlspecialchars($user['whatsapp_number']); ?>">
                     </div>
                     <div class="col-md-6 mb-3">
                         <label class="form-label">Other Number</label>
-                        <input type="text" class="form-control" value="<?= htmlspecialchars($user['other_number']); ?>" disabled>
+                        <input type="tel" class="form-control" id="otherNumber" value="<?= htmlspecialchars($user['other_number']); ?>">
                     </div>
                 </div>
 
@@ -233,20 +235,91 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 <div class="text-center mt-4">
                     <button type="submit" class="btn btn-primary btn-lg">
-                        <i class="fas fa-save me-2"></i>Save Changes
+                        <i class="fas fa-save me-2"></i>Update Profile
+                    </button>
+                </div>
+            </form>
+            
+            <hr class="my-4">
+            
+            <h5 class="mb-3"><i class="fas fa-key text-warning me-2"></i>Change Password</h5>
+            
+            <form id="passwordForm" method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" name="currentPassword" class="form-control">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">New Password</label>
+                        <input type="password" name="newPassword" class="form-control">
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-warning btn-lg">
+                        <i class="fas fa-sync me-2"></i>Change Password
                     </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
-</div>
+        </div>
+    </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
+<script src="reso/js/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="script.js"></script>
-
 <script>
+    // Initialize navigation functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        // Profile dropdown toggle
+        const profileToggle = document.getElementById('profileToggle');
+        const profileDropdown = document.getElementById('profileDropdown');
+        
+        if (profileToggle && profileDropdown) {
+            profileToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking elsewhere
+            document.addEventListener('click', function(e) {
+                if (!profileDropdown.contains(e.target) && e.target !== profileToggle) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+        }
+        
+        // Sidebar toggle functionality
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mobileSidebarToggle = document.getElementById('mobileSidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('collapsed');
+            });
+        }
+        
+        if (mobileSidebarToggle) {
+            mobileSidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('show');
+            });
+        }
+        
+        // Initialize time display
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleString();
+            document.getElementById('currentTime')?.textContent = timeString;
+        }
+        
+        updateTime();
+        setInterval(updateTime, 1000);
+    });
+    
     // Set up profile photo upload handlers
     document.getElementById('changePhotoBtn')?.addEventListener('click', function() {
         document.getElementById('profilePhotoInput').click();
@@ -344,8 +417,114 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             Swal.fire('Error', 'Failed to upload profile photo: ' + error.message, 'error');
         });
     }
+    
+    // Profile update handler
+    document.getElementById('profileForm')?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            firstName: document.getElementById('firstName').value.trim(),
+            lastName: document.getElementById('lastName').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            nic: document.getElementById('nic').value.trim(),
+            ministry: document.getElementById('ministry').value.trim(),
+            department: document.getElementById('department').value.trim(),
+            whatsappNumber: document.getElementById('whatsappNumber').value.trim(),
+            otherNumber: document.getElementById('otherNumber').value.trim()
+        };
+
+        // Validation
+        if (!formData.firstName || !formData.lastName || !formData.email) {
+            Swal.fire('Error', 'First name, last name, and email are required', 'error');
+            return;
+        }
+
+        if (!isValidEmail(formData.email)) {
+            Swal.fire('Error', 'Please enter a valid email address', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch('profile_update.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+            
+            if (result.success) {
+                Swal.fire('Success', 'Profile updated successfully!', 'success').then(() => {
+                    location.reload();
+                });
+            } else {
+                Swal.fire('Error', result.message, 'error');
+            }
+        } catch (error) {
+            Swal.fire('Error', 'Failed to update profile: ' + error.message, 'error');
+        }
+    });
+    
+    // Email validation helper
+    function isValidEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    }
+    
+    // Password change handler
+    document.getElementById('passwordForm')?.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const currentPassword = document.querySelector('input[name="currentPassword"]').value;
+        const newPassword = document.querySelector('input[name="newPassword"]').value;
+
+        // Validation
+        if (!currentPassword || !newPassword) {
+            Swal.fire('Error', 'Please fill in all password fields', 'error');
+            return;
+        }
+
+        if (newPassword.length < 6) {
+            Swal.fire('Error', 'New password must be at least 6 characters', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch('password_change.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({currentPassword, newPassword})
+            });
+
+            const result = await response.json();
+            
+            if (result.success) {
+                Swal.fire('Success', 'Password changed successfully!', 'success');
+                document.getElementById('passwordForm').reset();
+            } else {
+                Swal.fire('Error', result.message, 'error');
+            }
+        } catch (error) {
+            Swal.fire('Error', 'Failed to change password: ' + error.message, 'error');
+        }
+    });
 </script>
 
-<?php include 'footer.php'; ?>
+    <!-- Support Button -->
+    <button class="support-btn" title="Contact Support">
+        <i class="fas fa-headset"></i>
+    </button>
+    
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col text-center py-3">
+                    <p class="mb-0">&copy; 2025 AG System. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
 </body>
 </html>
