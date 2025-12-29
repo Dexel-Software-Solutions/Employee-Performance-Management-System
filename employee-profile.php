@@ -263,26 +263,7 @@ $stmt->close();
                                     </div>
                                 </div>
 
-                                <!-- Account Stats -->
-                                <div class="dashboard-card stat-card">
-                                    <div class="card-header">
-                                        <h5><i class="fas fa-chart-bar text-info me-2"></i>Account Stats</h5>
-                                    </div>
-                                    <div class="card-body">
-                                        <div class="d-flex justify-content-between align-items-center mb-3">
-                                            <span>Last Login</span>
-                                            <span class="badge bg-primary">Today</span>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center mb-3">
-                                            <span>Account Status</span>
-                                            <span class="badge bg-success">Active</span>
-                                        </div>
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span>Profile Completeness</span>
-                                            <span class="badge bg-info">95%</span>
-                                        </div>
-                                    </div>
-                                </div>
+                              
                             </div>
                         </div>
                     </div>

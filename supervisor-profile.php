@@ -268,9 +268,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </div>
     </div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="reso/js/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="script.js"></script>
+</div> <!-- Close main-content -->
+    </div> <!-- Close dashboard-container -->
+
+    <!-- Support Button -->
+    <button class="support-btn" title="Contact Support">
+        <i class="fas fa-headset"></i>
+    </button>
+    
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col text-center py-3">
+                    <p class="mb-0">&copy; 2025 AG System. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="reso/js/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
 <script>
     // Initialize navigation functionality
     document.addEventListener('DOMContentLoaded', function() {
@@ -515,6 +534,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <i class="fas fa-headset"></i>
     </button>
     
+    </div>
     <!-- Footer -->
     <footer class="dashboard-footer">
         <div class="container-fluid">

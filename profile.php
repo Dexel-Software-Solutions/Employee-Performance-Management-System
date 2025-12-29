@@ -65,6 +65,7 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
         </nav>
 
         <div class="main-content">
+            <div class="dashboard-content">
             <nav class="top-nav">
                 <div class="nav-left">
                     <h4>My Profile</h4>
@@ -217,8 +218,25 @@ $roleName = $roleNames[$user['role_id']] ?? 'Unknown';
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </div>
+
+    <!-- Support Button -->
+    <button class="support-btn" title="Contact Support">
+        <i class="fas fa-headset"></i>
+    </button>
+    
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col text-center py-3">
+                    <p class="mb-0">&copy; 2025 AG System. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
