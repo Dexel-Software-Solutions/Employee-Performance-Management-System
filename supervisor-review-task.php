@@ -45,7 +45,7 @@ if (isset($_GET['task_id'])) {
             'created_at' => date('Y-m-d H:i:s'),
             'employee_name' => 'John Doe',
             'employee_email' => 'john@company.com',
-            'role_name' => 'Field Officer'
+            'role_name' => 'Field Officer',
             'category_key' => 'Category A',
             'evidence_file' => 'sample_evidence.pdf',
             'evidence_description' => 'Task completion evidence',
