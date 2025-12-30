@@ -109,8 +109,9 @@ $full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name']);
                                             <th>ID</th>
                                             <th>Task Name</th>
                                             <th>KPI Category</th>
-                                            <th>Messages</th>
                                             <th>Rating</th>
+                                            <th>Comments</th>
+                                            <th>Reviewed Date</th>
                                         </tr>
                                     </thead>
                                     <tbody id="reviewedTasksTable">
@@ -212,16 +213,13 @@ $full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name']);
                         <td>${task.title}</td>
                         <td><span class="badge bg-primary">${task.category_key}</span></td>
                         <td>
-                            <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#messageModal" data-message="${task.message || 'No message provided'}">
-                                <i class="fas fa-envelope"></i>
-                            </button>
-                        </td>
-                        <td>
                             <div class="star-rating" data-rating="${rating}">
                                 ${stars}
                             </div>
                             <small class="text-muted d-block">${rating}/10</small>
                         </td>
+                        <td>${task.message || 'No comments provided'}</td>
+                        <td>${task.reviewed_at ? new Date(task.reviewed_at).toLocaleDateString() : 'N/A'}</td>
                     </tr>
                 `;
             });

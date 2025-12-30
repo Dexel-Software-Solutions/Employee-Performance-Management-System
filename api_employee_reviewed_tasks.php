@@ -17,13 +17,13 @@ try {
             t.title,
             k.category_key,
             tr.rating,
-            tr.message,
-            tr.reviewed_at
+            tr.comments as message,
+            tr.created_at as reviewed_at
         FROM task_reviews tr
         JOIN tasks t ON tr.task_id = t.id
         JOIN kpi_categories k ON t.kpi_category_id = k.id
         WHERE t.assigned_by_user_id = ?
-        ORDER BY tr.reviewed_at DESC
+        ORDER BY tr.created_at DESC
     ");
     $stmt->bind_param("i", $user_id);
     $stmt->execute();

@@ -271,6 +271,9 @@ $conn = Database::$connection;
                                                         <span class="badge bg-success"><?php echo ucfirst($taskStatus); ?></span>
                                                     </td>
                                                     <td>
+                                                        <a href="employee-edit-task.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-warning me-2">
+                                                            <i class="fas fa-edit"></i> Edit
+                                                        </a>
                                                         <?php if ($hasEvidence): ?>
                                                             <span class="badge bg-info">Evidence Submitted</span>
                                                             <a href="employee-submit-evidence.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-outline-primary ms-2">

@@ -122,7 +122,7 @@
                             <button class="btn btn-outline-success progress-btn" data-period="yearly">
                                 <i class="fas fa-calendar me-2"></i>Yearly Progress
                             </button>
-                            <button class="btn btn-outline-success progress-btn" data-period="">
+                            <button class="btn btn-outline-success progress-btn" data-period="competency">
                                 <i class="fas fa-calendar me-2"></i>Competency Evaluation
                             </button>
                         </div>
@@ -132,90 +132,36 @@
                 <!-- Monthly Progress View -->
                 <div class="progress-view" id="monthly-view">
                     <div class="row">
-                        <div class="col-lg-6 mb-4">
-                            <div class="dashboard-card text-center">
-                                <h5 class="mb-4">
-                                    <i class="fas fa-chart-pie text-primary me-2"></i>
-                                    Sarah Johnson - Monthly Progress
+                        <div class="col-12">
+                            <div class="dashboard-card">
+                                <h5 class="mb-4 text-center">
+                                    <i class="fas fa-chart-line text-primary me-2"></i>
+                                    Monthly Progress
                                 </h5>
-
-                                <div class="progress-circle-container mb-4">
-                                    <div class="progress-circle">
-                                        <div class="progress-circle-inner">
-                                            <i class="fas fa-user text-primary fa-2x mb-2"></i>
-                                            <div class="progress-percentage">85%</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="alert alert-success">
-                                    <strong>Excellent Performance</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6 mb-4">
-                            <div class="dashboard-card text-center">
-                                <h5 class="mb-4">
-                                    <i class="fas fa-chart-pie text-success me-2"></i>
-                                    John Smith - Monthly Progress
-                                </h5>
-
-                                <div class="progress-circle-container mb-4">
-                                    <div class="progress-circle">
-                                        <div class="progress-circle-inner">
-                                            <i class="fas fa-user text-success fa-2x mb-2"></i>
-                                            <div class="progress-percentage">72%</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="alert alert-info">
-                                    <strong>Good Progress</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6 mb-4">
-                            <div class="dashboard-card text-center">
-                                <h5 class="mb-4">
-                                    <i class="fas fa-chart-pie text-warning me-2"></i>
-                                    Emily Davis - Monthly Progress
-                                </h5>
-
-                                <div class="progress-circle-container mb-4">
-                                    <div class="progress-circle">
-                                        <div class="progress-circle-inner">
-                                            <i class="fas fa-user text-warning fa-2x mb-2"></i>
-                                            <div class="progress-percentage">65%</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="alert alert-warning">
-                                    <strong>Needs Improvement</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-6 mb-4">
-                            <div class="dashboard-card text-center">
-                                <h5 class="mb-4">
-                                    <i class="fas fa-chart-pie text-info me-2"></i>
-                                    David Brown - Monthly Progress
-                                </h5>
-
-                                <div class="progress-circle-container mb-4">
-                                    <div class="progress-circle">
-                                        <div class="progress-circle-inner">
-                                            <i class="fas fa-user text-info fa-2x mb-2"></i>
-                                            <div class="progress-percentage">78%</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="alert alert-info">
-                                    <strong>Good Performance</strong>
+                                
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Month</th>
+                                                <th>Percentage</th>
+                                                <th>Comment</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="monthlyProgressTable">
+                                            <tr>
+                                                <td colspan="4" class="text-center">
+                                                    <div class="d-flex justify-content-center align-items-center">
+                                                        <div class="spinner-border text-primary" role="status">
+                                                            <span class="visually-hidden">Loading...</span>
+                                                        </div>
+                                                        <span class="ms-2">Loading monthly progress...</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -229,170 +175,39 @@
                             <div class="dashboard-card">
                                 <h5 class="mb-4 text-center">
                                     <i class="fas fa-chart-bar text-success me-2"></i>
-                                    Team Yearly Progress Overview
+                                    Yearly Progress
                                 </h5>
-
-                                <div class="row">
-                                    <div class="col-md-3 mb-4">
-                                        <div class="card text-center">
-                                            <div class="card-body">
-                                                <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=80&h=80&dpr=1"
-                                                    alt="Sarah" class="rounded-circle mb-2" style="width: 60px; height: 60px; object-fit: cover;">
-                                                <h6>Sarah Johnson</h6>
-                                                <div class="progress mb-2" style="height: 120px; writing-mode: bt-lr;">
-                                                    <div class="progress-bar bg-success" style="width: 88%"></div>
-                                                </div>
-                                                <strong class="text-success">88%</strong>
-                                                <p class="small text-muted">Annual Average</p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-3 mb-4">
-                                        <div class="card text-center">
-                                            <div class="card-body">
-                                                <img src="https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=80&h=80&dpr=1"
-                                                    alt="John" class="rounded-circle mb-2" style="width: 60px; height: 60px; object-fit: cover;">
-                                                <h6>John Smith</h6>
-                                                <div class="progress mb-2" style="height: 120px;">
-                                                    <div class="progress-bar bg-info" style="width: 75%"></div>
-                                                </div>
-                                                <strong class="text-info">75%</strong>
-                                                <p class="small text-muted">Annual Average</p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-3 mb-4">
-                                        <div class="card text-center">
-                                            <div class="card-body">
-                                                <img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=80&h=80&dpr=1"
-                                                    alt="Emily" class="rounded-circle mb-2" style="width: 60px; height: 60px; object-fit: cover;">
-                                                <h6>Emily Davis</h6>
-                                                <div class="progress mb-2" style="height: 120px;">
-                                                    <div class="progress-bar bg-warning" style="width: 68%"></div>
-                                                </div>
-                                                <strong class="text-warning">68%</strong>
-                                                <p class="small text-muted">Annual Average</p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-3 mb-4">
-                                        <div class="card text-center">
-                                            <div class="card-body">
-                                                <img src="https://images.pexels.com/photos/927022/pexels-photo-927022.jpeg?auto=compress&cs=tinysrgb&w=80&h=80&dpr=1"
-                                                    alt="David" class="rounded-circle mb-2" style="width: 60px; height: 60px; object-fit: cover;">
-                                                <h6>David Brown</h6>
-                                                <div class="progress mb-2" style="height: 120px;">
-                                                    <div class="progress-bar bg-primary" style="width: 82%"></div>
-                                                </div>
-                                                <strong class="text-primary">82%</strong>
-                                                <p class="small text-muted">Annual Average</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row mt-4">
-                                    <div class="col-12">
-                                        <h6 class="text-center mb-3">Monthly Breakdown</h6>
-                                        <div class="table-responsive">
-                                            <table class="table table-striped">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Employee</th>
-                                                        <th>Jan</th>
-                                                        <th>Feb</th>
-                                                        <th>Mar</th>
-                                                        <th>Apr</th>
-                                                        <th>May</th>
-                                                        <th>Jun</th>
-                                                        <th>Jul</th>
-                                                        <th>Aug</th>
-                                                        <th>Sep</th>
-                                                        <th>Oct</th>
-                                                        <th>Nov</th>
-                                                        <th>Dec</th>
-                                                        <th>Average</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr>
-                                                        <td><strong>Sarah Johnson</strong></td>
-                                                        <td><span class="badge bg-success">90%</span></td>
-                                                        <td><span class="badge bg-success">85%</span></td>
-                                                        <td><span class="badge bg-success">92%</span></td>
-                                                        <td><span class="badge bg-success">88%</span></td>
-                                                        <td><span class="badge bg-success">87%</span></td>
-                                                        <td><span class="badge bg-success">89%</span></td>
-                                                        <td><span class="badge bg-success">86%</span></td>
-                                                        <td><span class="badge bg-success">91%</span></td>
-                                                        <td><span class="badge bg-success">85%</span></td>
-                                                        <td><span class="badge bg-success">88%</span></td>
-                                                        <td><span class="badge bg-success">90%</span></td>
-                                                        <td><span class="badge bg-success">85%</span></td>
-                                                        <td><strong class="text-success">88%</strong></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><strong>John Smith</strong></td>
-                                                        <td><span class="badge bg-info">78%</span></td>
-                                                        <td><span class="badge bg-info">72%</span></td>
-                                                        <td><span class="badge bg-info">75%</span></td>
-                                                        <td><span class="badge bg-info">77%</span></td>
-                                                        <td><span class="badge bg-info">74%</span></td>
-                                                        <td><span class="badge bg-info">76%</span></td>
-                                                        <td><span class="badge bg-info">73%</span></td>
-                                                        <td><span class="badge bg-info">78%</span></td>
-                                                        <td><span class="badge bg-info">75%</span></td>
-                                                        <td><span class="badge bg-info">74%</span></td>
-                                                        <td><span class="badge bg-info">76%</span></td>
-                                                        <td><span class="badge bg-info">72%</span></td>
-                                                        <td><strong class="text-info">75%</strong></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><strong>Emily Davis</strong></td>
-                                                        <td><span class="badge bg-warning">70%</span></td>
-                                                        <td><span class="badge bg-warning">65%</span></td>
-                                                        <td><span class="badge bg-warning">68%</span></td>
-                                                        <td><span class="badge bg-warning">72%</span></td>
-                                                        <td><span class="badge bg-warning">66%</span></td>
-                                                        <td><span class="badge bg-warning">69%</span></td>
-                                                        <td><span class="badge bg-warning">67%</span></td>
-                                                        <td><span class="badge bg-warning">71%</span></td>
-                                                        <td><span class="badge bg-warning">65%</span></td>
-                                                        <td><span class="badge bg-warning">68%</span></td>
-                                                        <td><span class="badge bg-warning">70%</span></td>
-                                                        <td><span class="badge bg-warning">65%</span></td>
-                                                        <td><strong class="text-warning">68%</strong></td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td><strong>David Brown</strong></td>
-                                                        <td><span class="badge bg-primary">85%</span></td>
-                                                        <td><span class="badge bg-primary">80%</span></td>
-                                                        <td><span class="badge bg-primary">82%</span></td>
-                                                        <td><span class="badge bg-primary">84%</span></td>
-                                                        <td><span class="badge bg-primary">81%</span></td>
-                                                        <td><span class="badge bg-primary">83%</span></td>
-                                                        <td><span class="badge bg-primary">80%</span></td>
-                                                        <td><span class="badge bg-primary">85%</span></td>
-                                                        <td><span class="badge bg-primary">78%</span></td>
-                                                        <td><span class="badge bg-primary">82%</span></td>
-                                                        <td><span class="badge bg-primary">84%</span></td>
-                                                        <td><span class="badge bg-primary">80%</span></td>
-                                                        <td><strong class="text-primary">82%</strong></td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
+                                
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Year</th>
+                                                <th>Percentage</th>
+                                                <th>Comment</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="yearlyProgressTable">
+                                            <tr>
+                                                <td colspan="4" class="text-center">
+                                                    <div class="d-flex justify-content-center align-items-center">
+                                                        <div class="spinner-border text-primary" role="status">
+                                                            <span class="visually-hidden">Loading...</span>
+                                                        </div>
+                                                        <span class="ms-2">Loading yearly progress...</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <!-- Competency Evaluation View -->
-                <div class="progress-view d-none" id="-view">
+                <div class="progress-view d-none" id="competency-view">
                     <div class="row">
                         <div class="col-lg-8 mb-4">
                             <div class="dashboard-card">
@@ -406,6 +221,21 @@
                                         <label class="form-label">Employee Name</label>
                                         <select class="form-select" id="employeeSelect" required>
                                             <option value="">Select Employee...</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Select Month</label>
+                                        <select class="form-select" id="monthSelect" required>
+                                            <option value="">Select Month...</option>
+                                            <?php
+                                            // Generate month options for the last 12 months
+                                            for ($i = 0; $i < 12; $i++) {
+                                                $month = date('Y-m', strtotime("-$i months"));
+                                                $monthName = date('F Y', strtotime("-$i months"));
+                                                echo "<option value='$month'>$monthName</option>";
+                                            }
+                                            ?>
                                         </select>
                                     </div>
 
@@ -502,7 +332,11 @@
                 });
 
                 // Show selected view
-                document.getElementById(period + '-view').classList.remove('d-none');
+                let viewId = period + '-view';
+                if (period === 'competency') {
+                    viewId = 'competency-view';
+                }
+                document.getElementById(viewId).classList.remove('d-none');
 
                 // Update button states
                 document.querySelectorAll('.progress-btn').forEach(b => {
@@ -519,9 +353,16 @@
                 }
                 
                 // Load competency data if competency view
-                if (period === '') {
+                if (period === 'competency') {
                     loadEmployees();
                     loadEvaluations();
+                }
+                
+                // Load progress data if monthly/yearly view
+                if (period === 'monthly') {
+                    loadMonthlyProgress();
+                } else if (period === 'yearly') {
+                    loadYearlyProgress();
                 }
             });
         });
@@ -594,9 +435,12 @@
             const responsibility = document.querySelector('select[name="responsibility"]').value;
             const teamwork = document.querySelector('select[name="teamwork"]').value;
             
+            // Get selected month
+            const selectedMonth = document.getElementById('monthSelect').value;
+            
             // Validate all scores are filled
-            if (!frugality || !productivity || !creativity || !responsibility || !teamwork) {
-                alert('Please fill all competency scores');
+            if (!frugality || !productivity || !creativity || !responsibility || !teamwork || !selectedMonth) {
+                alert('Please select a month and fill all competency scores');
                 return;
             }
             
@@ -608,6 +452,7 @@
                 const formData = new FormData();
                 formData.append('action', 'submit_evaluation');
                 formData.append('employee_id', employeeId);
+                formData.append('month', selectedMonth);
                 formData.append('frugality', frugality);
                 formData.append('productivity', productivity);
                 formData.append('creativity', creativity);
@@ -637,6 +482,116 @@
                 submitBtn.innerHTML = '<i class="fas fa-save me-2"></i>Submit Evaluation';
             }
         });
+        
+        // Load monthly progress data
+        async function loadMonthlyProgress() {
+            try {
+                const response = await fetch('api_progress_data.php?action=monthly_progress');
+                const result = await response.json();
+                
+                const tableBody = document.getElementById('monthlyProgressTable');
+                
+                if (result.success && result.data && result.data.length > 0) {
+                    let html = '';
+                    result.data.forEach(progress => {
+                        // Determine status based on percentage
+                        let statusClass = '';
+                        let statusText = '';
+                        if (progress.percentage >= 80) {
+                            statusClass = 'text-success';
+                            statusText = 'Excellent';
+                        } else if (progress.percentage >= 60) {
+                            statusClass = 'text-info';
+                            statusText = 'Good';
+                        } else if (progress.percentage >= 40) {
+                            statusClass = 'text-warning';
+                            statusText = 'Average';
+                        } else {
+                            statusClass = 'text-danger';
+                            statusText = 'Poor';
+                        }
+                        
+                        html += `
+                            <tr>
+                                <td>${progress.name}</td>
+                                <td>${progress.month}</td>
+                                <td><span class="${statusClass}">${progress.percentage}%</span> (${statusText})</td>
+                                <td>${progress.comment || ''}</td>
+                            </tr>
+                        `;
+                    });
+                    tableBody.innerHTML = html;
+                } else {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center">No monthly progress data found.</td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading monthly progress:', error);
+                document.getElementById('monthlyProgressTable').innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center text-danger">Error loading monthly progress data.</td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // Load yearly progress data
+        async function loadYearlyProgress() {
+            try {
+                const response = await fetch('api_progress_data.php?action=yearly_progress');
+                const result = await response.json();
+                
+                const tableBody = document.getElementById('yearlyProgressTable');
+                
+                if (result.success && result.data && result.data.length > 0) {
+                    let html = '';
+                    result.data.forEach(progress => {
+                        // Determine status based on percentage
+                        let statusClass = '';
+                        let statusText = '';
+                        if (progress.percentage >= 80) {
+                            statusClass = 'text-success';
+                            statusText = 'Excellent';
+                        } else if (progress.percentage >= 60) {
+                            statusClass = 'text-info';
+                            statusText = 'Good';
+                        } else if (progress.percentage >= 40) {
+                            statusClass = 'text-warning';
+                            statusText = 'Average';
+                        } else {
+                            statusClass = 'text-danger';
+                            statusText = 'Poor';
+                        }
+                        
+                        html += `
+                            <tr>
+                                <td>${progress.name}</td>
+                                <td>${progress.year}</td>
+                                <td><span class="${statusClass}">${progress.percentage}%</span> (${statusText})</td>
+                                <td>${progress.comment || ''}</td>
+                            </tr>
+                        `;
+                    });
+                    tableBody.innerHTML = html;
+                } else {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="text-center">No yearly progress data found.</td>
+                        </tr>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading yearly progress:', error);
+                document.getElementById('yearlyProgressTable').innerHTML = `
+                    <tr>
+                        <td colspan="4" class="text-center text-danger">Error loading yearly progress data.</td>
+                    </tr>
+                `;
+            }
+        }
     </script>
 </body>
 

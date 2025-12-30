@@ -15,11 +15,11 @@ try {
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,
         evaluation_month VARCHAR(7) NOT NULL,
-        frugality INT NOT NULL CHECK (frugality BETWEEN 1 AND 5),
-        productivity INT NOT NULL CHECK (productivity BETWEEN 1 AND 5),
-        creativity INT NOT NULL CHECK (creativity BETWEEN 1 AND 5),
-        responsibility INT NOT NULL CHECK (responsibility BETWEEN 1 AND 5),
-        teamwork INT NOT NULL CHECK (teamwork BETWEEN 1 AND 5),
+        frugality INT NOT NULL CHECK (frugality BETWEEN 0 AND 20),
+        productivity INT NOT NULL CHECK (productivity BETWEEN 0 AND 20),
+        creativity INT NOT NULL CHECK (creativity BETWEEN 0 AND 20),
+        responsibility INT NOT NULL CHECK (responsibility BETWEEN 0 AND 20),
+        teamwork INT NOT NULL CHECK (teamwork BETWEEN 0 AND 20),
         evaluated_by INT NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -54,6 +54,10 @@ try {
             $teamwork = $_POST['teamwork'];
             $evaluatedBy = $_POST['evaluated_by'];
             
+            // Calculate total and percentage
+            $totalScore = $frugality + $productivity + $creativity + $responsibility + $teamwork;
+            $percentage = ($totalScore / 100) * 100; // Out of 100 max possible points (5 * 20)
+            
             $stmt = $mysqli->prepare("INSERT INTO competency_evaluations 
                       (user_id, evaluation_month, frugality, productivity, creativity, responsibility, teamwork, evaluated_by, created_at)
                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
@@ -65,11 +69,63 @@ try {
                 $frugality, $productivity, $creativity, $responsibility, $teamwork, $evaluatedBy);
             
             if ($stmt->execute()) {
+                // Insert or update monthly progress percentage
+                $comment = "Competency evaluation for month";
+                $progressStmt = $mysqli->prepare("INSERT INTO monthly_progress_percentage 
+                          (user_id, month_year, percentage, comment) 
+                          VALUES (?, ?, ?, ?) 
+                          ON DUPLICATE KEY UPDATE 
+                          percentage = ?, comment = ?, updated_at = NOW()");
+                $progressStmt->bind_param("isdsds", $userId, $month, $percentage, $comment, $percentage, $comment);
+                $progressStmt->execute();
+                $progressStmt->close();
+                
                 echo json_encode(['success' => true, 'message' => 'Evaluation saved successfully']);
             } else {
                 echo json_encode(['success' => false, 'message' => 'Failed to save evaluation']);
             }
             $stmt->close();
+            break;
+            
+        case 'get_employees':
+            $month = $_GET['month'] ?? date('Y-m');
+            
+            // Get employees who don't have evaluations for the selected month
+            $stmt = $mysqli->prepare("SELECT u.id, CONCAT(u.first_name, ' ', u.last_name) as name 
+                                     FROM users u 
+                                     LEFT JOIN competency_evaluations ce ON u.id = ce.user_id AND ce.evaluation_month = ? 
+                                     WHERE u.role_id = 3 AND ce.user_id IS NULL"); // Role 3 is for Field Officers
+            $stmt->bind_param("s", $month);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $employees = [];
+            while ($row = $result->fetch_assoc()) {
+                $employees[] = $row;
+            }
+            $stmt->close();
+            
+            echo json_encode(['success' => true, 'employees' => $employees]);
+            break;
+            
+        case 'get_evaluations':
+            $month = $_GET['month'] ?? date('Y-m');
+            
+            $stmt = $mysqli->prepare("SELECT ce.*, u.first_name, u.last_name, 
+                                     (ce.frugality + ce.productivity + ce.creativity + ce.responsibility + ce.teamwork) as total_marks,
+                                     ((ce.frugality + ce.productivity + ce.creativity + ce.responsibility + ce.teamwork) / 100 * 100) as percentage
+                                     FROM competency_evaluations ce 
+                                     JOIN users u ON ce.user_id = u.id 
+                                     WHERE ce.evaluation_month = ?");
+            $stmt->bind_param("s", $month);
+            $stmt->execute();
+            $result = $stmt->get_result();
+            $evaluations = [];
+            while ($row = $result->fetch_assoc()) {
+                $evaluations[] = $row;
+            }
+            $stmt->close();
+            
+            echo json_encode(['success' => true, 'evaluations' => $evaluations]);
             break;
             
         case 'get_history':
