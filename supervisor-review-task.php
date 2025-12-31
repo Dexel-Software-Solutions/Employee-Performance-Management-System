@@ -16,9 +16,10 @@ if (isset($_GET['task_id'])) {
         u.email AS employee_email,
         r.role_name,
         k.category_key,
-        te.evidence_file,
-        te.evidence_description,
-        te.submitted_at AS evidence_submitted_at
+        te.file_name AS evidence_file,
+        te.file_path AS evidence_path,
+        te.file_size AS evidence_size,
+        te.uploaded_at AS evidence_submitted_at
     FROM tasks t
     LEFT JOIN users u ON t.assigned_to_user_id = u.id
     LEFT JOIN roles r ON u.role_id = r.id
@@ -154,11 +155,10 @@ if (isset($_GET['task_id'])) {
                                     <h6 class="card-title">Evidence</h6>
                                     <?php if ($task['evidence_file']): ?>
                                         <p><strong>File:</strong> <?php echo htmlspecialchars($task['evidence_file']); ?></p>
-                                        <p><strong>Description:</strong> <?php echo htmlspecialchars($task['evidence_description']); ?></p>
                                         <p><strong>Submitted:</strong> <?php echo htmlspecialchars($task['evidence_submitted_at']); ?></p>
-                                        <button class="btn btn-sm btn-outline-primary">
+                                        <a href="<?php echo htmlspecialchars($task['evidence_path']); ?>" class="btn btn-sm btn-outline-primary">
                                             <i class="fas fa-download me-1"></i>Download Evidence
-                                        </button>
+                                        </a>
                                     <?php else: ?>
                                         <p class="text-muted">No evidence submitted</p>
                                     <?php endif; ?>

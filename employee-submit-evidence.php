@@ -7,6 +7,13 @@ $user = checkUserSession(3); // Employee role required
 $user_id = $user['id'];
 $user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name']);
 
+// Check if current date is before 5th of the month (deadline for evidence submission)
+$currentDay = date('j'); // Day of the month
+if ($currentDay > 5) {
+    header("Location: employee-tasks.php");
+    exit;
+}
+
 // Get task ID from URL parameter
 $task_id = isset($_GET['task_id']) ? intval($_GET['task_id']) : 0;
 

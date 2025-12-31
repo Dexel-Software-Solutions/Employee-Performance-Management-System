@@ -377,6 +377,13 @@ function assignTask($mysqli, $user) {
 
 function reviewTask($mysqli, $user) {
     try {
+        // Check if current date is before 10th of the month (deadline for review)
+        $currentDay = date('j'); // Day of the month
+        if ($currentDay > 10) {
+            sendJsonResponse(['success' => false, 'message' => 'Review deadline has passed (10th of the month)'], 400);
+            return;
+        }
+        
         $data = json_decode(file_get_contents('php://input'), true);
         
         $taskId = (int)($data['task_id'] ?? 0);
