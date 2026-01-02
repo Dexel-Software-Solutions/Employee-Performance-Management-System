@@ -411,7 +411,7 @@ $conn = Database::$connection;
         <i class="fas fa-headset"></i>
     </button>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
     <script src="script.js"></script>
     <script>
         // Initialize tooltips
