@@ -1,3 +1,8 @@
+<?php
+require_once 'session_check.php';
+require_once 'connection.php';
+$user = checkUserSession(2); // Supervisor role only
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -68,7 +73,7 @@
                     </button>
                     <div class="user-profile">
                         <div class="user-info">
-                            <p class="user-name">Michael</p>
+                            <p class="user-name"><?php echo htmlspecialchars($user['first_name']); ?></p>
                             <p class="user-role">Supervisor</p>
                         </div>
                         <img src="https://images.pexels.com/photos/927022/pexels-photo-927022.jpeg?auto=compress&cs=tinysrgb&w=100&h=100&dpr=1"
@@ -77,7 +82,7 @@
                             <a href="supervisor-profile.php">
                                 <i class="fas fa-user"></i> My Profile
                             </a>
-                            <a href="index.php">
+                            <a href="logout.php">
                                 <i class="fas fa-sign-out-alt"></i> Logout
                             </a>
                         </div>
@@ -309,8 +314,6 @@
             </div>
         </div>
     </div>
-
-
 
 
     <!-- Support Button -->

@@ -1,8 +1,11 @@
 <?php
-require_once 'session_init.php';
+require_once 'session_check.php';
 require_once 'connection.php';
 
 header('Content-Type: application/json');
+
+// Check if user is logged in and has supervisor role
+$user = checkUserSession(2); // Supervisor role required
 
 try {
     $action = $_POST['action'] ?? $_GET['action'] ?? '';
@@ -30,7 +33,7 @@ try {
     $mysqli->query($createTable);
     
     switch($action) {
-        case 'get_evaluations':
+        case 'get_user_evaluation':
             $userId = $_GET['user_id'] ?? 0;
             $month = $_GET['month'] ?? date('Y-m');
             
@@ -44,15 +47,15 @@ try {
             echo json_encode(['success' => true, 'data' => $evaluation]);
             break;
             
-        case 'save_evaluation':
-            $userId = $_POST['user_id'];
+        case 'submit_evaluation':
+            $userId = $_POST['employee_id'];
             $month = $_POST['month'];
             $frugality = $_POST['frugality'];
             $productivity = $_POST['productivity'];
             $creativity = $_POST['creativity'];
             $responsibility = $_POST['responsibility'];
             $teamwork = $_POST['teamwork'];
-            $evaluatedBy = $_POST['evaluated_by'];
+            $evaluatedBy = $_POST['evaluator_id'];
             
             // Calculate total and percentage
             $totalScore = $frugality + $productivity + $creativity + $responsibility + $teamwork;
@@ -110,9 +113,10 @@ try {
         case 'get_evaluations':
             $month = $_GET['month'] ?? date('Y-m');
             
-            $stmt = $mysqli->prepare("SELECT ce.*, u.first_name, u.last_name, 
+            $stmt = $mysqli->prepare("SELECT ce.*, CONCAT(u.first_name, ' ', u.last_name) as employee_name,
                                      (ce.frugality + ce.productivity + ce.creativity + ce.responsibility + ce.teamwork) as total_marks,
-                                     ((ce.frugality + ce.productivity + ce.creativity + ce.responsibility + ce.teamwork) / 100 * 100) as percentage
+                                     ((ce.frugality + ce.productivity + ce.creativity + ce.responsibility + ce.teamwork) / 100 * 100) as percentage,
+                                     ce.created_at as evaluation_date
                                      FROM competency_evaluations ce 
                                      JOIN users u ON ce.user_id = u.id 
                                      WHERE ce.evaluation_month = ?");
