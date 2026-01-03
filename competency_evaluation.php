@@ -1,4 +1,8 @@
 <?php
+// Suppress errors to prevent HTML output that breaks JSON
+error_reporting(0);
+ini_set('display_errors', 0);
+
 require_once 'session_check.php';
 require_once 'connection.php';
 
