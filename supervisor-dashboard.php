@@ -25,62 +25,82 @@ $totalTasksStmt->close();
 // Average Progress for all employees for current month
 $currentMonth = date('Y-m');
 
-// Check if monthly_progress table exists
-$tableCheck = $mysqli->query("SHOW TABLES LIKE 'monthly_progress'");
+// Check if overall_monthly_progress table exists and use it for average progress
+$tableCheck = $mysqli->query("SHOW TABLES LIKE 'overall_monthly_progress'");
 if ($tableCheck && $tableCheck->num_rows > 0) {
-    $avgProgressStmt = $mysqli->prepare("SELECT AVG(progress_percentage) as avg_progress FROM monthly_progress WHERE DATE_FORMAT(created_at, '%Y-%m') = ?");
+    $avgProgressStmt = $mysqli->prepare("SELECT average_percentage FROM overall_monthly_progress WHERE month_year = ?");
     $avgProgressStmt->bind_param('s', $currentMonth);
     $avgProgressStmt->execute();
     $avgProgressResult = $avgProgressStmt->get_result();
     $avgProgressRow = $avgProgressResult->fetch_assoc();
-    $avgProgress = $avgProgressRow['avg_progress'] ? round($avgProgressRow['avg_progress'], 1) : 0;
+    $avgProgress = $avgProgressRow['average_percentage'] ? round($avgProgressRow['average_percentage'], 1) : 0;
     $avgProgressStmt->close();
     
     // Need Attention (Employees with "Poor" monthly progress for current month)
-    $needAttentionStmt = $mysqli->prepare("SELECT COUNT(DISTINCT user_id) as count FROM monthly_progress WHERE DATE_FORMAT(created_at, '%Y-%m') = ? AND progress_percentage < 50");
+    $needAttentionStmt = $mysqli->prepare("SELECT COUNT(DISTINCT user_id) as count FROM monthly_progress_percentage WHERE month_year = ? AND percentage < 50");
     $needAttentionStmt->bind_param('s', $currentMonth);
     $needAttentionStmt->execute();
     $needAttentionResult = $needAttentionStmt->get_result();
     $needAttention = $needAttentionResult->fetch_assoc()['count'];
     $needAttentionStmt->close();
 } else {
-    // Fallback calculation using task completion rates
-    $avgProgress = 0;
-    $needAttention = 0;
-    
-    // Calculate average progress based on task completion
-    $progressQuery = "SELECT assigned_by_user_id, 
-                           COUNT(*) as total_tasks,
-                           SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_tasks
-                    FROM tasks 
-                    WHERE assigned_by_user_id IN (SELECT id FROM users WHERE role_id = 3)
-                    AND DATE_FORMAT(created_at, '%Y-%m') = ?
-                    GROUP BY assigned_by_user_id";
-    
-    $progressStmt = $mysqli->prepare($progressQuery);
-    $progressStmt->bind_param('s', $currentMonth);
-    $progressStmt->execute();
-    $progressResult = $progressStmt->get_result();
-    
-    $totalProgress = 0;
-    $userCount = 0;
-    $poorPerformers = 0;
-    
-    while ($row = $progressResult->fetch_assoc()) {
-        $progress = $row['total_tasks'] > 0 ? ($row['completed_tasks'] / $row['total_tasks']) * 100 : 0;
-        $totalProgress += $progress;
-        $userCount++;
-        if ($progress < 50) {
-            $poorPerformers++;
+    // Fallback calculation using monthly_progress_percentage table
+    $tableCheck2 = $mysqli->query("SHOW TABLES LIKE 'monthly_progress_percentage'");
+    if ($tableCheck2 && $tableCheck2->num_rows > 0) {
+        $avgProgressStmt = $mysqli->prepare("SELECT AVG(percentage) as avg_progress FROM monthly_progress_percentage WHERE month_year = ?");
+        $avgProgressStmt->bind_param('s', $currentMonth);
+        $avgProgressStmt->execute();
+        $avgProgressResult = $avgProgressStmt->get_result();
+        $avgProgressRow = $avgProgressResult->fetch_assoc();
+        $avgProgress = $avgProgressRow['avg_progress'] ? round($avgProgressRow['avg_progress'], 1) : 0;
+        $avgProgressStmt->close();
+        
+        // Need Attention (Employees with "Poor" monthly progress for current month)
+        $needAttentionStmt = $mysqli->prepare("SELECT COUNT(DISTINCT user_id) as count FROM monthly_progress_percentage WHERE month_year = ? AND percentage < 50");
+        $needAttentionStmt->bind_param('s', $currentMonth);
+        $needAttentionStmt->execute();
+        $needAttentionResult = $needAttentionStmt->get_result();
+        $needAttention = $needAttentionResult->fetch_assoc()['count'];
+        $needAttentionStmt->close();
+    } else {
+        // Fallback calculation using task completion rates
+        $avgProgress = 0;
+        $needAttention = 0;
+        
+        // Calculate average progress based on task completion
+        $progressQuery = "SELECT assigned_by_user_id, 
+                               COUNT(*) as total_tasks,
+                               SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_tasks
+                        FROM tasks 
+                        WHERE assigned_by_user_id IN (SELECT id FROM users WHERE role_id = 3)
+                        AND DATE_FORMAT(created_at, '%Y-%m') = ?
+                        GROUP BY assigned_by_user_id";
+        
+        $progressStmt = $mysqli->prepare($progressQuery);
+        $progressStmt->bind_param('s', $currentMonth);
+        $progressStmt->execute();
+        $progressResult = $progressStmt->get_result();
+        
+        $totalProgress = 0;
+        $userCount = 0;
+        $poorPerformers = 0;
+        
+        while ($row = $progressResult->fetch_assoc()) {
+            $progress = $row['total_tasks'] > 0 ? ($row['completed_tasks'] / $row['total_tasks']) * 100 : 0;
+            $totalProgress += $progress;
+            $userCount++;
+            if ($progress < 50) {
+                $poorPerformers++;
+            }
         }
+        
+        if ($userCount > 0) {
+            $avgProgress = round($totalProgress / $userCount, 1);
+        }
+        $needAttention = $poorPerformers;
+        
+        $progressStmt->close();
     }
-    
-    if ($userCount > 0) {
-        $avgProgress = round($totalProgress / $userCount, 1);
-    }
-    $needAttention = $poorPerformers;
-    
-    $progressStmt->close();
 }
 ?>
 <!DOCTYPE html>
