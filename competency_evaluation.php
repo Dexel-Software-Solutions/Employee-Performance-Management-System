@@ -93,11 +93,11 @@ try {
         case 'get_employees':
             $month = $_GET['month'] ?? date('Y-m');
             
-            // Get employees who don't have evaluations for the selected month
+            // Get employees who don't have evaluations for the selected month and are active
             $stmt = $mysqli->prepare("SELECT u.id, CONCAT(u.first_name, ' ', u.last_name) as name 
                                      FROM users u 
                                      LEFT JOIN competency_evaluations ce ON u.id = ce.user_id AND ce.evaluation_month = ? 
-                                     WHERE u.role_id = 3 AND ce.user_id IS NULL"); // Role 3 is for Field Officers
+                                     WHERE u.role_id = 3 AND u.status_id = 1 AND ce.user_id IS NULL"); // Role 3 is for Field Officers, status_id = 1 for active users
             $stmt->bind_param("s", $month);
             $stmt->execute();
             $result = $stmt->get_result();

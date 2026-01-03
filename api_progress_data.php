@@ -29,7 +29,7 @@ try {
                     mpp.created_at
                 FROM monthly_progress_percentage mpp
                 JOIN users u ON mpp.user_id = u.id
-                WHERE mpp.month_year = ?
+                WHERE mpp.month_year = ? AND u.status_id = 1
                 ORDER BY mpp.percentage DESC
             ");
             $stmt->bind_param("s", $currentMonth);
@@ -62,7 +62,7 @@ try {
                 FROM users u
                 LEFT JOIN monthly_progress_percentage mpp ON u.id = mpp.user_id 
                     AND mpp.month_year LIKE ?
-                WHERE u.role_id = 3  -- Field Officers
+                WHERE u.role_id = 3 AND u.status_id = 1 -- Field Officers, active users only
                 GROUP BY u.id
                 ORDER BY percentage DESC
             ");
