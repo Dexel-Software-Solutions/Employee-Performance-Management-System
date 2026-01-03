@@ -3,19 +3,50 @@
 error_reporting(0);
 ini_set('display_errors', 0);
 
-require_once 'session_check.php';
 require_once 'connection.php';
 
 header('Content-Type: application/json');
 
-// Check if user is logged in and has supervisor role
-$user = checkUserSession(2); // Supervisor role required
-
 try {
-    $action = $_POST['action'] ?? $_GET['action'] ?? '';
-    
-    Database::setupConnection();
+    // Check if this is an AJAX request (API call)
+    if (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) == 'xmlhttprequest') {
+        // For AJAX requests, check session manually to avoid redirect
+        // Only start session if it's not already active
+        if (session_status() == PHP_SESSION_NONE) {
+            session_start();
+        }
+        if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 2) {
+            echo json_encode([
+                'success' => false,
+                'message' => 'Authentication required'
+            ]);
+            exit;
+        }
+        
+        // If session is valid, continue with the API logic
+        $user = [
+            'id' => $_SESSION['user_id'],
+            'username' => $_SESSION['username'] ?? '',
+            'role_id' => $_SESSION['role_id'],
+            'first_name' => $_SESSION['first_name'] ?? 'User',
+            'last_name' => $_SESSION['last_name'] ?? '',
+            'email' => $_SESSION['email'] ?? ''
+        ];
+    } else {
+        // For non-AJAX requests, use the standard session check
+        // Start output buffering to catch any redirects
+        ob_start();
+        
+        require_once 'session_check.php';
+        $user = checkUserSession(2); // Supervisor role required
+        
+        // Clean the output buffer if no redirect occurred
+        ob_end_clean();
+    }
+
     $mysqli = Database::$connection;
+    
+    $action = $_POST['action'] ?? $_GET['action'] ?? '';
     
     // Create table if it doesn't exist (using correct table name)
     $createTable = "CREATE TABLE IF NOT EXISTS competency_evaluations (
@@ -162,6 +193,20 @@ try {
     }
     
 } catch (Exception $e) {
+    // Check if output buffer contains redirect content
+    $buffer_content = ob_get_contents();
+    ob_end_clean();
+    
+    // If there's content in buffer, it's likely the redirect script
+    if (!empty($buffer_content)) {
+        // Return proper JSON error instead of redirect
+        echo json_encode([
+            'success' => false,
+            'message' => 'Authentication required'
+        ]);
+        exit;
+    }
+    
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }
 ?>
