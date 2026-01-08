@@ -940,10 +940,11 @@ function formatTimeForDisplay(date) {
     const isToday = date.toDateString() === now.toDateString();
     
     if (isToday) {
-        // Show time only for today: HH:MM AM/PM
+        // Show time only for today: HH:MM AM/PM (same format as app time)
         return date.toLocaleTimeString('en-US', { 
             hour: '2-digit', 
             minute: '2-digit',
+            second: '2-digit',
             hour12: true
         });
     } else {
@@ -953,6 +954,7 @@ function formatTimeForDisplay(date) {
             day: 'numeric',
             hour: '2-digit', 
             minute: '2-digit',
+            second: '2-digit',
             hour12: true
         });
     }
@@ -973,7 +975,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeModals();
     initializeResponsive();
     initializeTheme();
-    initializeSupportChat();
+    // initializeSupportChat(); // Already initialized in the main DOMContentLoaded handler
 });
 
 // Error handling
