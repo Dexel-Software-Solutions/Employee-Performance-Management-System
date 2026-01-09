@@ -855,7 +855,7 @@ function initializeSupportChat() {
             row.className = 'd-flex mb-2';
             row.innerHTML = `
                 <div class="flex-fill ${mine ? 'text-end' : 'text-start'}">
-                    <div class="d-inline-block p-2 rounded ${mine ? 'bg-primary text-white' : 'bg-light'}">
+                    <div class="d-inline-block p-2 rounded ${mine ? 'bg-primary text-white' : 'bg-secondary text-white'}">
                         <div class="small">${escapeHtml(m.message)}</div>
                         <div class="small text-muted mt-1" style="font-size: 0.75rem;">${timeFormatted}</div>
                     </div>
@@ -940,11 +940,10 @@ function formatTimeForDisplay(date) {
     const isToday = date.toDateString() === now.toDateString();
     
     if (isToday) {
-        // Show time only for today: HH:MM AM/PM (same format as app time)
+        // Show time only for today: HH:MM AM/PM
         return date.toLocaleTimeString('en-US', { 
             hour: '2-digit', 
             minute: '2-digit',
-            second: '2-digit',
             hour12: true
         });
     } else {
@@ -954,7 +953,6 @@ function formatTimeForDisplay(date) {
             day: 'numeric',
             hour: '2-digit', 
             minute: '2-digit',
-            second: '2-digit',
             hour12: true
         });
     }

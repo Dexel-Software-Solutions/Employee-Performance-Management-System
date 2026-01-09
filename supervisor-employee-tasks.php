@@ -342,9 +342,8 @@ $conn = Database::$connection;
         </div>
             </div>
         <!-- Support Button -->
-        <button class="support-btn support-btn-with-text" title="Contact Support">
+        <button class="support-btn" title="Contact Support">
             <i class="fas fa-headset"></i>
-            <span class="btn-text">SUP</span>
         </button>
         
         <!-- Footer -->

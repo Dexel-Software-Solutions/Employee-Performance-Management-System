@@ -168,9 +168,8 @@ if ($tableCheck && $tableCheck->num_rows > 0) {
                         <i class="fas fa-bell"></i>
                         <span class="notification-badge">7</span>
                     </button>
-                    <button class="support-btn btn btn-outline-primary ms-2 support-btn-with-text">
+                    <button class="support-btn btn btn-outline-primary ms-2">
                         <i class="fas fa-headset"></i>
-                        <span class="btn-text">SUP</span>
                     </button>
                     <div class="user-profile">
                         <div class="user-info">
