@@ -11,12 +11,38 @@ try {
         $conn = Database::$connection;
         
         // Fetch specific task details
-        $stmt = $conn->prepare("SELECT t.id, t.title, t.description, t.objectives, t.expected_outcomes, t.start_date, t.deadline as due_date, t.priority, t.status, t.created_at, t.updated_at, COALESCE(k.category_key, 'N/A') as category_key, t.location, t.venue, t.start_time, t.end_time FROM tasks t LEFT JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.id = ?");
+        $sql = "SELECT t.id, t.title, t.description, t.objectives, t.expected_outcomes, t.deadline as due_date, t.priority, t.status, t.created_at, t.updated_at, COALESCE(k.category_key, 'N/A') as category_key, t.location, t.venue, t.start_time, t.end_time FROM tasks t LEFT JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.id = ?";
+        $stmt = $conn->prepare($sql);
+        if (!$stmt) {
+            error_log("Prepare failed: " . $conn->error);
+            echo json_encode([
+                "success" => false,
+                "message" => "Database error occurred"
+            ]);
+            exit;
+        }
         $stmt->bind_param("i", $taskId);
-        $stmt->execute();
+        $executed = $stmt->execute();
+        if (!$executed) {
+            error_log("Execute failed: " . $stmt->error);
+            echo json_encode([
+                "success" => false,
+                "message" => "Database execution error"
+            ]);
+            exit;
+        }
         $result = $stmt->get_result();
         
-        if ($result && $result->num_rows > 0) {
+        if (!$result) {
+            error_log("Result failed: " . $conn->error);
+            echo json_encode([
+                "success" => false,
+                "message" => "Database result error"
+            ]);
+            exit;
+        }
+        
+        if ($result->num_rows > 0) {
             $task = $result->fetch_assoc();
             
             echo json_encode([
@@ -29,6 +55,7 @@ try {
                 "message" => "Task not found"
             ]);
         }
+        $stmt->close();
     } else {
         // Original functionality for fetching tasks by employee ID
         $employee_id = isset($_GET['employee_id']) ? intval($_GET['employee_id']) : 0;

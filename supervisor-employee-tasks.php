@@ -623,7 +623,13 @@ $conn = Database::$connection;
         async function loadTaskDetails(taskId) {
             try {
                 const response = await fetch(`get_employee_tasks.php?task_id=${taskId}`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
                 const result = await response.json();
+                console.log('Task details response:', result); // Debug log
                 
                 if (result.success && result.task) {
                     const task = result.task;
@@ -721,12 +727,13 @@ $conn = Database::$connection;
                     // Show the modal
                     new bootstrap.Modal(document.getElementById('taskDetailsModal')).show();
                 } else {
-                    document.getElementById('taskDetailsContent').innerHTML = '<div class="alert alert-danger">Failed to load task details</div>';
+                    const errorMessage = result.message || 'Failed to load task details';
+                    document.getElementById('taskDetailsContent').innerHTML = `<div class="alert alert-danger">${errorMessage}</div>`;
                     new bootstrap.Modal(document.getElementById('taskDetailsModal')).show();
                 }
             } catch (error) {
                 console.error('Error loading task details:', error);
-                document.getElementById('taskDetailsContent').innerHTML = '<div class="alert alert-danger">Error loading task details</div>';
+                document.getElementById('taskDetailsContent').innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
                 new bootstrap.Modal(document.getElementById('taskDetailsModal')).show();
             }
         }
