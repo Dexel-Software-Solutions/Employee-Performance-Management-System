@@ -71,9 +71,9 @@ try {
             $stmt->bind_param("i", $taskId);
             $stmt->execute();
             
-            // Add review record with comments
-            $stmt = $conn->prepare("INSERT INTO task_reviews (task_id, reviewer_user_id, comments, created_at) VALUES (?, ?, ?, NOW())");
-            $stmt->bind_param("iis", $taskId, $user['id'], $comments);
+            // Add need changes record
+            $stmt = $conn->prepare("INSERT INTO need_changes (task_id, user_id, message, created_at) VALUES (?, ?, ?, NOW())");
+            $stmt->bind_param("iis", $taskId, $task['assigned_to_user_id'], $comments);
             $stmt->execute();
             
             echo json_encode(['success' => true, 'message' => 'Changes requested successfully']);

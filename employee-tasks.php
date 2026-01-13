@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once 'session_check.php';
 require_once 'connection.php';
 
@@ -110,6 +111,14 @@ $conn = Database::$connection;
             <!--  -->
 
 
+            <!-- Display error/success messages -->
+            <?php if (isset($_SESSION['error_message'])): ?>
+                <div class="alert alert-danger alert-dismissible fade show mx-3 mt-3" role="alert">
+                    <?php echo htmlspecialchars($_SESSION['error_message']); unset($_SESSION['error_message']); ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+            
             <!-- Content -->
             <div class="content">
 
@@ -191,19 +200,19 @@ $conn = Database::$connection;
                                                     <td><?php echo $taskKpi; ?></td>
                                                     <td>
                                                         <?php
-                                                        // Check if there are any changes requested for this task
-                                                        $reviewStmt = $conn->prepare("SELECT comments FROM task_reviews WHERE task_id = ? ORDER BY created_at DESC LIMIT 1");
-                                                        $reviewStmt->bind_param("i", $taskId);
-                                                        $reviewStmt->execute();
-                                                        $reviewResult = $reviewStmt->get_result();
-                                                        $review = $reviewResult->fetch_assoc();
-                                                        $reviewStmt->close();
+                                                        // Check if there are any changes requested for this task from the need_changes table
+                                                        $changesStmt = $conn->prepare("SELECT message FROM need_changes WHERE task_id = ? AND is_resolved = 0 ORDER BY created_at DESC LIMIT 1");
+                                                        $changesStmt->bind_param("i", $taskId);
+                                                        $changesStmt->execute();
+                                                        $changesResult = $changesStmt->get_result();
+                                                        $changes = $changesResult->fetch_assoc();
+                                                        $changesStmt->close();
                                                         
                                                         // Check if task has been marked as needing changes
-                                                        $changesRequested = ($review && !empty($review['comments']));
+                                                        $changesRequested = ($changes && !empty($changes['message']));
                                                         
                                                         if ($changesRequested): ?>
-                                                            <button class="btn btn-sm btn-danger need-changes-btn me-1" data-task-id="<?php echo $taskId; ?>" data-message="<?php echo htmlspecialchars($review['comments']); ?>">
+                                                            <button class="btn btn-sm btn-danger need-changes-btn me-1" data-task-id="<?php echo $taskId; ?>" data-message="<?php echo htmlspecialchars($changes['message']); ?>">
                                                                 <i class="fas fa-exclamation-circle"></i> Need Changes
                                                             </button>
                                                         <?php endif; ?>

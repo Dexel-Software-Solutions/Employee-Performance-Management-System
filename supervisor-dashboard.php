@@ -336,40 +336,45 @@ if ($tableCheck && $tableCheck->num_rows > 0) {
         // Load recent activity
         async function loadRecentActivity() {
             const loader = document.getElementById('activityLoader');
-            loader.style.display = 'block';
+            if (loader) loader.style.display = 'block';
             
             try {
                 const response = await fetch('api_system_activity.php');
                 const data = await response.json();
                 
-                if (data.success && data.activities) {
-                    const activityList = document.getElementById('recentActivityList');
+                const activityList = document.getElementById('recentActivityList');
+                if (activityList) {
                     activityList.innerHTML = '';
                     
-                    data.activities.forEach(activity => {
-                        const activityItem = document.createElement('div');
-                        activityItem.className = 'list-group-item d-flex justify-content-between align-items-center border-0 px-0';
-                        activityItem.innerHTML = `
-                            <div>
-                                <i class="\${activity.icon} \${activity.color} me-2"></i>
-                                \${activity.message}
-                            </div>
-                            <small class="text-muted">\${activity.time}</small>
-                        `;
-                        activityList.appendChild(activityItem);
-                    });
-                    
-                    if (data.activities.length === 0) {
-                        activityList.innerHTML = '<div class="list-group-item border-0 px-0 text-center text-muted">No recent activity</div>';
+                    if (data.success && data.activities) {
+                        data.activities.forEach(activity => {
+                            const activityItem = document.createElement('div');
+                            activityItem.className = 'list-group-item d-flex justify-content-between align-items-center border-0 px-0';
+                            activityItem.innerHTML = `
+                                <div>
+                                    <i class="\${activity.icon} \${activity.color} me-2"></i>
+                                    \${activity.message}
+                                </div>
+                                <small class="text-muted">\${activity.time}</small>
+                            `;
+                            activityList.appendChild(activityItem);
+                        });
+                        
+                        if (data.activities.length === 0) {
+                            activityList.innerHTML = '<div class="list-group-item border-0 px-0 text-center text-muted">No recent activity</div>';
+                        }
+                    } else {
+                        activityList.innerHTML = '<div class="list-group-item border-0 px-0 text-center text-danger">Failed to load activity</div>';
                     }
-                } else {
-                    document.getElementById('recentActivityList').innerHTML = '<div class="list-group-item border-0 px-0 text-center text-danger">Failed to load activity</div>';
                 }
             } catch (error) {
                 console.error('Error loading recent activity:', error);
-                document.getElementById('recentActivityList').innerHTML = '<div class="list-group-item border-0 px-0 text-center text-danger">Error loading activity</div>';
+                const activityList = document.getElementById('recentActivityList');
+                if (activityList) {
+                    activityList.innerHTML = '<div class="list-group-item border-0 px-0 text-center text-danger">Error loading activity</div>';
+                }
             } finally {
-                loader.style.display = 'none';
+                if (loader) loader.style.display = 'none';
             }
         }
         
@@ -381,9 +386,12 @@ if ($tableCheck && $tableCheck->num_rows > 0) {
             loadRecentActivity();
             
             // Add click event to refresh button
-            document.getElementById('refreshActivityBtn').addEventListener('click', function() {
-                loadRecentActivity();
-            });
+            const refreshBtn = document.getElementById('refreshActivityBtn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', function() {
+                    loadRecentActivity();
+                });
+            }
             
             // Add click event to notifications button
             document.getElementById('notificationsBtn').addEventListener('click', function() {

@@ -38,16 +38,33 @@ try {
     }
     $stmt->close();
     
-    // Check if evidence already exists for this task (implementing 'only upload once' requirement)
-    $stmt = $conn->prepare("SELECT id FROM task_evidence WHERE task_id = ?");
+    // Check if evidence already exists for this task and if replacement is allowed
+    $stmt = $conn->prepare("SELECT id, file_path FROM task_evidence WHERE task_id = ?");
     $stmt->bind_param("i", $task_id);
     $stmt->execute();
     $evidenceResult = $stmt->get_result();
+    $existingEvidence = $evidenceResult->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
     
-    if ($evidenceResult->num_rows > 0) {
+    $replaceMode = isset($_POST['replace_mode']) && $_POST['replace_mode'] === '1';
+    
+    if ($existingEvidence && !$replaceMode) {
         throw new Exception("Evidence has already been submitted for this task. Only one submission is allowed.");
     }
-    $stmt->close();
+    
+    // If in replace mode, check date restriction
+    if ($replaceMode) {
+        // Check if current date is before 5th of the next month (deadline for evidence replacement)
+        $currentDate = new DateTime();
+        $nextMonth = clone $currentDate;
+        $nextMonth->modify('first day of next month');
+        $deadline = clone $nextMonth;
+        $deadline->modify('+4 days'); // 5th day of next month
+        
+        if ($currentDate > $deadline) {
+            throw new Exception("Evidence replacement deadline has passed. Deadline was on " . $deadline->format('F j, Y') . ".");
+        }
+    }
     
     // Check total file size (50MB limit)
     $totalSize = 0;
@@ -109,7 +126,22 @@ try {
     $conn->begin_transaction();
     
     try {
-        // Insert evidence records
+        // If replacing, delete existing evidence records and files
+        if ($replaceMode) {
+            foreach ($existingEvidence as $evidence) {
+                if (file_exists($evidence['file_path'])) {
+                    unlink($evidence['file_path']);
+                }
+            }
+            
+            // Delete old evidence records
+            $stmt = $conn->prepare("DELETE FROM task_evidence WHERE task_id = ?");
+            $stmt->bind_param("i", $task_id);
+            $stmt->execute();
+            $stmt->close();
+        }
+        
+        // Insert new evidence records
         foreach ($uploadedFiles as $file) {
             $stmt = $conn->prepare("INSERT INTO task_evidence (task_id, file_name, file_path, file_size, uploaded_by) VALUES (?, ?, ?, ?, ?)");
             $stmt->bind_param("issii", $task_id, $file['original_name'], $file['file_path'], $file['file_size'], $user_id);
@@ -126,7 +158,7 @@ try {
         
         echo json_encode([
             "success" => true, 
-            "message" => "Evidence submitted successfully! " . count($uploadedFiles) . " file(s) uploaded.",
+            "message" => "Evidence " . ($replaceMode ? 'replaced' : 'submitted') . " successfully! " . count($uploadedFiles) . " file(s) " . ($replaceMode ? 'replaced' : 'uploaded') . ".",
             "files" => $uploadedFiles
         ]);
         
@@ -149,5 +181,4 @@ try {
         "success" => false, 
         "message" => "Error: " . $e->getMessage()
     ]);
-}
-?>
+}?>

@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once 'session_check.php';
 require_once 'connection.php';
 
@@ -7,9 +8,16 @@ $user = checkUserSession(3); // Employee role required
 $user_id = $user['id'];
 $user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name']);
 
-// Check if current date is before 5th of the month (deadline for evidence submission)
-$currentDay = date('j'); // Day of the month
-if ($currentDay > 5) {
+// Check if current date is before 5th of the next month (deadline for evidence submission)
+$currentDate = new DateTime();
+$nextMonth = clone $currentDate;
+$nextMonth->modify('first day of next month');
+$deadline = clone $nextMonth;
+$deadline->modify('+4 days'); // 5th day of next month
+
+if ($currentDate > $deadline) {
+    // Redirect with a message
+    $_SESSION['error_message'] = 'Evidence submission deadline has passed. Deadline was on ' . $deadline->format('F j, Y') . '.';
     header("Location: employee-tasks.php");
     exit;
 }
@@ -185,33 +193,57 @@ $stmt->close();
                             </div>
 
                             <?php if ($existingEvidence): ?>
-                            <div class="alert alert-warning">
-                                <h6><i class="fas fa-exclamation-triangle me-2"></i>Evidence Already Submitted</h6>
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle me-2"></i>Evidence Already Submitted</h6>
                                 <p>You have already submitted evidence for this task:</p>
                                 <ul>
                                     <li>File: <?php echo htmlspecialchars($existingEvidence['file_name']); ?></li>
                                     <li>Submitted on: <?php echo date('F j, Y g:i A', strtotime($existingEvidence['uploaded_at'])); ?></li>
                                 </ul>
-                                <p><strong>Note: Evidence can only be uploaded once per task.</strong></p>
+                                <?php 
+                                $currentDate = new DateTime();
+                                $nextMonth = clone $currentDate;
+                                $nextMonth->modify('first day of next month');
+                                $deadline = clone $nextMonth;
+                                $deadline->modify('+4 days'); // 5th day of next month
+                                $canReplace = $currentDate <= $deadline;
+                                if ($canReplace): 
+                                ?>
+                                <p><strong>You can still replace your evidence until <?php echo $deadline->format('F j, Y'); ?>.</strong></p>
+                                <?php else: ?>
+                                <p><strong>Note: The deadline to replace evidence was on <?php echo $deadline->format('F j, Y'); ?>. Evidence can no longer be replaced.</strong></p>
+                                <?php endif; ?>
                             </div>
                             <?php endif; ?>
 
-                            <form id="evidenceForm" enctype="multipart/form-data" <?php if ($existingEvidence): ?>style="pointer-events: none; opacity: 0.6;"<?php endif; ?>>
+                            <?php 
+                            // Check if evidence can be replaced based on date
+                            $currentDate = new DateTime();
+                            $nextMonth = clone $currentDate;
+                            $nextMonth->modify('first day of next month');
+                            $deadline = clone $nextMonth;
+                            $deadline->modify('+4 days'); // 5th day of next month
+                            $canReplace = $currentDate <= $deadline;
+                            $showForm = (!$existingEvidence || ($existingEvidence && $canReplace));
+                            ?>
+                            
+                            <form id="evidenceForm" enctype="multipart/form-data" <?php if (!$showForm): ?>style="pointer-events: none; opacity: 0.6;"<?php endif; ?>>
                                 <input type="hidden" id="taskId" value="<?php echo $task['id']; ?>">
+                                <input type="hidden" id="replaceMode" value="<?php echo $existingEvidence ? '1' : '0'; ?>">
                                 
                                 <div class="mb-3">
                                     <label class="form-label">Upload Evidence Files</label>
-                                    <input type="file" class="form-control" id="evidenceFiles" name="evidence_files[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" <?php if ($existingEvidence): ?>disabled<?php endif; ?>>
+                                    <input type="file" class="form-control" id="evidenceFiles" name="evidence_files[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" <?php if (!$showForm): ?>disabled<?php endif; ?>>
                                     <div class="form-text">You can select multiple files. Maximum total size: 50MB</div>
                                 </div>
                                 
                                 <div class="mb-3">
                                     <label class="form-label">Additional Notes (Optional)</label>
-                                    <textarea class="form-control" id="notes" rows="3" placeholder="Add any notes about your evidence..." <?php if ($existingEvidence): ?>disabled<?php endif; ?>></textarea>
+                                    <textarea class="form-control" id="notes" rows="3" placeholder="Add any notes about your evidence..." <?php if (!$showForm): ?>disabled<?php endif; ?>></textarea>
                                 </div>
                                 
-                                <button type="submit" class="btn btn-primary" id="submitBtn" <?php if ($existingEvidence): ?>disabled<?php endif; ?>>
-                                    <i class="fas fa-upload me-1"></i>Submit Evidence
+                                <button type="submit" class="btn btn-primary" id="submitBtn" <?php if (!$showForm): ?>disabled<?php endif; ?>>
+                                    <i class="fas fa-<?php echo $existingEvidence ? 'sync' : 'upload'; ?> me-1"></i><?php echo $existingEvidence ? 'Replace Evidence' : 'Submit Evidence'; ?>
                                 </button>
                             </form>
                         </div>

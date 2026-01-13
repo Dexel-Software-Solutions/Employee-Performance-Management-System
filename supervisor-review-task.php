@@ -178,7 +178,7 @@ if (isset($_GET['task_id'])) {
                                 <div class="chat-messages" style="height: 300px; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 8px; padding: 15px;">
                                     <div class="message mb-3">
                                         <div class="message-header">
-                                            <strong class="text-primary"><?php echo htmlspecialchars($task['name']); ?></strong>
+                                            <strong class="text-primary"><?php echo htmlspecialchars($task['employee_name']); ?></strong>
                                             <small class="text-muted">10:30 AM</small>
                                         </div>
                                         <div class="message-body">
@@ -188,8 +188,8 @@ if (isset($_GET['task_id'])) {
                                 </div>
                                 <div class="chat-input mt-3">
                                     <div class="input-group">
-                                        <input type="text" class="form-control" placeholder="Type your message...">
-                                        <button class="btn btn-primary">
+                                        <input type="text" class="form-control" id="messageInput" placeholder="Type your message to the employee...">
+                                        <button class="btn btn-primary" id="sendMessageBtn">
                                             <i class="fas fa-paper-plane"></i>
                                         </button>
                                     </div>
@@ -248,6 +248,7 @@ if (isset($_GET['task_id'])) {
     </button>
 
     <script src="reso/js/bootstrap/js/bootstrap.min.js"></script>
+    <script src="script.js"></script>
     <script>
         // Star rating functionality
         const starRating = document.querySelector('.star-rating');
@@ -268,6 +269,110 @@ if (isset($_GET['task_id'])) {
             const rating = parseInt(starRating.getAttribute('data-rating'));
             stars.forEach((s,i)=> s.style.color = i<rating?'#ffc107':'#ddd');
         });
+        
+        // Submit rating functionality
+        document.querySelector('.btn-success.btn-lg.mt-2').addEventListener('click', async function() {
+            const rating = parseInt(starRating.getAttribute('data-rating')) || 0;
+            const comment = document.querySelector('.star-rating + textarea').value;
+            const taskId = <?php echo $task_id; ?>;
+            
+            if (rating === 0) {
+                alert('Please select a rating.');
+                return;
+            }
+            
+            if (!comment.trim()) {
+                alert('Please enter a comment.');
+                return;
+            }
+            
+            try {
+                const response = await fetch('reviews_api.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        task_id: taskId,
+                        rating: rating,
+                        comments: comment
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Rating and comment submitted successfully!');
+                } else {
+                    alert('Error: ' + (result.message || 'Failed to submit rating'));
+                }
+            } catch (error) {
+                alert('Error submitting rating: ' + error.message);
+            }
+        });
+        
+        // Send message functionality
+        document.getElementById('sendMessageBtn').addEventListener('click', sendMessage);
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            const taskId = <?php echo $task_id; ?>;
+            
+            if (!message) {
+                alert('Please enter a message.');
+                return;
+            }
+            
+            // Send message to employee via API
+            fetch('send_message_api.php', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    task_id: taskId,
+                    message: message,
+                    recipient: 'employee'
+                })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    // Add message to chat interface after successful send
+                    addMessageToChat('<?php echo addslashes(htmlspecialchars($user['first_name'])); ?>', message, 'supervisor');
+                    messageInput.value = '';
+                } else {
+                    alert('Error sending message: ' + result.message);
+                }
+            })
+            .catch(error => {
+                alert('Error sending message: ' + error.message);
+            });
+        }
+        
+        function addMessageToChat(sender, message, type) {
+            const chatMessages = document.querySelector('.chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message mb-3';
+            
+            const now = new Date();
+            const timeString = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <strong class="\${type === 'supervisor' ? 'text-primary' : 'text-success'}">\${sender}</strong>
+                    <small class="text-muted">\${timeString}</small>
+                </div>
+                <div class="message-body">\${message}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
     </script>
 </body>
 </html>

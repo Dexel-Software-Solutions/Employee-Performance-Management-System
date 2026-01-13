@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const taskId = document.getElementById('taskId').value;
         const files = document.getElementById('evidenceFiles').files;
         const notes = document.getElementById('notes').value;
+        const replaceMode = document.getElementById('replaceMode').value === '1';
         
         // Validate files
         if (files.length === 0) {
@@ -34,6 +35,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const formData = new FormData();
             formData.append('task_id', taskId);
             formData.append('notes', notes);
+            formData.append('replace_mode', replaceMode ? '1' : '0');
             
             // Append all files
             for (let i = 0; i < files.length; i++) {
