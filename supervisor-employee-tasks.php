@@ -575,13 +575,26 @@ $conn = Database::$connection;
                         tableBody.appendChild(row);
                     });
                     
-                    // Add event listeners for review buttons
-                    document.querySelectorAll('.review-task').forEach(btn => {
-                        btn.addEventListener('click', function() {
-                            const taskId = this.getAttribute('data-task-id');
-                            window.location.href = `supervisor-review-task.php?task_id=${taskId}`;
-                        });
-                    });
+                    // Event delegation for review buttons (more reliable for dynamic content)
+                    // Remove any existing delegated listener first
+                    document.removeEventListener('click', handleReviewButtonClick);
+                    
+                    // Define the event handler function
+                    window.handleReviewButtonClick = function(e) {
+                        console.log('Review button click detected');
+                        if (e.target.closest('.review-task') && !e.target.closest('.review-task').disabled) {
+                            const taskId = e.target.closest('.review-task').getAttribute('data-task-id');
+                            console.log('Task ID:', taskId);
+                            if (taskId) {
+                                window.location.href = `supervisor-review-task.php?task_id=${taskId}`;
+                            }
+                        } else {
+                            console.log('Review button is disabled or not found');
+                        }
+                    };
+                    
+                    // Add the delegated event listener
+                    document.addEventListener('click', handleReviewButtonClick);
                 } else {
                     tableBody.innerHTML = '<tr><td colspan="6" class="text-center">No approved tasks found for this employee.</td></tr>';
                 }
