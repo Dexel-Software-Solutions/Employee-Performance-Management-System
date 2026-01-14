@@ -48,13 +48,12 @@ if (!$task) {
 }
 
 // Check if evidence already exists for this task
-$stmt = $conn->prepare("SELECT id, file_name, file_path, uploaded_at FROM task_evidence WHERE task_id = ? ORDER BY uploaded_at DESC");
+$stmt = $conn->prepare("SELECT id, file_name, uploaded_at FROM task_evidence WHERE task_id = ?");
 $stmt->bind_param("i", $task_id);
 $stmt->execute();
 $evidenceResult = $stmt->get_result();
-$existingEvidences = $evidenceResult->fetch_all(MYSQLI_ASSOC);
+$existingEvidence = $evidenceResult->fetch_assoc();
 $stmt->close();
-$existingEvidence = $existingEvidences ? $existingEvidences[0] : null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -193,38 +192,14 @@ $existingEvidence = $existingEvidences ? $existingEvidences[0] : null;
                                 </div>
                             </div>
 
-                            <?php if ($existingEvidences && count($existingEvidences) > 0): ?>
+                            <?php if ($existingEvidence): ?>
                             <div class="alert alert-info">
                                 <h6><i class="fas fa-info-circle me-2"></i>Evidence Already Submitted</h6>
-                                <p>You have submitted the following evidence files for this task:</p>
-                                
-                                <div class="table-responsive">
-                                    <table class="table table-sm">
-                                        <thead>
-                                            <tr>
-                                                <th>File Name</th>
-                                                <th>Submitted On</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <?php foreach ($existingEvidences as $evidence): ?>
-                                            <tr>
-                                                <td><?php echo htmlspecialchars($evidence['file_name']); ?></td>
-                                                <td><?php echo date('F j, Y g:i A', strtotime($evidence['uploaded_at'])); ?></td>
-                                                <td>
-                                                    <a href="<?php echo htmlspecialchars($evidence['file_path']); ?>" 
-                                                       class="btn btn-sm btn-outline-primary" 
-                                                       target="_blank">
-                                                        <i class="fas fa-eye me-1"></i>View
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            <?php endforeach; ?>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                
+                                <p>You have already submitted evidence for this task:</p>
+                                <ul>
+                                    <li>File: <?php echo htmlspecialchars($existingEvidence['file_name']); ?></li>
+                                    <li>Submitted on: <?php echo date('F j, Y g:i A', strtotime($existingEvidence['uploaded_at'])); ?></li>
+                                </ul>
                                 <?php 
                                 $currentDate = new DateTime();
                                 $nextMonth = clone $currentDate;
@@ -249,12 +224,12 @@ $existingEvidence = $existingEvidences ? $existingEvidences[0] : null;
                             $deadline = clone $nextMonth;
                             $deadline->modify('+4 days'); // 5th day of next month
                             $canReplace = $currentDate <= $deadline;
-                            $showForm = (empty($existingEvidences) || (!empty($existingEvidences) && $canReplace));
+                            $showForm = (!$existingEvidence || ($existingEvidence && $canReplace));
                             ?>
                             
                             <form id="evidenceForm" enctype="multipart/form-data" <?php if (!$showForm): ?>style="pointer-events: none; opacity: 0.6;"<?php endif; ?>>
                                 <input type="hidden" id="taskId" value="<?php echo $task['id']; ?>">
-                                <input type="hidden" id="replaceMode" value="<?php echo !empty($existingEvidences) ? '1' : '0'; ?>">
+                                <input type="hidden" id="replaceMode" value="<?php echo $existingEvidence ? '1' : '0'; ?>">
                                 
                                 <div class="mb-3">
                                     <label class="form-label">Upload Evidence Files</label>
@@ -268,7 +243,7 @@ $existingEvidence = $existingEvidences ? $existingEvidences[0] : null;
                                 </div>
                                 
                                 <button type="submit" class="btn btn-primary" id="submitBtn" <?php if (!$showForm): ?>disabled<?php endif; ?>>
-                                    <i class="fas fa-<?php echo !empty($existingEvidences) ? 'sync' : 'upload'; ?> me-1"></i><?php echo !empty($existingEvidences) ? 'Replace Evidence' : 'Submit Evidence'; ?>
+                                    <i class="fas fa-<?php echo $existingEvidence ? 'sync' : 'upload'; ?> me-1"></i><?php echo $existingEvidence ? 'Replace Evidence' : 'Submit Evidence'; ?>
                                 </button>
                             </form>
                         </div>
