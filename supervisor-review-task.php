@@ -153,12 +153,35 @@ if (isset($_GET['task_id'])) {
                                     
                                     <hr>
                                     <h6 class="card-title">Evidence</h6>
-                                    <?php if ($task['evidence_file']): ?>
-                                        <p><strong>File:</strong> <?php echo htmlspecialchars($task['evidence_file']); ?></p>
-                                        <p><strong>Submitted:</strong> <?php echo htmlspecialchars($task['evidence_submitted_at']); ?></p>
-                                        <a href="<?php echo htmlspecialchars($task['evidence_path']); ?>" class="btn btn-sm btn-outline-primary">
-                                            <i class="fas fa-download me-1"></i>Download Evidence
-                                        </a>
+                                    <?php if (!empty($evidenceFiles)): ?>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>File Name</th>
+                                                        <th>Submitted On</th>
+                                                        <th>Size</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <?php foreach ($evidenceFiles as $evidence): ?>
+                                                    <tr>
+                                                        <td><?php echo htmlspecialchars($evidence['file_name']); ?></td>
+                                                        <td><?php echo date('M j, Y g:i A', strtotime($evidence['uploaded_at'])); ?></td>
+                                                        <td><?php echo round($evidence['file_size'] / 1024, 1); ?> KB</td>
+                                                        <td>
+                                                            <a href="<?php echo htmlspecialchars($evidence['file_path']); ?>" 
+                                                               class="btn btn-sm btn-outline-primary" 
+                                                               target="_blank">
+                                                                <i class="fas fa-download me-1"></i>Download
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                    <?php endforeach; ?>
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     <?php else: ?>
                                         <p class="text-muted">No evidence submitted</p>
                                     <?php endif; ?>
@@ -366,6 +389,62 @@ if (isset($_GET['task_id'])) {
                 <div class="message-header">
                     <strong class="\${type === 'supervisor' ? 'text-primary' : 'text-success'}">\${sender}</strong>
                     <small class="text-muted">\${timeString}</small>
+                </div>
+                <div class="message-body">\${message}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+</body>
+</html>
+        
+        function addMessageToChat(sender, message, type) {
+            const chatMessages = document.querySelector('.chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message mb-3';
+            
+            const now = new Date();
+            const timeString = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <strong class="\${type === 'supervisor' ? 'text-primary' : 'text-success'}">\${sender}</strong>
+                    <small class="text-muted">\${timeString}</small>
+                </div>
+                <div class="message-body">\${message}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+</body>
+</html>
+        
+        function addMessageToChat(sender, message, type) {
+            const chatMessages = document.querySelector('.chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message mb-3';
+            
+            const now = new Date();
+            const timeString = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">
+                    <strong class="\${type === 'supervisor' ? 'text-primary' : 'text-success'}">\${sender}</strong>
+                    <small class="text-muted">\${timeString}</small>
+                </div>
+                <div class="message-body">\${message}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+</body>
+</html>
                 </div>
                 <div class="message-body">\${message}</div>
             `;
