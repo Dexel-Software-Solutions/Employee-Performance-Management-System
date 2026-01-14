@@ -1,11 +1,19 @@
 <?php
-require "connection.php";
+session_start();
+require_once 'session_check.php';
+require_once 'connection.php';
 
-if (isset($_GET['task_id'])) {
-    $task_id = (int)$_GET['task_id'];
+// Check if user is logged in and get user data
+$user = checkUserSession([1, 2]); // Admin or Supervisor
+$user_id = $user['id'];
 
-    // Get task details with evidence
-    $query = "SELECT 
+// Get task ID from URL parameter
+$task_id = isset($_GET['task_id']) ? intval($_GET['task_id']) : 0;
+
+if ($task_id > 0) {
+    // Fetch task details with evidence
+    $query = "
+    SELECT 
         t.id AS task_id,
         t.title AS task_title,
         t.description AS task_description,
@@ -15,16 +23,11 @@ if (isset($_GET['task_id'])) {
         CONCAT(u.first_name, ' ', u.last_name) AS employee_name,
         u.email AS employee_email,
         r.role_name,
-        k.category_key,
-        te.file_name AS evidence_file,
-        te.file_path AS evidence_path,
-        te.file_size AS evidence_size,
-        te.uploaded_at AS evidence_submitted_at
+        k.category_key
     FROM tasks t
     LEFT JOIN users u ON t.assigned_to_user_id = u.id
     LEFT JOIN roles r ON u.role_id = r.id
     LEFT JOIN kpi_categories k ON t.kpi_category_id = k.id
-    LEFT JOIN task_evidence te ON t.id = te.task_id
     WHERE t.id = $task_id";
 
     $result = Database::search($query);
@@ -32,9 +35,19 @@ if (isset($_GET['task_id'])) {
         $task = $result->fetch_assoc();
         
         // Check if task is ready for review
-        if ($task['status'] !== 'approved' || !$task['evidence_file']) {
-            echo "<div class='alert alert-warning'>Task is not ready for review. Task must be approved and have evidence submitted.</div>";
+        if ($task['status'] !== 'approved') {
+            echo "<div class='alert alert-warning'>Task is not ready for review. Task must be approved.</div>";
             exit;
+        }
+        
+        // Fetch all evidence files for this task
+        $evidenceQuery = "SELECT file_name, file_path, file_size, uploaded_at FROM task_evidence WHERE task_id = $task_id ORDER BY uploaded_at DESC";
+        $evidenceResult = Database::search($evidenceQuery);
+        $evidenceFiles = [];
+        if ($evidenceResult && $evidenceResult->num_rows > 0) {
+            while ($row = $evidenceResult->fetch_assoc()) {
+                $evidenceFiles[] = $row;
+            }
         }
     } else {
         // Use sample data if no database record
@@ -47,18 +60,15 @@ if (isset($_GET['task_id'])) {
             'employee_name' => 'John Doe',
             'employee_email' => 'john@company.com',
             'role_name' => 'Field Officer',
-            'category_key' => 'Category A',
-            'evidence_file' => 'sample_evidence.pdf',
-            'evidence_description' => 'Task completion evidence',
-            'evidence_submitted_at' => date('Y-m-d H:i:s')
+            'category_key' => 'Category A'
         ];
+        $evidenceFiles = [];
     }
 } else {
     echo "No task selected!";
     exit;
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -387,66 +397,10 @@ if (isset($_GET['task_id'])) {
             
             messageDiv.innerHTML = `
                 <div class="message-header">
-                    <strong class="\${type === 'supervisor' ? 'text-primary' : 'text-success'}">\${sender}</strong>
-                    <small class="text-muted">\${timeString}</small>
+                    <strong class="${type === 'supervisor' ? 'text-primary' : 'text-success'}">${sender}</strong>
+                    <small class="text-muted">${timeString}</small>
                 </div>
-                <div class="message-body">\${message}</div>
-            `;
-            
-            chatMessages.appendChild(messageDiv);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-    </script>
-</body>
-</html>
-        
-        function addMessageToChat(sender, message, type) {
-            const chatMessages = document.querySelector('.chat-messages');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message mb-3';
-            
-            const now = new Date();
-            const timeString = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
-            
-            messageDiv.innerHTML = `
-                <div class="message-header">
-                    <strong class="\${type === 'supervisor' ? 'text-primary' : 'text-success'}">\${sender}</strong>
-                    <small class="text-muted">\${timeString}</small>
-                </div>
-                <div class="message-body">\${message}</div>
-            `;
-            
-            chatMessages.appendChild(messageDiv);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-    </script>
-</body>
-</html>
-        
-        function addMessageToChat(sender, message, type) {
-            const chatMessages = document.querySelector('.chat-messages');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message mb-3';
-            
-            const now = new Date();
-            const timeString = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
-            
-            messageDiv.innerHTML = `
-                <div class="message-header">
-                    <strong class="\${type === 'supervisor' ? 'text-primary' : 'text-success'}">\${sender}</strong>
-                    <small class="text-muted">\${timeString}</small>
-                </div>
-                <div class="message-body">\${message}</div>
-            `;
-            
-            chatMessages.appendChild(messageDiv);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-    </script>
-</body>
-</html>
-                </div>
-                <div class="message-body">\${message}</div>
+                <div class="message-body">${message}</div>
             `;
             
             chatMessages.appendChild(messageDiv);
