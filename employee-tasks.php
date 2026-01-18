@@ -281,7 +281,7 @@ $conn = Database::$connection;
                                                     </td>
                                                     <td>
                                                         <?php if ($hasEvidence): ?>
-                                                            <span class="badge bg-info">Evidence Submitted</span>
+                                                            <span class="badge bg-success">Evidence Submitted</span>
                                                             <a href="employee-submit-evidence.php?task_id=<?php echo $taskId; ?>" class="btn btn-sm btn-outline-primary ms-2">
                                                                 <i class="fas fa-eye"></i> View/Replace
                                                             </a>

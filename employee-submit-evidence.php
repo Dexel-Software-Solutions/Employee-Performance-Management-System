@@ -48,12 +48,13 @@ if (!$task) {
 }
 
 // Check if evidence already exists for this task
-$stmt = $conn->prepare("SELECT id, file_name, uploaded_at FROM task_evidence WHERE task_id = ?");
+$stmt = $conn->prepare("SELECT id, file_name, file_path, uploaded_at FROM task_evidence WHERE task_id = ? ORDER BY uploaded_at DESC");
 $stmt->bind_param("i", $task_id);
 $stmt->execute();
 $evidenceResult = $stmt->get_result();
-$existingEvidence = $evidenceResult->fetch_assoc();
+$existingEvidences = $evidenceResult->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
+$existingEvidence = !empty($existingEvidences) ? $existingEvidences[0] : null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -196,10 +197,39 @@ $stmt->close();
                             <div class="alert alert-info">
                                 <h6><i class="fas fa-info-circle me-2"></i>Evidence Already Submitted</h6>
                                 <p>You have already submitted evidence for this task:</p>
-                                <ul>
-                                    <li>File: <?php echo htmlspecialchars($existingEvidence['file_name']); ?></li>
-                                    <li>Submitted on: <?php echo date('F j, Y g:i A', strtotime($existingEvidence['uploaded_at'])); ?></li>
-                                </ul>
+                                
+                                <!-- Existing Evidence Files List -->
+                                <div class="mb-3">
+                                    <h6>Submitted Files:</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>File Name</th>
+                                                    <th>Uploaded Date</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php foreach ($existingEvidences as $evidence): ?>
+                                                <tr>
+                                                    <td><?php echo htmlspecialchars($evidence['file_name']); ?></td>
+                                                    <td><?php echo date('F j, Y g:i A', strtotime($evidence['uploaded_at'])); ?></td>
+                                                    <td>
+                                                        <a href="view_evidence_file.php?evidence_id=<?php echo $evidence['id']; ?>" 
+                                                           class="btn btn-sm btn-outline-primary" 
+                                                           target="_blank" 
+                                                           title="View/Download File">
+                                                            <i class="fas fa-eye me-1"></i>View
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                                <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                
                                 <?php 
                                 $currentDate = new DateTime();
                                 $nextMonth = clone $currentDate;
@@ -234,7 +264,7 @@ $stmt->close();
                                 <div class="mb-3">
                                     <label class="form-label">Upload Evidence Files</label>
                                     <input type="file" class="form-control" id="evidenceFiles" name="evidence_files[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" <?php if (!$showForm): ?>disabled<?php endif; ?>>
-                                    <div class="form-text">You can select multiple files. Maximum total size: 50MB</div>
+                                    <div class="form-text">You can select multiple files. Supported formats: PDF, DOC, DOCX, JPG, PNG. Maximum total size: 50MB</div>
                                 </div>
                                 
                                 <div class="mb-3">
