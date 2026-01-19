@@ -1,7 +1,11 @@
 <?php
 header("Content-Type: application/json");
 
+require_once 'session_check.php';
 require_once 'connection.php';
+
+// Check if user is logged in
+$user = checkUserSession(); // This will redirect if not logged in
 
 // Only accept POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -20,6 +24,7 @@ if (!$input) {
 $taskId = (int)($input['task_id'] ?? 0);
 $rating = (int)($input['rating'] ?? 0);
 $comments = trim($input['comments'] ?? '');
+$reviewerUserId = (int)($input['reviewer_user_id'] ?? 0);
 
 if ($taskId <= 0) {
     echo json_encode(['success' => false, 'message' => 'Invalid task ID']);
@@ -53,6 +58,9 @@ try {
 
     $task = $taskResult->fetch_assoc();
     $userId = $task['assigned_to_user_id'];
+    
+    // Use the reviewer_user_id from the request if provided, otherwise fallback to session
+    $reviewerId = $reviewerUserId > 0 ? $reviewerUserId : $user['id'];
 
     // Check if a review already exists for this task
     $checkReview = $conn->prepare("SELECT id FROM task_reviews WHERE task_id = ?");
@@ -63,13 +71,13 @@ try {
     if ($reviewResult->num_rows > 0) {
         // Update existing review
         $review = $reviewResult->fetch_assoc();
-        $updateReview = $conn->prepare("UPDATE task_reviews SET rating = ?, comments = ?, reviewed_at = NOW() WHERE id = ?");
-        $updateReview->bind_param("isi", $rating, $comments, $review['id']);
+        $updateReview = $conn->prepare("UPDATE task_reviews SET rating = ?, comments = ?, reviewed_at = NOW(), reviewer_user_id = ? WHERE id = ?");
+        $updateReview->bind_param("isii", $rating, $comments, $reviewerId, $review['id']);
         $result = $updateReview->execute();
     } else {
         // Insert new review
-        $insertReview = $conn->prepare("INSERT INTO task_reviews (task_id, user_id, rating, comments, reviewed_at) VALUES (?, ?, ?, ?, NOW())");
-        $insertReview->bind_param("iiis", $taskId, $userId, $rating, $comments);
+        $insertReview = $conn->prepare("INSERT INTO task_reviews (task_id, reviewer_user_id, rating, comments, created_at) VALUES (?, ?, ?, ?, NOW())");
+        $insertReview->bind_param("iiis", $taskId, $reviewerId, $rating, $comments);
         $result = $insertReview->execute();
     }
 

@@ -1,10 +1,14 @@
 <?php
-require "connection.php";
+require_once 'session_check.php';
+require_once 'connection.php';
+
+// Check if user is a supervisor
+$user = checkUserSession(2); // Supervisor role required
 
 if (isset($_GET['task_id'])) {
     $task_id = (int)$_GET['task_id'];
 
-    // Get task details with evidence
+    // Get task details with all evidence files
     $query = "SELECT 
         t.id AS task_id,
         t.title AS task_title,
@@ -14,25 +18,36 @@ if (isset($_GET['task_id'])) {
         t.assigned_to_user_id,
         CONCAT(u.first_name, ' ', u.last_name) AS employee_name,
         u.email AS employee_email,
+        u.profile_photo,
         r.role_name,
-        k.category_key,
-        te.file_name AS evidence_file,
-        te.file_path AS evidence_path,
-        te.file_size AS evidence_size,
-        te.uploaded_at AS evidence_submitted_at
+        k.category_key
     FROM tasks t
     LEFT JOIN users u ON t.assigned_to_user_id = u.id
     LEFT JOIN roles r ON u.role_id = r.id
     LEFT JOIN kpi_categories k ON t.kpi_category_id = k.id
-    LEFT JOIN task_evidence te ON t.id = te.task_id
-    WHERE t.id = $task_id";
+    WHERE t.id = ?";
 
-    $result = Database::search($query);
+    Database::setupConnection();
+    $conn = Database::$connection;
+    
+    $stmt = $conn->prepare($query);
+    $stmt->bind_param("i", $task_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    
     if ($result && $result->num_rows > 0) {
         $task = $result->fetch_assoc();
         
+        // Get all evidence files for this task
+        $evidenceQuery = "SELECT id, file_name, file_path, uploaded_at FROM task_evidence WHERE task_id = ? ORDER BY uploaded_at ASC";
+        $evidenceStmt = $conn->prepare($evidenceQuery);
+        $evidenceStmt->bind_param("i", $task_id);
+        $evidenceStmt->execute();
+        $evidences = $evidenceStmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $evidenceStmt->close();
+        
         // Check if task is ready for review
-        if ($task['status'] !== 'approved' || !$task['evidence_file']) {
+        if ($task['status'] !== 'approved' || empty($evidences)) {
             echo "<div class='alert alert-warning'>Task is not ready for review. Task must be approved and have evidence submitted.</div>";
             exit;
         }
@@ -46,13 +61,21 @@ if (isset($_GET['task_id'])) {
             'created_at' => date('Y-m-d H:i:s'),
             'employee_name' => 'John Doe',
             'employee_email' => 'john@company.com',
+            'profile_photo' => 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg',
             'role_name' => 'Field Officer',
             'category_key' => 'Category A',
-            'evidence_file' => 'sample_evidence.pdf',
-            'evidence_description' => 'Task completion evidence',
-            'evidence_submitted_at' => date('Y-m-d H:i:s')
+            'assigned_to_user_id' => 1
+        ];
+        $evidences = [
+            [
+                'id' => 1,
+                'file_name' => 'sample_evidence.pdf',
+                'file_path' => '/storage/evidence/sample_evidence.pdf',
+                'uploaded_at' => date('Y-m-d H:i:s')
+            ]
         ];
     }
+    $stmt->close();
 } else {
     echo "No task selected!";
     exit;
@@ -153,12 +176,16 @@ if (isset($_GET['task_id'])) {
                                     
                                     <hr>
                                     <h6 class="card-title">Evidence</h6>
-                                    <?php if ($task['evidence_file']): ?>
-                                        <p><strong>File:</strong> <?php echo htmlspecialchars($task['evidence_file']); ?></p>
-                                        <p><strong>Submitted:</strong> <?php echo htmlspecialchars($task['evidence_submitted_at']); ?></p>
-                                        <a href="<?php echo htmlspecialchars($task['evidence_path']); ?>" class="btn btn-sm btn-outline-primary">
-                                            <i class="fas fa-download me-1"></i>Download Evidence
-                                        </a>
+                                    <?php if (!empty($evidences)): ?>
+                                        <?php foreach ($evidences as $evidence): ?>
+                                        <div class="evidence-item mb-2">
+                                            <p class="mb-1"><strong>File:</strong> <?php echo htmlspecialchars($evidence['file_name']); ?></p>
+                                            <p class="mb-2 text-muted small">Submitted: <?php echo htmlspecialchars($evidence['uploaded_at']); ?></p>
+                                            <a href="download_evidence.php?evidence_id=<?php echo $evidence['id']; ?>" class="btn btn-sm btn-outline-primary mb-3" target="_blank">
+                                                <i class="fas fa-download me-1"></i>Download Evidence
+                                            </a>
+                                        </div>
+                                        <?php endforeach; ?>
                                     <?php else: ?>
                                         <p class="text-muted">No evidence submitted</p>
                                     <?php endif; ?>
@@ -206,7 +233,7 @@ if (isset($_GET['task_id'])) {
                                 Field Officer Details
                             </h5>
                             <div class="employee-info text-center">
-                                <img src="https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg" 
+                                <img src="<?php echo htmlspecialchars($task['profile_photo'] ?? 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg'); ?>" 
                                      alt="Field Officer" class="rounded-circle mb-2" style="width: 80px; height: 80px; object-fit: cover;">
                                 <h6><?php echo htmlspecialchars($task['employee_name']); ?></h6>
                                 <p><strong>Email:</strong> <?php echo htmlspecialchars($task['employee_email']); ?></p>
@@ -277,7 +304,7 @@ if (isset($_GET['task_id'])) {
             const taskId = <?php echo $task_id; ?>;
             
             if (rating === 0) {
-                alert('Please select a rating.');
+                alert('Please select a rating (1-10).');
                 return;
             }
             
@@ -295,7 +322,8 @@ if (isset($_GET['task_id'])) {
                     body: JSON.stringify({
                         task_id: taskId,
                         rating: rating,
-                        comments: comment
+                        comments: comment,
+                        reviewer_user_id: <?php echo $user['id']; ?>  // Pass supervisor ID
                     })
                 });
                 
@@ -303,6 +331,8 @@ if (isset($_GET['task_id'])) {
                 
                 if (result.success) {
                     alert('Rating and comment submitted successfully!');
+                    // Optionally redirect back to tasks
+                    // window.location.href = 'supervisor-employee-tasks.php';
                 } else {
                     alert('Error: ' + (result.message || 'Failed to submit rating'));
                 }
