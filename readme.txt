@@ -2,7 +2,7 @@ Login Credentials:
 
 Supervisor:
 Username : dem
-Password : DemiyanDissanayake123
+Password : DemiyanDissanayake0101
 
 Employee: 
 Username : sani
