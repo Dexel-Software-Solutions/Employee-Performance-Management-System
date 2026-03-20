@@ -12,15 +12,17 @@ $mysqli = Database::$connection;
 $employeeStmt = $mysqli->prepare("SELECT COUNT(*) as count FROM users WHERE role_id = 3 AND status_id = 1");
 $employeeStmt->execute();
 $employeeResult = $employeeStmt->get_result();
-$employeeCount = $employeeResult->fetch_assoc()['count'];
-$employeeStmt->close();
+$employeeRow = $employeeResult ? $employeeResult->fetch_assoc() : null;
+$employeeCount = ($employeeRow && isset($employeeRow['count'])) ? $employeeRow['count'] : 0;
+if ($employeeStmt) $employeeStmt->close();
 
 // Total Tasks
 $totalTasksStmt = $mysqli->prepare("SELECT COUNT(*) as count FROM tasks");
 $totalTasksStmt->execute();
 $totalTasksResult = $totalTasksStmt->get_result();
-$totalTasks = $totalTasksResult->fetch_assoc()['count'];
-$totalTasksStmt->close();
+$totalTasksRow = $totalTasksResult ? $totalTasksResult->fetch_assoc() : null;
+$totalTasks = ($totalTasksRow && isset($totalTasksRow['count'])) ? $totalTasksRow['count'] : 0;
+if ($totalTasksStmt) $totalTasksStmt->close();
 
 // Average Progress for all employees for current month
 $currentMonth = date('Y-m');
@@ -32,17 +34,18 @@ if ($tableCheck && $tableCheck->num_rows > 0) {
     $avgProgressStmt->bind_param('s', $currentMonth);
     $avgProgressStmt->execute();
     $avgProgressResult = $avgProgressStmt->get_result();
-    $avgProgressRow = $avgProgressResult->fetch_assoc();
-    $avgProgress = $avgProgressRow['average_percentage'] ? round($avgProgressRow['average_percentage'], 1) : 0;
-    $avgProgressStmt->close();
+    $avgProgressRow = $avgProgressResult ? $avgProgressResult->fetch_assoc() : null;
+    $avgProgress = ($avgProgressRow && isset($avgProgressRow['average_percentage'])) ? round($avgProgressRow['average_percentage'], 1) : 0;
+    if ($avgProgressStmt) $avgProgressStmt->close();
     
     // Need Attention (Employees with "Poor" monthly progress for current month)
     $needAttentionStmt = $mysqli->prepare("SELECT COUNT(DISTINCT user_id) as count FROM monthly_progress_percentage WHERE month_year = ? AND percentage < 50");
     $needAttentionStmt->bind_param('s', $currentMonth);
     $needAttentionStmt->execute();
     $needAttentionResult = $needAttentionStmt->get_result();
-    $needAttention = $needAttentionResult->fetch_assoc()['count'];
-    $needAttentionStmt->close();
+    $needAttentionRow = $needAttentionResult ? $needAttentionResult->fetch_assoc() : null;
+    $needAttention = ($needAttentionRow && isset($needAttentionRow['count'])) ? $needAttentionRow['count'] : 0;
+    if ($needAttentionStmt) $needAttentionStmt->close();
 } else {
     // Fallback calculation using monthly_progress_percentage table
     $tableCheck2 = $mysqli->query("SHOW TABLES LIKE 'monthly_progress_percentage'");
@@ -51,17 +54,18 @@ if ($tableCheck && $tableCheck->num_rows > 0) {
         $avgProgressStmt->bind_param('s', $currentMonth);
         $avgProgressStmt->execute();
         $avgProgressResult = $avgProgressStmt->get_result();
-        $avgProgressRow = $avgProgressResult->fetch_assoc();
-        $avgProgress = $avgProgressRow['avg_progress'] ? round($avgProgressRow['avg_progress'], 1) : 0;
-        $avgProgressStmt->close();
+        $avgProgressRow = $avgProgressResult ? $avgProgressResult->fetch_assoc() : null;
+        $avgProgress = ($avgProgressRow && isset($avgProgressRow['avg_progress'])) ? round($avgProgressRow['avg_progress'], 1) : 0;
+        if ($avgProgressStmt) $avgProgressStmt->close();
         
         // Need Attention (Employees with "Poor" monthly progress for current month)
         $needAttentionStmt = $mysqli->prepare("SELECT COUNT(DISTINCT user_id) as count FROM monthly_progress_percentage WHERE month_year = ? AND percentage < 50");
         $needAttentionStmt->bind_param('s', $currentMonth);
         $needAttentionStmt->execute();
         $needAttentionResult = $needAttentionStmt->get_result();
-        $needAttention = $needAttentionResult->fetch_assoc()['count'];
-        $needAttentionStmt->close();
+        $needAttentionRow = $needAttentionResult ? $needAttentionResult->fetch_assoc() : null;
+        $needAttention = ($needAttentionRow && isset($needAttentionRow['count'])) ? $needAttentionRow['count'] : 0;
+        if ($needAttentionStmt) $needAttentionStmt->close();
     } else {
         // Fallback calculation using task completion rates
         $avgProgress = 0;
