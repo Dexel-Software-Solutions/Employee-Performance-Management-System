@@ -176,6 +176,7 @@ $conn = Database::$connection;
                                             <th>ID</th>
                                             <th>Name</th>
                                             <th>KPI Category</th>
+                                            <th>Task Date</th>
                                             <th>Actions</th>
                                         </tr>
                                     </thead>
@@ -183,7 +184,7 @@ $conn = Database::$connection;
                                     <tbody>
                                         <?php
                                         // Fetch only pending approval tasks for current user
-                                        $pendingStmt = $conn->prepare("SELECT t.id, t.title, k.category_key FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.status='pending_approval' AND t.assigned_by_user_id = ? ORDER BY t.id ASC");
+                                        $pendingStmt = $conn->prepare("SELECT t.id, t.title, k.category_key, t.task_date FROM tasks t JOIN kpi_categories k ON t.kpi_category_id = k.id WHERE t.status='pending_approval' AND t.assigned_by_user_id = ? ORDER BY t.id ASC");
                                         $pendingStmt->bind_param("i", $user_id);
                                         $pendingStmt->execute();
                                         $pendingResult = $pendingStmt->get_result();
@@ -193,11 +194,13 @@ $conn = Database::$connection;
                                                 $taskId = $row['id'];
                                                 $taskTitle = htmlspecialchars($row['title']);
                                                 $taskKpi = htmlspecialchars($row['category_key']);
+                                                $taskDate = $row['task_date'] ? '<strong>' . htmlspecialchars(date('Y-m-d', strtotime($row['task_date']))) . '</strong>' : 'N/A';
                                                 ?>
                                                 <tr style="text-align: center;">
                                                     <td><?php echo $taskId; ?></td>
                                                     <td><?php echo $taskTitle; ?></td>
                                                     <td><?php echo $taskKpi; ?></td>
+                                                    <td><?php echo $taskDate; ?></td>
                                                     <td>
                                                         <?php
                                                         // Check if there are any changes requested for this task from the need_changes table
@@ -226,7 +229,7 @@ $conn = Database::$connection;
                                         } else {
                                             ?>
                                             <tr>
-                                                <td colspan="4" class="text-center">No tasks pending for approval found.</td>
+                                                <td colspan="5" class="text-center">No tasks pending for approval found.</td>
                                             </tr>
                                             <?php
                                         }
@@ -252,6 +255,7 @@ $conn = Database::$connection;
                                         <tr>
                                             <th>ID</th>
                                             <th>Task Name</th>
+                                            <th>Task Date</th>
                                             <th>Status</th>
                                             <th>Actions</th>
                                         </tr>
@@ -260,7 +264,7 @@ $conn = Database::$connection;
                                     <tbody>
                                         <?php
                                         // Fetch only approved tasks for current user with evidence status
-                                        $approvedStmt = $conn->prepare("SELECT t.id, t.title, t.status, (SELECT COUNT(*) FROM task_evidence te WHERE te.task_id = t.id) as evidence_count FROM tasks t WHERE t.status='approved' AND t.assigned_by_user_id = ? ORDER BY t.id ASC");
+                                        $approvedStmt = $conn->prepare("SELECT t.id, t.title, t.status, t.task_date, (SELECT COUNT(*) FROM task_evidence te WHERE te.task_id = t.id) as evidence_count FROM tasks t WHERE t.status='approved' AND t.assigned_by_user_id = ? ORDER BY t.id ASC");
                                         $approvedStmt->bind_param("i", $user_id);
                                         $approvedStmt->execute();
                                         $approvedResult = $approvedStmt->get_result();
@@ -270,12 +274,14 @@ $conn = Database::$connection;
                                                 $taskId = $row['id'];
                                                 $taskTitle = htmlspecialchars($row['title']);
                                                 $taskStatus = htmlspecialchars($row['status']);
+                                                $taskDate = $row['task_date'] ? '<strong>' . htmlspecialchars(date('Y-m-d', strtotime($row['task_date']))) . '</strong>' : 'N/A';
                                                 $evidenceCount = $row['evidence_count'];
                                                 $hasEvidence = $evidenceCount > 0;
                                                 ?>
                                                 <tr>
                                                     <td><?php echo $taskId; ?></td>
                                                     <td><?php echo $taskTitle; ?></td>
+                                                    <td><?php echo $taskDate; ?></td>
                                                     <td>
                                                         <span class="badge bg-success"><?php echo ucfirst($taskStatus); ?></span>
                                                     </td>
@@ -297,7 +303,7 @@ $conn = Database::$connection;
                                         } else {
                                             ?>
                                             <tr>
-                                                <td colspan="4" class="text-center">No approved tasks found.</td>
+                                                <td colspan="5" class="text-center">No approved tasks found.</td>
                                             </tr>
                                             <?php
                                         }

@@ -66,19 +66,18 @@ try {
         }
     }
     
-    // Check total file size (50MB limit)
-    $totalSize = 0;
+    // Validate each file size (10MB limit per file)
     $fileCount = count($_FILES['evidence_files']['name']);
     
     for ($i = 0; $i < $fileCount; $i++) {
         if ($_FILES['evidence_files']['error'][$i] !== UPLOAD_ERR_OK) {
             throw new Exception("File upload error: " . $_FILES['evidence_files']['error'][$i]);
         }
-        $totalSize += $_FILES['evidence_files']['size'][$i];
-    }
-    
-    if ($totalSize > 50 * 1024 * 1024) { // 50MB in bytes
-        throw new Exception("Total file size exceeds 50MB limit");
+        
+        // Check individual file size (10MB limit)
+        if ($_FILES['evidence_files']['size'][$i] > 10 * 1024 * 1024) {
+            throw new Exception("File exceeds 10MB limit: " . $_FILES['evidence_files']['name'][$i]);
+        }
     }
     
     // Create storage directory if it doesn't exist

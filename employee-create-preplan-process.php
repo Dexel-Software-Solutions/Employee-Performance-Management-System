@@ -35,11 +35,11 @@ try {
     
     // Validate that we have the required number of tasks for each KPI category
     $requiredKpiTaskCounts = [
-        'A' => 5,  // Frugality on resources use
-        'B' => 8,  // Productivity
-        'C' => 10, // Creativity
-        'D' => 1,  // Responsibility
-        'E' => 10  // Team work
+        'A' => 1,  // Minimum 1 task
+        'B' => 1,  // Minimum 1 task
+        'C' => 1,  // Minimum 1 task
+        'D' => 1,  // Minimum 1 task
+        'E' => 1   // Minimum 1 task
     ];
     
     // Count tasks for each KPI category
@@ -58,7 +58,7 @@ try {
             'taskDescription' => ['type' => 'text', 'required' => true, 'max_length' => 5000, 'label' => 'Task description'],
             'assigned_by_user_id' => ['type' => 'integer', 'required' => true, 'min' => 1, 'label' => 'Assigned by user'],
             'priority' => ['type' => 'string', 'required' => true, 'max_length' => 20, 'label' => 'Priority'],
-            'due_date' => ['type' => 'date', 'required' => true, 'format' => 'Y-m-d', 'label' => 'Due date'],
+            'taskDate' => ['type' => 'date', 'required' => true, 'format' => 'Y-m-d', 'label' => 'Task date'],
             'kpiCategory' => ['type' => 'string', 'required' => true, 'max_length' => 1, 'label' => 'KPI category'],
             'location' => ['type' => 'string', 'required' => true, 'max_length' => 100, 'label' => 'Location'],
             'venue' => ['type' => 'string', 'required' => true, 'max_length' => 255, 'label' => 'Venue'],
@@ -108,7 +108,7 @@ try {
                 'taskName' => ['type' => 'string', 'required' => true, 'max_length' => 255, 'label' => 'Task name'],
                 'taskDescription' => ['type' => 'text', 'required' => true, 'max_length' => 5000, 'label' => 'Task description'],
                 'priority' => ['type' => 'string', 'required' => true, 'max_length' => 20, 'label' => 'Priority'],
-                'due_date' => ['type' => 'date', 'required' => true, 'format' => 'Y-m-d', 'label' => 'Due date'],
+                'taskDate' => ['type' => 'date', 'required' => true, 'format' => 'Y-m-d', 'label' => 'Task date'],
                 'kpiCategory' => ['type' => 'string', 'required' => true, 'max_length' => 1, 'label' => 'KPI category'],
                 'location' => ['type' => 'string', 'required' => true, 'max_length' => 100, 'label' => 'Location'],
                 'venue' => ['type' => 'string', 'required' => true, 'max_length' => 255, 'label' => 'Venue'],
@@ -133,7 +133,7 @@ try {
             }
             $stmtValidate->close();
             $priority = $validatedData["priority"];
-            $due_date = $validatedData["due_date"];
+            $taskDate = $validatedData["taskDate"];
             $kpiCategory = $validatedData["kpiCategory"];
             $location = $validatedData["location"];
             $venue = $validatedData["venue"];
@@ -169,7 +169,7 @@ try {
             $titleEsc = $conn->real_escape_string($title);
             $descEsc = $conn->real_escape_string($description);
             $priorityEsc = $conn->real_escape_string($priority);
-            $dueDateEsc = $due_date ? "'" . $conn->real_escape_string($due_date) . "'" : "NULL";
+            $taskDateEsc = $taskDate ? "'" . $conn->real_escape_string($taskDate) . "'" : "NULL";
             $locationEsc = $conn->real_escape_string($location);
             $venueEsc = $conn->real_escape_string($venue);
             $startTimeEsc = $conn->real_escape_string($startTime);
@@ -204,9 +204,9 @@ try {
             // Insert query
             $query = "
                 INSERT INTO tasks 
-                (title, description, kpi_category_id, assigned_by_user_id, assigned_to_user_id, priority, deadline, status, created_at, updated_at)
+                (title, description, kpi_category_id, assigned_by_user_id, assigned_to_user_id, priority, task_date, status, created_at, updated_at)
                 VALUES 
-                ('$titleEsc', '$fullDescription', '$kpi_category_id', '$assigned_by_user_id', '$assigned_to_user_id', '$priorityEsc', $dueDateEsc, '$status', NOW(), NOW())
+                ('$titleEsc', '$fullDescription', '$kpi_category_id', '$assigned_by_user_id', '$assigned_to_user_id', '$priorityEsc', $taskDateEsc, '$status', NOW(), NOW())
             ";
             
             $result = Database::iud($query);

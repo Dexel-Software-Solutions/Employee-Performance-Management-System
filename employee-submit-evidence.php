@@ -185,8 +185,8 @@ $existingEvidence = !empty($existingEvidences) ? $existingEvidences[0] : null;
                                 <div class="col-md-6">
                                     <h6>Evidence Requirements</h6>
                                     <ul>
-                                        <li>Maximum file size: 50MB</li>
-                                        <li>Supported formats: PDF, DOC, DOCX, JPG, PNG</li>
+                                        <li>Maximum file size: 10MB per file</li>
+                                        <li>Supported formats: PDF, DOC, DOCX, JPG, JPEG, PNG</li>
                                         <li>Multiple files can be uploaded</li>
                                         <li>Each file will be reviewed by your supervisor</li>
                                     </ul>
@@ -264,7 +264,7 @@ $existingEvidence = !empty($existingEvidences) ? $existingEvidences[0] : null;
                                 <div class="mb-3">
                                     <label class="form-label">Upload Evidence Files</label>
                                     <input type="file" class="form-control" id="evidenceFiles" name="evidence_files[]" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" <?php if (!$showForm): ?>disabled<?php endif; ?>>
-                                    <div class="form-text">You can select multiple files. Supported formats: PDF, DOC, DOCX, JPG, PNG. Maximum total size: 50MB</div>
+                                    <div class="form-text">Click to select files. You can add files multiple times. Maximum size: 10MB per file</div>
                                 </div>
                                 
                                 <div class="mb-3">

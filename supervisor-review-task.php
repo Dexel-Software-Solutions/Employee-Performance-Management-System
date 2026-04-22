@@ -178,12 +178,19 @@ if (isset($_GET['task_id'])) {
                                     <h6 class="card-title">Evidence</h6>
                                     <?php if (!empty($evidences)): ?>
                                         <?php foreach ($evidences as $evidence): ?>
-                                        <div class="evidence-item mb-2">
-                                            <p class="mb-1"><strong>File:</strong> <?php echo htmlspecialchars($evidence['file_name']); ?></p>
+                                        <div class="evidence-item mb-2 p-2 border rounded">
+                                            <p class="mb-1"><strong><?php echo htmlspecialchars($evidence['file_name']); ?></strong></p>
                                             <p class="mb-2 text-muted small">Submitted: <?php echo htmlspecialchars($evidence['uploaded_at']); ?></p>
-                                            <a href="download_evidence.php?evidence_id=<?php echo $evidence['id']; ?>" class="btn btn-sm btn-outline-primary mb-3" target="_blank">
-                                                <i class="fas fa-download me-1"></i>Download Evidence
-                                            </a>
+                                            <div class="btn-group" role="group">
+                                                <a href="view_evidence_file.php?evidence_id=<?php echo $evidence['id']; ?>" 
+                                                   class="btn btn-sm btn-primary" target="_blank">
+                                                    <i class="fas fa-eye"></i> View
+                                                </a>
+                                                <a href="download_evidence.php?evidence_id=<?php echo $evidence['id']; ?>" 
+                                                   class="btn btn-sm btn-success">
+                                                    <i class="fas fa-download"></i> Download
+                                                </a>
+                                            </div>
                                         </div>
                                         <?php endforeach; ?>
                                     <?php else: ?>

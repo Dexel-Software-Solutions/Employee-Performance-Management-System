@@ -382,30 +382,26 @@ $user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name'
                     // Add to used KPI categories
                     kpiCategoriesUsed.add(kpiCategory);
                     
-                    // Set default values for missing fields
-                    const priority = 'medium'; // Default priority
-                    const due_date = taskDate; // Map taskDate to due_date
-                    
                     tasks.push({
                         taskName,
                         kpiCategory,
                         location,
                         venue,
-                        due_date,
+                        taskDate,
                         startTime,
                         endTime,
                         taskDescription: description,
-                        priority
+                        priority: 'medium'
                     });
                 });
                 
-                // Check if all KPI categories have the required number of tasks
+                // Check if all KPI categories have at least 1 task
                 const requiredKpiTaskCounts = {
-                    'A': 5,  // Frugality on resources use
-                    'B': 8,  // Productivity
-                    'C': 10, // Creativity
-                    'D': 1,  // Responsibility
-                    'E': 10  // Team work
+                    'A': 1,  // Minimum 1 task
+                    'B': 1,  // Minimum 1 task
+                    'C': 1,  // Minimum 1 task
+                    'D': 1,  // Minimum 1 task
+                    'E': 1   // Minimum 1 task
                 };
                 
                 // Count tasks for each KPI category

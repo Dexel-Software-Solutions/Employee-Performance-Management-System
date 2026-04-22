@@ -224,7 +224,7 @@ $conn = Database::$connection;
                                                 <th>ID</th>
                                                 <th>Task Name</th>
                                                 <th>KPI Category</th>
-                                                <th>Due Date</th>
+                                                <th>Task Date</th>
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
@@ -324,7 +324,7 @@ $conn = Database::$connection;
                                                 <th>ID</th>
                                                 <th>Task Name</th>
                                                 <th>KPI Category</th>
-                                                <th>Due Date</th>
+                                                <th>Task Date</th>
                                                 <th>Evidence</th>
                                                 <th>Review</th>
                                             </tr>
@@ -502,7 +502,7 @@ $conn = Database::$connection;
                             <td>${task.id}</td>
                             <td>${task.title}</td>
                             <td><span class="badge bg-primary">${task.category_key}</span></td>
-                            <td>${task.due_date || 'N/A'}</td>
+                            <td><strong>${task.task_date || 'N/A'}</strong></td>
                             <td>
                                 <button class="btn btn-sm btn-success me-1 approve-task" data-task-id="${task.id}">
                                     <i class="fas fa-check"></i> Approve
@@ -559,7 +559,7 @@ $conn = Database::$connection;
                             <td>${task.id}</td>
                             <td>${task.title}</td>
                             <td><span class="badge bg-primary">${task.category_key}</span></td>
-                            <td>${task.due_date || 'N/A'}</td>
+                            <td><strong>${task.task_date || 'N/A'}</strong></td>
                             <td>
                                 ${hasEvidence ? 
                                     '<i class="fas fa-check-circle text-success"></i>' : 
