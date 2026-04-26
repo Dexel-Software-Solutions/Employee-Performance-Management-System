@@ -355,45 +355,53 @@ $user_full_name = htmlspecialchars($user['first_name'] . ' ' . $user['last_name'
                 let isValid = true;
                 const kpiCategoriesUsed = new Set();
                 
-                taskForms.forEach((form, index) => {
-                    const taskName = form.querySelector('.task-name').value.trim();
-                    const kpiCategory = form.querySelector('.kpi-category').value;
-                    const location = form.querySelector('.location').value;
-                    const venue = form.querySelector('.venue').value.trim();
-                    const taskDate = form.querySelector('.task-date').value;
-                    const startTime = form.querySelector('.start-time').value;
-                    const endTime = form.querySelector('.end-time').value;
-                    const description = form.querySelector('.task-description').value.trim();
-                    
-                    // Check if all fields are filled
-                    if (!taskName || !kpiCategory || !location || !venue || !taskDate || !startTime || !endTime || !description) {
-                        isValid = false;
-                        alert(`Please fill all fields for Task #${index + 1}`);
-                        return;
-                    }
-                    
-                    // Check if end time is after start time
-                    if (startTime >= endTime) {
-                        isValid = false;
-                        alert(`End time must be after start time for Task #${index + 1}`);
-                        return;
-                    }
-                    
-                    // Add to used KPI categories
-                    kpiCategoriesUsed.add(kpiCategory);
-                    
-                    tasks.push({
-                        taskName,
-                        kpiCategory,
-                        location,
-                        venue,
-                        taskDate,
-                        startTime,
-                        endTime,
-                        taskDescription: description,
-                        priority: 'medium'
+                try {
+                    taskForms.forEach((form, index) => {
+                        const taskName = form.querySelector('.task-name').value.trim();
+                        const kpiCategory = form.querySelector('.kpi-category').value;
+                        const location = form.querySelector('.location').value;
+                        const venue = form.querySelector('.venue').value.trim();
+                        const taskDate = form.querySelector('.task-date').value;
+                        const startTime = form.querySelector('.start-time').value;
+                        const endTime = form.querySelector('.end-time').value;
+                        const description = form.querySelector('.task-description').value.trim();
+                        
+                        // Check if all fields are filled
+                        if (!taskName || !kpiCategory || !location || !venue || !taskDate || !startTime || !endTime || !description) {
+                            isValid = false;
+                            alert(`Please fill all fields for Task #${index + 1}`);
+                            throw new Error('Validation failed');
+                        }
+                        
+                        // Check if end time is after start time
+                        if (startTime >= endTime) {
+                            isValid = false;
+                            alert(`End time must be after start time for Task #${index + 1}`);
+                            throw new Error('Validation failed');
+                        }
+                        
+                        // Add to used KPI categories
+                        kpiCategoriesUsed.add(kpiCategory);
+                        
+                        tasks.push({
+                            taskName,
+                            kpiCategory,
+                            location,
+                            venue,
+                            taskDate,
+                            startTime,
+                            endTime,
+                            taskDescription: description,
+                            priority: 'medium'
+                        });
                     });
-                });
+                } catch (validationError) {
+                    // Validation failed, stop execution
+                    if (validationError.message === 'Validation failed') {
+                        return;
+                    }
+                    throw validationError;
+                }
                 
                 // Check if all KPI categories have at least 1 task
                 const requiredKpiTaskCounts = {
