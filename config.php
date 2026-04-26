@@ -9,10 +9,10 @@
 // define('DB_NAME', getenv('DB_NAME') ?: 'bjl1ysvu4twxh13usplw');
 // define('DB_PORT', getenv('DB_PORT') ?: '3306');
 
-define('DB_HOST', getenv('DB_HOST') ?: 'bqvngvyjlmlri29zs3z5-mysql.services.clever-cloud.com'); 
-define('DB_USERNAME', getenv('DB_USERNAME') ?: 'u8vhumvunmtvn5lz');
-define('DB_PASSWORD', getenv('DB_PASSWORD') ?: 'FDdaycsVu41E3czouhRR');
-define('DB_NAME', getenv('DB_NAME') ?: 'bqvngvyjlmlri29zs3z5');
+define('DB_HOST', getenv('DB_HOST') ?: 'blpjjhf3wl0fjhmjvhnm-mysql.services.clever-cloud.com'); 
+define('DB_USERNAME', getenv('DB_USERNAME') ?: 'ufd9mhyvbyo9lpmv');
+define('DB_PASSWORD', getenv('DB_PASSWORD') ?: 'DyZrOoFneP6BI2GXQOYd');
+define('DB_NAME', getenv('DB_NAME') ?: 'blpjjhf3wl0fjhmjvhnm');
 define('DB_PORT', getenv('DB_PORT') ?: '3306');
 
 
