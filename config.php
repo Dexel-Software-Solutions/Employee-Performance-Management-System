@@ -3,6 +3,7 @@
 // This file should be placed outside the web root in production
 
 // Database configuration
+
 // define('DB_HOST', getenv('DB_HOST') ?: 'bjl1ysvu4twxh13usplw-mysql.services.clever-cloud.com');
 // define('DB_USERNAME', getenv('DB_USERNAME') ?: 'uepbefdp1rdfbrky');
 // define('DB_PASSWORD', getenv('DB_PASSWORD') ?: 'i1qZOGkspLt1KZLwOxHD');
