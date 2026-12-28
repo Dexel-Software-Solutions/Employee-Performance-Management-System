@@ -112,3 +112,13 @@ Contributions, issue reports, and feature suggestions are welcome. Please use th
 
 ## Collaborators
 
+This project was developed with contributions from the following collaborators:
+
+Name	GitHub Profile
+Sanija Weerasuriya	@sanija2023
+Savindu Geethma	@savindugeethma
+Dinusha Mendis	@dinu95
+Heshani Rashmika	@Hesh0521
+
+We appreciate the valuable contributions and teamwork of everyone involved in this project! ❤️
+
