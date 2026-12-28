@@ -112,13 +112,35 @@ Contributions, issue reports, and feature suggestions are welcome. Please use th
 
 ## Collaborators
 
-This project was developed with contributions from the following collaborators:
+We are proud to acknowledge the contributors behind this project.
 
-Name	GitHub Profile
-Sanija Weerasuriya	@sanija2023
-Savindu Geethma	@savindugeethma
-Dinusha Mendis	@dinu95
-Heshani Rashmika	@Hesh0521
+<div align="center">
+<table>
+<tr>
+<td align="center" width="25%">
+<b>Sanija Weerasuriya</b>
+<br />
+<a href="https://github.com/sanija2023">@sanija2023</a>
+</td>
+<td align="center" width="25%">
+<b>Savindu Geethma</b>
+<br />
+<a href="https://github.com/savindugeethma">@savindugeethma</a>
+</td>
+<td align="center" width="25%">
+<b>Dinusha Mendis</b>
+<br />
+<a href="https://github.com/dinu95">@dinu95</a>
+</td>
+<td align="center" width="25%">
+<b>Heshani Rashmika</b>
+<br />
+<a href="https://github.com/Hesh0521">@Hesh0521</a>
+</td>
+</tr>
+</table>
+</div>
 
-We appreciate the valuable contributions and teamwork of everyone involved in this project! ❤️
-
+<p align="center">
+❤️ Thank you to all contributors for your valuable support and collaboration!
+</p>
