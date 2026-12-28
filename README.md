@@ -110,29 +110,32 @@ Refer to [SECURITY.md](SECURITY.md) for the project's security policy.
 
 Contributions, issue reports, and feature suggestions are welcome. Please use the repository's issue tracker to discuss proposed changes.
 
-## Collaborators
-
-We are proud to acknowledge the contributors behind this project.
+## Project Contributors
 
 <div align="center">
 <table>
 <tr>
-<td align="center" width="25%">
+<td align="center" width="20%">
+<b>Demiyan Dissanayake</b>
+<br />
+<a href="https://github.com/dexel-software-solutions">@dexel-software-solutions</a>
+</td>
+<td align="center" width="20%">
 <b>Sanija Weerasuriya</b>
 <br />
 <a href="https://github.com/sanija2023">@sanija2023</a>
 </td>
-<td align="center" width="25%">
+<td align="center" width="20%">
 <b>Savindu Geethma</b>
 <br />
 <a href="https://github.com/savindugeethma">@savindugeethma</a>
 </td>
-<td align="center" width="25%">
+<td align="center" width="20%">
 <b>Dinusha Mendis</b>
 <br />
 <a href="https://github.com/dinu95">@dinu95</a>
 </td>
-<td align="center" width="25%">
+<td align="center" width="20%">
 <b>Heshani Rashmika</b>
 <br />
 <a href="https://github.com/Hesh0521">@Hesh0521</a>
@@ -142,5 +145,5 @@ We are proud to acknowledge the contributors behind this project.
 </div>
 
 <p align="center">
-❤️ Thank you to all contributors for your valuable support and collaboration!
+❤️ Thanks to all contributors for their valuable contributions!
 </p>
