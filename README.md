@@ -118,31 +118,40 @@ Contributions, issue reports, and feature suggestions are welcome. Please use th
 <td align="center" width="20%">
 <b>Demiyan Dissanayake</b>
 <br />
-<a href="https://github.com/dexel-software-solutions">@dexel-software-solutions</a>
+<a href="https://github.com/dexel-software-solutions">@DemiyanDissanayake</a>
 </td>
 <td align="center" width="20%">
 <b>Sanija Weerasuriya</b>
 <br />
-<a href="https://github.com/sanijaweerasuriya">@sanijaweerasuriya</a>
+<a href="https://github.com/sanijaweerasuriya">@SanijaWeerasuriya</a>
 </td>
 <td align="center" width="20%">
 <b>Savindu Geethma</b>
 <br />
-<a href="https://github.com/savindugeethma">@savindugeethma</a>
+<a href="https://github.com/savindugeethma">@SavinduGeethma</a>
 </td>
 <td align="center" width="20%">
 <b>Dinusha Mendis</b>
 <br />
-<a href="https://github.com/dinu95">@dinu95</a>
+<a href="https://github.com/dinu95">@DinushaMendis</a>
 </td>
 <td align="center" width="20%">
 <b>Heshani Rashmika</b>
 <br />
-<a href="https://github.com/Hesh0521">@Hesh0521</a>
+<a href="https://github.com/Hesh0521">@HeshaniRashmika</a>
 </td>
+<td align="center" width="20%">
+<b>Thavinsa Dinendri</b>
+<br />
+<a href="https://github.com/Thavi2007">@ThavinsaDinendri</a>
+</td>
+   
 </tr>
 </table>
 </div>
+
+
+
 
 <p align="center">
 ❤️ Thanks to all contributors for their valuable contributions!
