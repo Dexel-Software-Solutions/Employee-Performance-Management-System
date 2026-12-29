@@ -123,7 +123,7 @@ Contributions, issue reports, and feature suggestions are welcome. Please use th
 <td align="center" width="20%">
 <b>Sanija Weerasuriya</b>
 <br />
-<a href="https://github.com/sanija2023">@sanija2023</a>
+<a href="https://github.com/sanijaweerasuriya">@sanijaweerasuriya</a>
 </td>
 <td align="center" width="20%">
 <b>Savindu Geethma</b>
