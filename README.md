@@ -145,6 +145,16 @@ Contributions, issue reports, and feature suggestions are welcome. Please use th
 <br />
 <a href="https://github.com/Thavi2007">@ThavinsaDinendri</a>
 </td>
+<td align="center" width="20%">
+<b>Yonal Pathirana</b>
+<br />
+<a href="https://github.com/Yonal-Pathirana">@YonalPathirana</a>
+</td>
+<td align="center" width="20%">
+<b>Nadika Dineth</b>
+<br />
+<a href="https://github.com/NadikaDD">@NadikaDineth</a>
+</td>
    
 </tr>
 </table>
